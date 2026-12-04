@@ -23,7 +23,6 @@ import { AddButton } from "../components/add-button"
 import { CategoryLinks } from "../components/category-links"
 import { RecentPills } from "../components/recent-varieties"
 import { SearchEntry } from "../components/search-entry"
-import { CheapSection } from "./cheap-section"
 import { HOME_SEARCH_ID } from "./search-id"
 import { HomeSearchRow } from "./search-row"
 import { PriceHint, VarietyRow } from "../components/variety-row"
@@ -58,75 +57,62 @@ export function HomeView({
         </div>
         <RecentPills varieties={varieties} />
       </div>
-      {/* 모바일은 최근 본 시세 아래, 데스크톱은 오른쪽 열. 매일 바뀌는 "평소보다 싼"을 고정 목록 위에 둔다 */}
-      <div className="flex min-w-0 flex-col gap-9 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-6">
-        <CheapSection varieties={varieties} />
-        <section
-          aria-labelledby="featured-title"
-          className="flex min-w-0 flex-col gap-2 rounded-2xl border border-hairline bg-surface/50 p-3 lg:p-5"
-        >
-          <div className="flex items-center">
-            <h2
-              id="featured-title"
-              className="text-base font-semibold text-ink"
-            >
-              {PRICE_COPY.home.featured}
-            </h2>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={PRICE_COPY.home.priceInfo}
-                  className="inline-flex size-11 items-center justify-center rounded-full text-caption hover:bg-mat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <Info aria-hidden size={16} strokeWidth={1.6} />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
+      <section
+        aria-labelledby="featured-title"
+        className="flex min-w-0 flex-col gap-2 rounded-2xl border border-hairline bg-surface/50 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-5"
+      >
+        <div className="flex items-center">
+          <h2 id="featured-title" className="text-base font-semibold text-ink">
+            {PRICE_COPY.home.featured}
+          </h2>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
                 aria-label={PRICE_COPY.home.priceInfo}
-                align="start"
-                collisionPadding={18}
-                className="w-72 max-w-[calc(100vw-36px)]"
+                className="inline-flex size-11 items-center justify-center rounded-full text-caption hover:bg-mat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <h3 className="text-sm font-semibold text-ink">
-                  {PRICE_COPY.home.priceInfo}
-                </h3>
-                <PriceHint className="mt-3" />
-                {basisLine && (
-                  <p className="mt-3 border-t border-hairline pt-3 text-xs leading-relaxed text-caption">
-                    {basisLine}
-                  </p>
-                )}
-              </PopoverContent>
-            </Popover>
-          </div>
-          <ul>
-            {featured.map((variety) => (
-              <VarietyRow
-                key={variety.id}
-                variety={variety}
-                action={<AddButton variety={variety} />}
-              />
-            ))}
-          </ul>
-          {sourceLine && (
-            <p className="mt-2 text-right text-xs leading-relaxed text-caption">
-              {sourceLine}
-            </p>
-          )}
-        </section>
-      </div>
+                <Info aria-hidden size={16} strokeWidth={1.6} />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label={PRICE_COPY.home.priceInfo}
+              align="start"
+              collisionPadding={18}
+              className="w-72 max-w-[calc(100vw-36px)]"
+            >
+              <h3 className="text-sm font-semibold text-ink">
+                {PRICE_COPY.home.priceInfo}
+              </h3>
+              <PriceHint className="mt-3" />
+              {basisLine && (
+                <p className="mt-3 border-t border-hairline pt-3 text-xs leading-relaxed text-caption">
+                  {basisLine}
+                </p>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
+        <ul>
+          {featured.map((variety) => (
+            <VarietyRow
+              key={variety.id}
+              variety={variety}
+              action={<AddButton variety={variety} />}
+            />
+          ))}
+        </ul>
+        {sourceLine && (
+          <p className="mt-2 text-right text-xs leading-relaxed text-caption">
+            {sourceLine}
+          </p>
+        )}
+      </section>
       <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-start-2">
         {productCategories.length > 0 && (
-          <nav
-            aria-labelledby="home-products-title"
-            className="flex flex-col gap-3"
-          >
+          <nav aria-labelledby="home-products-title" className="flex flex-col gap-3">
             <div className="flex flex-col gap-0.5">
-              <h2
-                id="home-products-title"
-                className="text-base font-semibold text-ink"
-              >
+              <h2 id="home-products-title" className="text-base font-semibold text-ink">
                 {PRICE_COPY.catalog.homeTitle}
               </h2>
               <p className="text-[13px] leading-relaxed text-caption">
@@ -139,12 +125,7 @@ export function HomeView({
               className="-ms-1 inline-flex min-h-11 items-center gap-0.5 self-start px-1 text-sm font-semibold text-stone no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {PRICE_COPY.catalog.homeAll}
-              <ChevronRight
-                aria-hidden
-                size={16}
-                strokeWidth={2.25}
-                className="rtl:rotate-180"
-              />
+              <ChevronRight aria-hidden size={16} strokeWidth={2.25} className="rtl:rotate-180" />
             </Link>
           </nav>
         )}
