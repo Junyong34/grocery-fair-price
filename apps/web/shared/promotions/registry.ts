@@ -32,9 +32,9 @@ export const PROMOTIONS: readonly Promotion[] = [
       width: 956,
       height: 1280,
     },
-    // 전단 QR이 가리키는 네이버 폼(2026-12-04 판독). 07에서 판매처에 확인한다.
+    // 전단 QR이 가리키는 네이버 폼. 2026-12-04 사용자 확인(promo-banner/07).
     cta: { label: "네이버 폼으로 주문", href: "https://m.site.naver.com/2lXIQ" },
-    // 끝 날짜는 07(광고주 조건)에서 확정한다. 지금은 귤 제철 끝(2월)으로 둔다.
+    // 끝 날짜 2026-12-04 사용자 확정(promo-banner/07). 끝나면 이 항목을 지우고 배포한다.
     period: { from: "2026-12-01", to: "2027-02-28" },
   },
 ]
