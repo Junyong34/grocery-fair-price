@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 01 | 광고 카드 시안 비교와 선택 | resolved | — |
 | 02 | 광고 타입 · 레지스트리 · `findPromotion` | resolved | — |
-| 03 | 광고 카드와 1i 제철 상세 배치 | ready-for-agent | 01, 02 |
+| 03 | 광고 카드와 1i 제철 상세 배치 | resolved | 01, 02 |
 | 04 | P3 시세 상세 배치 | ready-for-agent | 03 |
 | 05 | 광고 노출 · 클릭 이벤트 | ready-for-agent | 02 |
 | 06 | 귤 원고에 "타이벡 귤" 정보 단락 | ready-for-human | — |
@@ -39,7 +39,7 @@
 | D6 | 링크는 `rel="sponsored noopener"`, 새 탭. 광고 상품에 `Product` · `Offer` JSON-LD를 넣지 않는다 | 구조화 데이터는 페이지의 주 내용(제철 · 시세)을 설명해야 한다 |
 | D7 | 계좌번호 · 전화번호는 HTML에 쓰지 않는다. 주문 행동은 판매처의 주문 링크(네이버 폼) 하나 | 크롤링되어 퍼진다. 행동이 하나여야 고르기 쉽다 |
 | D8 | 광고 데이터는 `apps/web/shared/promotions/`의 정적 TS 레지스트리. DB · 어드민은 광고가 4개를 넘을 때 다시 본다 | 1i(seasonal)와 P3(price) 두 feature가 함께 쓰므로 app shared 층이다. 지금 하나뿐이라 DB는 과하다 |
-| D9 | 광고는 기간(`from`~`to`)이 있다. 빌드 때 기간 안의 광고만 그린다. 기간이 끝나면 레지스트리에서 지우고 배포한다 | 두 상세는 정적이고 1i는 서버가 오늘을 계산하지 않는다(`apps/web/AGENTS.md`). 끝난 광고가 다음 배포까지 남는 위험은 02에서 안전장치를 정한다 |
+| D9 | 광고는 기간(`from`~`to`)이 있다. 정적 페이지라 서버가 오늘을 모르므로, 카드를 기간의 오늘 표시 키(`TodayShow`, `periodTodayKeys`)로 감싸 브라우저가 첫 그리기 전에 켠다. 기간이 끝난 광고는 레지스트리에서 지우고 배포한다 | 1i는 서버가 오늘을 계산하지 않는다(`apps/web/AGENTS.md`). 키 방식은 깜빡임 · 하이드레이션 불일치가 없고 날짜 단위로 정확하다(03에서 바꿈) |
 | D10 | "타이벡"은 품종이 아니라 규격(재배 방식)이다. 새 품종 · 별칭을 만들지 않는다 | `grocery-price/GLOSSARY.md` "규격"(재배 방식) |
 | D11 | 검색 노출은 키워드 나열이 아니라 귤 원고에 "타이벡 귤" 정보 단락을 더하는 것으로 한다. `<title>` 패턴(`귤 제철 시기 · …`)은 바꾸지 않는다 | 키워드 나열은 검색엔진 스팸 정책 위반이다. 제목을 바꾸면 기존 유입이 흔들린다 |
 | D12 | 노출과 클릭을 GA 이벤트로 남긴다 | 광고를 계속할지, 다른 식재료로 넓힐지의 근거 |
@@ -79,7 +79,7 @@
 | App shared | `apps/web/shared/promotions/types.ts` | `Promotion` 타입 |
 | App shared | `apps/web/shared/promotions/registry.ts` | 광고 목록(지금은 하나) |
 | App shared | `apps/web/shared/promotions/find.ts` + 테스트 | `findPromotion({ placement, foodId?, varietyId?, on })`: 대상 · 자리 · 기간으로 고른다. 순수 함수 |
-| App shared | `apps/web/shared/promotions/promo-card.tsx`(서버) + 노출 이벤트 · 시트 열기만 클라이언트 잎 | 카드 |
+| App shared | `apps/web/shared/promotions/promo-slot.tsx`(서버: 고르기 · 기간 가림 · 카드) + `promo-details.tsx`(클라이언트: 한 줄 배너, 가격표 · 전단 시트) + `copy.ts` | 카드 |
 | Feature | `food-detail.tsx`, `detail-view.tsx` | D3 · D4 자리에 카드를 둔다 |
 | App shared | `apps/web/shared/analytics/events.ts` | 이벤트 2개, 매개변수 `promo_id` |
 | 정적 파일 | `apps/web/public/promotions/<id>/` | 썸네일(webp, 작게)과 원본 전단 |

@@ -9,6 +9,7 @@ import { findPairing } from "@workspace/seasonal/data/infant-pairings"
 import { formatSeasonMonths } from "@workspace/seasonal/data/months"
 import { ScrollRow } from "@workspace/ui/components/scroll-row"
 
+import { PromoSlot } from "@/shared/promotions/promo-slot"
 import { routes } from "@/shared/routes"
 
 import { FoodImage } from "../components/food-image"
@@ -29,11 +30,14 @@ export function FoodDetail({
   food,
   title,
   priceHref,
+  promoPlacement = "seasonal-food",
 }: {
   food: Food
   title?: React.ReactNode
   /** 같은 품종의 시세 화면 주소. 아직 시세 데이터가 없는 품종이면 비워 시세 메인(/) 링크를 보인다. */
   priceHref?: string | null
+  /** 광고 자리. 바텀시트 · 데스크톱 패널은 한 줄 배너(seasonal-sheet)다(.scratch/promo-banner/spec.md D3) */
+  promoPlacement?: "seasonal-food" | "seasonal-sheet"
 }) {
   const seasons = seasonsOf(food)
   const festivals = festivalsWithFood(food.id)
@@ -80,6 +84,9 @@ export function FoodDetail({
       {content && <FoodContentBody content={content} />}
 
       {content?.origin && <FoodContentOrigin origin={content.origin} />}
+
+      {/* 원고를 다 읽은 뒤 "사러 가기". 판매처 광고라 관련 명절 위, 본문과 떨어진 묶음으로 둔다. */}
+      <PromoSlot placement={promoPlacement} foodId={food.id} />
 
       <section
         aria-labelledby="related-festivals"

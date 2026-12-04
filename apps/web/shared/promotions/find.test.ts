@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { findFood } from "@workspace/seasonal/data/foods"
 
-import { cheapestOffer, findPromotion, pricePerKg } from "./find"
+import { cheapestOffer, findPromotion, periodTodayKeys, pricePerKg } from "./find"
 import { PROMOTIONS } from "./registry"
 import type { Promotion } from "./types"
 
@@ -95,5 +95,19 @@ describe("PROMOTIONS 레지스트리", () => {
 
   it.each(PROMOTIONS.map((p) => [p.id, p] as const))("%s: 제철 대상 id가 실제 품종이다", (_, p) => {
     for (const id of p.targets.foodIds) expect(findFood(id), id).toBeDefined()
+  })
+})
+
+describe("periodTodayKeys", () => {
+  it("한 달 전체는 달 키, 걸친 달은 날 키로 바꾼다", () => {
+    expect(periodTodayKeys({ from: "2026-12-30", to: "2027-02-28" })).toEqual(["d2026-12-30", "d2026-12-31", "ym2027-1", "ym2027-2"])
+  })
+
+  it("같은 달 안의 기간은 날 키만", () => {
+    expect(periodTodayKeys({ from: "2026-12-01", to: "2026-12-03" })).toEqual(["d2026-12-1", "d2026-12-2", "d2026-12-3"])
+  })
+
+  it("윤년 2월 끝을 안다", () => {
+    expect(periodTodayKeys({ from: "2028-02-01", to: "2028-02-29" })).toEqual(["ym2028-2"])
   })
 })

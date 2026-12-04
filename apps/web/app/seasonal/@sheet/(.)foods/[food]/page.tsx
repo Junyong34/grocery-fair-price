@@ -26,7 +26,7 @@ async function Sheet({ params }: { params: Params }) {
   if (!food) return null
   return (
     <DetailSheet title={food.name}>
-      <FoodDetail food={food} priceHref={await priceVarietyPath(food.id)} />
+      <FoodDetail food={food} priceHref={await priceVarietyPath(food.id)} promoPlacement="seasonal-sheet" />
     </DetailSheet>
   )
 }
