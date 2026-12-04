@@ -9,7 +9,7 @@
 | # | 제목 | 상태 | 선행 |
 |---|---|---|---|
 | 01 | 광고 카드 시안 비교와 선택 | resolved | — |
-| 02 | 광고 타입 · 레지스트리 · `findPromotion` | ready-for-agent | — |
+| 02 | 광고 타입 · 레지스트리 · `findPromotion` | resolved | — |
 | 03 | 광고 카드와 1i 제철 상세 배치 | ready-for-agent | 01, 02 |
 | 04 | P3 시세 상세 배치 | ready-for-agent | 03 |
 | 05 | 광고 노출 · 클릭 이벤트 | ready-for-agent | 02 |
