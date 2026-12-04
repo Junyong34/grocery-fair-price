@@ -109,6 +109,23 @@ export const PRICE_COPY = {
     clearRecent: "시세 기록 지우기",
     featured: "자주 사는 식재료",
     priceInfo: "시세·판정 안내",
+    /** "평소보다 싼 식재료" 섹션(price-home-cheap-now). % 줄은 이 섹션에서만 쓴다: 다른 목록은 칩에 판정 단어만 둔다 */
+    cheap: {
+      title: "평소보다 싼 식재료",
+      asOf: (iso: string) => {
+        const [, month, day] = iso.split("-")
+        return `${Number(month)}월 ${Number(day)}일 시세 기준`
+      },
+      info: [
+        "최근 3 조사일 시세를 이맘때 평소 가격과 견줘 싸다고 판정한 식재료예요.",
+        "조사가 오래 끊겼거나 조사한 곳이 적은 식재료는 뺐어요.",
+        "이달 제철인 식재료를 먼저 보여 드려요.",
+      ],
+      pct: (pct: number) => `평소보다 ${Math.abs(pct)}% 싸요`,
+      inSeason: "제철",
+      empty: "오늘은 평소보다 싼 식재료가 없어요",
+      more: (n: number) => `더 보기 (${n})`,
+    },
   },
   /** P3 품종 상세 아래, 같은 카테고리의 다른 품종 목록 */
   related: {

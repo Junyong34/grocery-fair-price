@@ -16,7 +16,7 @@ grep -rlE "^Status: (ready-for-agent|ready-for-human|needs-triage|needs-info|cla
 
 | 폴더 | 무엇 | 열린 티켓 |
 |---|---|---|
-| `price-home-cheap-now/` | 시세 홈 "평소보다 싼 식재료" 섹션 (2026-12-04) | 01 · 03 · 04 `ready-for-agent`, 02 · 05 `ready-for-human`(시안 선택, GA 등록) |
+| `price-home-cheap-now/` | 시세 홈 "평소보다 싼 식재료" 섹션 (2026-12-04) | 03 · 04 `ready-for-agent`, 02 · 05 `ready-for-human`(시안 선택, GA 등록) |
 | `catalog-scale/` | 시세 카탈로그를 수천 개 항목으로 넓히기 (ADR 0005) | 11 `ready-for-agent`(규격별 판정 후속), 02 `ready-for-human`, 12 · 13 `needs-triage`(12에 제철↔시세 링크 범위를 합침) |
 | `ingest-foundation/` | ① 수집 기반 | 04 · 05 `ready-for-agent`(축평원 실패 묶음 3개, 장애 처리 남은 칸) |
 | `ingest-schedule/` | 수집 일정과 감시 (wayfinder, `map.md`) | 08 · 09 `open` |

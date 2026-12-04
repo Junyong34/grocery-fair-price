@@ -360,7 +360,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `types.ts` | `schema.ts`에서 `z.infer`로 만든 타입(`VarietySummary`, `VarietyDetail`, `Verdict`, `VerdictBand`, `PlaceQuote`, `TrendPoint`, `SearchIndex`, …)을 이름 붙여 내보낸다 |
 | `verdict.ts` | `verdictOf(price, usual, band)`: 평소가 대비 반올림 % 와 싸요 · 보통 · 비싸요. 평소가가 없으면 판정 전. "내가 본 가격"도 이 함수. `verdictOfPct(pct, band)`: 이미 낸 %를 구간에 견줌(판정 배치가 판정 차이로 부름) |
 | `search.ts` | `searchVarieties`: 별칭 → 품목("어떤 호박인가요?") → 카테고리 → 이름 · 초성 · 품목 · 별칭 일부 → 한 글자 오타. `matchRange`(이름 강조) |
-| `list.ts` | 목록 순수 함수: 최근 조사일, id 순서로 고르기 |
+| `list.ts` | 목록 순수 함수: 최근 조사일, id 순서로 고르기, 평소보다 싼 품종(`cheapNow`) |
 | `trend.ts` | 추이 기간 자르기(`trendWindow`), 급등 · 급락 점(`spikesOf`) |
 | `basket.ts` | 담은 품종 묶음 · 개수 · 판정이 바뀐 품종(`basketView`) |
 | `places.ts` | 장소를 업태별 · 싼 순으로(`placesByType`), 전국 같은 값(`sameEverywhere`) |

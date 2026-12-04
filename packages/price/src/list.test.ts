@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { groupByItem, latestSurveyedOn, pickByIds, productCategories, relatedInCategory } from "./list"
+import type { VarietySummary } from "./types"
+
+import { cheapNow, groupByItem, latestSurveyedOn, pickByIds, productCategories, relatedInCategory } from "./list"
 
 const row = (id: string, surveyedOn: string) => ({ id, surveyedOn })
 
@@ -81,5 +83,82 @@ describe("productCategories", () => {
 
   it("카테고리 목록에 없는 이름의 상품은 뺀다(주소를 만들 slug가 없다)", () => {
     expect(productCategories(categories, [{ category: "기타", item: "무엇" }])).toEqual([])
+  })
+})
+
+describe("cheapNow", () => {
+  const summary = (id: string, name: string, over: Partial<VarietySummary> = {}): VarietySummary => ({
+    id,
+    name,
+    item: name,
+    category: "채소",
+    spec: null,
+    baseUnit: "1kg",
+    price: 1000,
+    usual: 1500,
+    verdict: { kind: "cheap", pct: -20 },
+    surveyedOn: "2026-12-03",
+    sampleSize: 5,
+    stale: false,
+    meetsMinN: true,
+    basis: { source: "KAMIS", scope: "전국 조사 시장" },
+    ...over,
+  })
+  const never = () => false
+
+  it("싸요이면서 오래되지 않고 표본 기준을 넘지 못한 것이 아닌 품종만 남긴다", () => {
+    const rows = [
+      summary("a", "가", { verdict: { kind: "normal", pct: -3 } }),
+      summary("b", "나", { stale: true }),
+      summary("c", "다", { meetsMinN: false }),
+      summary("d", "라", { meetsMinN: null }),
+      summary("e", "마"),
+    ]
+    expect(cheapNow(rows, never).rows.map((r) => r.variety.id)).toEqual(["d", "e"])
+  })
+
+  it("기준일은 남은 품종 중 가장 최근 조사일이다. 빠진 품종의 날짜는 보지 않는다", () => {
+    const rows = [
+      summary("a", "가", { surveyedOn: "2026-12-02" }),
+      summary("b", "나", { surveyedOn: "2026-12-03" }),
+      summary("c", "다", { surveyedOn: "2026-12-04", verdict: { kind: "pricey", pct: 30 } }),
+    ]
+    expect(cheapNow(rows, never).asOf).toBe("2026-12-03")
+  })
+
+  it("남은 품종이 없으면 asOf null, rows 빈 배열", () => {
+    expect(cheapNow([summary("a", "가", { stale: true })], never)).toEqual({ asOf: null, rows: [] })
+    expect(cheapNow([], never)).toEqual({ asOf: null, rows: [] })
+  })
+
+  it("기준일의 달로 제철을 묻고, 제철 묶음 먼저 · 묶음 안은 pct 오름차순 · 같으면 이름순", () => {
+    const asked: [string, number][] = []
+    const isInSeason = (id: string, month: number) => {
+      asked.push([id, month])
+      return id === "s1" || id === "s2"
+    }
+    const rows = [
+      summary("n1", "토마토", { verdict: { kind: "cheap", pct: -29 } }),
+      summary("s1", "브로콜리", { verdict: { kind: "cheap", pct: -15 } }),
+      summary("n2", "홍고추", { verdict: { kind: "cheap", pct: -36 } }),
+      summary("n4", "가지", { verdict: { kind: "cheap", pct: -29 } }),
+      summary("s2", "대파", { verdict: { kind: "cheap", pct: -18 } }),
+      summary("n3", "쪽파", { verdict: { kind: "cheap", pct: -32 } }),
+    ]
+    const result = cheapNow(rows, isInSeason)
+    expect(result.rows.map((r) => [r.variety.name, r.inSeason])).toEqual([
+      ["대파", true],
+      ["브로콜리", true],
+      ["홍고추", false],
+      ["쪽파", false],
+      ["가지", false],
+      ["토마토", false],
+    ])
+    expect(new Set(asked.map(([, month]) => month))).toEqual(new Set([12]))
+  })
+
+  it("pct가 null인 싸요는 묶음 맨 뒤로 보낸다", () => {
+    const rows = [summary("a", "가", { verdict: { kind: "cheap", pct: null } }), summary("b", "나", { verdict: { kind: "cheap", pct: -5 } })]
+    expect(cheapNow(rows, never).rows.map((r) => r.variety.id)).toEqual(["b", "a"])
   })
 })

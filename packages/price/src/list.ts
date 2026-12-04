@@ -1,5 +1,7 @@
 // 품종 목록을 다루는 순수 함수(P1 · P2 · P4).
 
+import type { VarietySummary } from "./types"
+
 /** 목록에서 가장 최근 조사일. 근거 한 줄("시세는 10/23 조사")에 쓴다. 빈 목록이면 null. */
 export function latestSurveyedOn(rows: readonly { surveyedOn: string }[]): string | null {
   return rows.reduce<string | null>((latest, row) => (latest == null || row.surveyedOn > latest ? row.surveyedOn : latest), null)
@@ -53,4 +55,38 @@ export function productCategories(
     const own = products.filter((product) => product.category === name)
     return own.length ? [{ slug, name, count: own.length, items: [...new Set(own.map((product) => product.item))] }] : []
   })
+}
+
+/** 시세 홈 "평소보다 싼 식재료" 섹션. rows는 정렬된 전체이고, 화면이 앞 몇 개와 나머지로 나눈다. */
+export type CheapNow = {
+  /** 섹션 기준일. 고른 품종이 없으면 null */
+  asOf: string | null
+  rows: { variety: VarietySummary; inSeason: boolean }[]
+}
+
+/**
+ * 평소보다 싼 품종을 고르고 정렬한다(price-home-cheap-now 스펙 2장).
+ * 오래되거나 표본이 모자란 값은 "싸다"고 내세우지 않는다. 기준일의 달에 제철인 품종이 먼저, 묶음 안은 더 싼 것 먼저.
+ * 제철 여부는 받아서 쓴다: 같은 층인 packages/seasonal을 import하지 않는다.
+ */
+export function cheapNow(
+  rows: readonly VarietySummary[],
+  isInSeason: (id: string, month: number) => boolean
+): CheapNow {
+  const cheap = rows.filter((row) => row.verdict.kind === "cheap" && !row.stale && row.meetsMinN !== false)
+  const asOf = latestSurveyedOn(cheap)
+  if (asOf == null) return { asOf: null, rows: [] }
+  const month = Number(asOf.slice(5, 7))
+  const pct = (row: VarietySummary) => row.verdict.pct ?? Number.POSITIVE_INFINITY
+  return {
+    asOf,
+    rows: cheap
+      .map((variety) => ({ variety, inSeason: isInSeason(variety.id, month) }))
+      .sort(
+        (a, b) =>
+          Number(b.inSeason) - Number(a.inSeason) ||
+          pct(a.variety) - pct(b.variety) ||
+          a.variety.name.localeCompare(b.variety.name, "ko")
+      ),
+  }
 }

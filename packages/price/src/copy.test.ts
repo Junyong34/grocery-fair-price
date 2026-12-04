@@ -130,3 +130,20 @@ describe("검색 문구", () => {
   })
 })
 
+
+describe("시세 홈 평소보다 싼 식재료", () => {
+  const cheap = PRICE_COPY.home.cheap
+
+  it("기준일 줄은 월 · 일을 앞 0 없이 쓴다", () => {
+    expect(cheap.asOf("2026-12-03")).toBe("12월 3일 시세 기준")
+    expect(cheap.asOf("2027-01-15")).toBe("1월 15일 시세 기준")
+  })
+
+  it("% 줄은 절댓값으로 쓴다", () => {
+    expect(cheap.pct(-36)).toBe("평소보다 36% 싸요")
+  })
+
+  it("더 보기는 남은 수를 단다", () => {
+    expect(cheap.more(4)).toBe("더 보기 (4)")
+  })
+})
