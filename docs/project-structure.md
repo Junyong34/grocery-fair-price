@@ -105,7 +105,7 @@ import 경로:
 
 | URL | 화면 | 라우트 파일 | 화면 컴포넌트 |
 |---|---|---|---|
-| `/` | P1 시세 메인 | `(price)/page.tsx` | `features/price/home/home-view` |
+| `/` | P1 시세 메인 | `(price)/page.tsx` | `features/price/home/home-view` (평소보다 싼 식재료: `cheap-section` + 펼치기 잎 `cheap-grid`) |
 | `/search?q=` | P2 품종 검색 (noindex) | `(price)/search/page.tsx` | `features/price/search/search-view`. 식재료 결과 아래 상품 묶음(`product-results`, 카테고리 검색이면 품목별) |
 | `/basket` | P4 담은 품종 (noindex) | `(price)/basket/page.tsx` | `features/price/basket/basket-view` |
 | `/prices` | 페이지 없음. `next.config.ts` `redirects`가 `/`로 보낸다(전체 품종 목록은 페이징 없이 품종 수만큼 길어져 2026-11-06에 뺐다) | — | — |

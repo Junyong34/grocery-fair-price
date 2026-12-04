@@ -87,6 +87,8 @@
     --color-verdict-pricey: var(--color-holiday);
     --color-verdict-none: var(--color-ash);
     --color-verdict-cheap-wash: var(--color-sage-wash);
+    /* 시세 홈 히트맵 타일의 가운데 진하기(평소보다 20~30% 쌈). 그 위 글자는 -ink */
+    --color-verdict-cheap-mid: color-mix(in oklab, var(--color-verdict-cheap) 42%, var(--color-canvas));
     --color-verdict-normal-wash: color-mix(in oklab, var(--color-gold-pale) 34%, var(--color-canvas));
     --color-verdict-pricey-wash: color-mix(in oklab, var(--color-holiday) 11%, var(--color-canvas));
     --color-verdict-none-wash: color-mix(in oklab, var(--color-silver) 40%, var(--color-canvas));

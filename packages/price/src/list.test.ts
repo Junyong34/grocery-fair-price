@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { VarietySummary } from "./types"
 
-import { cheapNow, groupByItem, latestSurveyedOn, pickByIds, productCategories, relatedInCategory } from "./list"
+import { cheapLevel, cheapNow, groupByItem, latestSurveyedOn, pickByIds, productCategories, relatedInCategory } from "./list"
 
 const row = (id: string, surveyedOn: string) => ({ id, surveyedOn })
 
@@ -160,5 +160,15 @@ describe("cheapNow", () => {
   it("pct가 null인 싸요는 묶음 맨 뒤로 보낸다", () => {
     const rows = [summary("a", "가", { verdict: { kind: "cheap", pct: null } }), summary("b", "나", { verdict: { kind: "cheap", pct: -5 } })]
     expect(cheapNow(rows, never).rows.map((r) => r.variety.id)).toEqual(["b", "a"])
+  })
+})
+
+describe("cheapLevel", () => {
+  it("평소 대비 % 절댓값으로 30 이상 3, 20 이상 2, 그 아래 1", () => {
+    expect([-45, -30, -29, -20, -19, -1].map(cheapLevel)).toEqual([3, 3, 2, 2, 1, 1])
+  })
+
+  it("pct가 null이면 가장 연한 단계", () => {
+    expect(cheapLevel(null)).toBe(1)
   })
 })

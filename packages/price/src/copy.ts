@@ -120,11 +120,26 @@ export const PRICE_COPY = {
         "최근 3 조사일 시세를 이맘때 평소 가격과 견줘 싸다고 판정한 식재료예요.",
         "조사가 오래 끊겼거나 조사한 곳이 적은 식재료는 뺐어요.",
         "이달 제철인 식재료를 먼저 보여 드려요.",
+        "색이 진할수록 평소보다 더 싸요(30% 이상 · 20% 이상 · 그 아래).",
       ],
+      legend: "진할수록 평소보다 더 싸요",
+      /** 타일 링크의 읽기용 이름에 쓴다(화면에는 pctShort) */
       pct: (pct: number) => `평소보다 ${Math.abs(pct)}% 싸요`,
-      inSeason: "제철",
+      /** 타일의 큰 숫자. ▼는 화면 장식이라 여기 넣지 않는다 */
+      pctShort: (pct: number) => `${Math.abs(pct)}%`,
+      inSeason: (month: number) => `${month}월 제철`,
+      tileLabel: ({ name, inSeasonMonth, pct, price }: { name: string; inSeasonMonth: number | null; pct: number | null; price: number }) =>
+        [
+          name,
+          inSeasonMonth == null ? null : `${inSeasonMonth}월 제철`,
+          pct == null ? null : `평소보다 ${Math.abs(pct)}% 싸요`,
+          `${won(price)}원`,
+        ]
+          .filter((part) => part != null)
+          .join(", "),
       empty: "오늘은 평소보다 싼 식재료가 없어요",
       more: (n: number) => `더 보기 (${n})`,
+      less: "접기",
     },
   },
   /** P3 품종 상세 아래, 같은 카테고리의 다른 품종 목록 */

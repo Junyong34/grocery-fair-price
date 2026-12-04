@@ -143,6 +143,20 @@ describe("시세 홈 평소보다 싼 식재료", () => {
     expect(cheap.pct(-36)).toBe("평소보다 36% 싸요")
   })
 
+  it("큰 숫자는 % 절댓값만, 제철 표시는 달을 단다", () => {
+    expect(cheap.pctShort(-28)).toBe("28%")
+    expect(cheap.inSeason(12)).toBe("12월 제철")
+  })
+
+  it("타일 링크의 읽기용 이름은 이름 · 제철 · 판정 · 시세 순", () => {
+    expect(cheap.tileLabel({ name: "브로콜리", inSeasonMonth: 12, pct: -28, price: 2000 })).toBe(
+      "브로콜리, 12월 제철, 평소보다 28% 싸요, 2,000원"
+    )
+    expect(cheap.tileLabel({ name: "홍고추", inSeasonMonth: null, pct: -36, price: 1480 })).toBe(
+      "홍고추, 평소보다 36% 싸요, 1,480원"
+    )
+  })
+
   it("더 보기는 남은 수를 단다", () => {
     expect(cheap.more(4)).toBe("더 보기 (4)")
   })

@@ -90,3 +90,9 @@ export function cheapNow(
       ),
   }
 }
+
+/** 히트맵 타일의 진하기. 평소 대비 % 절댓값이 30 이상이면 3, 20 이상이면 2, 그 아래(또는 판정 전)는 1. */
+export function cheapLevel(pct: number | null): 1 | 2 | 3 {
+  const off = Math.abs(pct ?? 0)
+  return off >= 30 ? 3 : off >= 20 ? 2 : 1
+}
