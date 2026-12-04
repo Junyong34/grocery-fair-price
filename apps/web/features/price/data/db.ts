@@ -26,5 +26,15 @@ function connect(): Sql {
   } catch {
     throw new Error("WEB_DATABASE_URL의 형식이 잘못됐다. 비밀번호의 특수문자는 퍼센트 인코딩해서 넣는다")
   }
-  return postgres(url, { prepare: false, max: 3, idle_timeout: 20, onnotice: () => {} })
+  // Supavisor 트랜잭션 모드(6543)에서 postgres.js 기본 쿼리 파이프라이닝(max_pipeline=100)은
+  // 한 소켓에 여러 쿼리가 겹칠 때 응답이 멈춰 statement_timeout(5s)·500을 일으킨다.
+  // max_pipeline: 0으로 파이프라이닝을 끄고(postgres 3.4.9 런타임 지원, 타입 정의에는 빠져 있음) 풀 안에서 대기시킨다.
+  const options: postgres.Options<Record<string, never>> & { max_pipeline?: number } = {
+    prepare: false,
+    max: 3,
+    max_pipeline: 0,
+    idle_timeout: 20,
+    onnotice: () => {},
+  }
+  return postgres(url, options)
 }

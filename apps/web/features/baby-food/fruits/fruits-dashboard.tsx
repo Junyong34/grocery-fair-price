@@ -13,6 +13,7 @@ import {
 import { routes } from "@/shared/routes"
 import { ShareButton } from "@/shared/share-button"
 import { SubHeader } from "@/shared/shell/sub-header"
+import { useSeoulToday } from "@/shared/today-context"
 
 import { SAFETY_BADGES } from "./fruit-badges"
 import { FruitCard } from "./fruit-card"
@@ -36,6 +37,8 @@ export function FruitsDashboard({
   download?: ReactNode
 }) {
   const segment = useSelectedLayoutSegment()
+  const today = useSeoulToday()
+  const activeMonth = currentMonth ?? today?.month
   const [selectedFruit, setSelectedFruit] = useState<BabyFruit | null>(null)
 
   // 없는 월령이나 옛 주소는 페이지가 notFound·redirect로 처리하므로 도감은 그리지 않는다.
@@ -100,7 +103,7 @@ export function FruitsDashboard({
             <FruitCard
               key={fruit.id}
               fruit={fruit}
-              currentMonth={currentMonth}
+              currentMonth={activeMonth}
               onSelect={setSelectedFruit}
             />
           ))}
@@ -109,7 +112,7 @@ export function FruitsDashboard({
 
       <FruitDetailSheet
         fruit={selectedFruit}
-        currentMonth={currentMonth}
+        currentMonth={activeMonth}
         onClose={() => setSelectedFruit(null)}
       />
 
