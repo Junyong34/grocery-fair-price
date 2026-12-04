@@ -16,7 +16,6 @@ grep -rlE "^Status: (ready-for-agent|ready-for-human|needs-triage|needs-info|cla
 
 | 폴더 | 무엇 | 열린 티켓 |
 |---|---|---|
-| `promo-banner/` | 품종 상세 광고 카드(산지 직송), 첫 광고는 귤 (2026-12-04) | 05 `ready-for-human`(GA `promo_id` 등록) |
 | `price-home-cheap-now/` | 시세 홈 "평소보다 싼 식재료" 섹션 (2026-12-04) | 05 `ready-for-human`(GA 등록 · 운영 확인) |
 | `catalog-scale/` | 시세 카탈로그를 수천 개 항목으로 넓히기 (ADR 0005) | 11 `ready-for-agent`(규격별 판정 후속), 02 `ready-for-human`, 12 · 13 `needs-triage`(12에 제철↔시세 링크 범위를 합침) |
 | `ingest-foundation/` | ① 수집 기반 | 04 · 05 `ready-for-agent`(축평원 실패 묶음 3개, 장애 처리 남은 칸) |
@@ -43,6 +42,7 @@ grep -rlE "^Status: (ready-for-agent|ready-for-human|needs-triage|needs-info|cla
 
 | 폴더 | 무엇 | 지금 쓰임 |
 |---|---|---|
+| `promo-banner/` | 품종 상세 광고 카드(산지 직송), 첫 광고 귤 · 2027-02-28까지 | 광고 레지스트리 · 자리 규칙의 근거 |
 | `seo/` | 검색 색인 기반. 08 품종 본문 · 09 대표 이미지까지 끝남 | 검색 메타의 근거 |
 | `jangbol-growth/` (종료) | 성장 과제 결정 지도. 2026-11-27 닫고 남은 질문을 개별 명세로 옮김 | 01 공개 기준선의 근거 |
 | `docs-and-illustration-cleanup/` | 품종 원본 · 그림 어드민 · 문서 정리(2026-11-12). 정리표에 하지 않은 두 행의 이유가 있다 | 품종 원본과 그림 어드민의 근거 (ADR 0006) |
