@@ -13,7 +13,7 @@
 | 03 | 광고 카드와 1i 제철 상세 배치 | resolved | 01, 02 |
 | 04 | P3 시세 상세 배치 | resolved | 03 |
 | 05 | 광고 노출 · 클릭 이벤트 | ready-for-human(GA에 `promo_id` 등록) | 02 |
-| 06 | 귤 원고에 "타이벡 귤" 정보 단락 | ready-for-human | — |
+| 06 | 귤 원고에 "타이벡 귤" 정보 단락 | resolved | — |
 | 07 | 광고주 관계 · 게재 조건 확인 | needs-info | — |
 
 ## 0. 먼저 읽을 것

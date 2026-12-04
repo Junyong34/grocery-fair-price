@@ -16,7 +16,7 @@ grep -rlE "^Status: (ready-for-agent|ready-for-human|needs-triage|needs-info|cla
 
 | 폴더 | 무엇 | 열린 티켓 |
 |---|---|---|
-| `promo-banner/` | 품종 상세 광고 카드(산지 직송), 첫 광고는 귤 (2026-12-04) | 05 · 06 `ready-for-human`(GA `promo_id` 등록, 원고 승인), 07 `needs-info`(광고주 조건) |
+| `promo-banner/` | 품종 상세 광고 카드(산지 직송), 첫 광고는 귤 (2026-12-04) | 05 `ready-for-human`(GA `promo_id` 등록), 07 `needs-info`(광고주 조건) |
 | `price-home-cheap-now/` | 시세 홈 "평소보다 싼 식재료" 섹션 (2026-12-04) | 04 `ready-for-agent`, 05 `ready-for-human`(GA 등록) |
 | `catalog-scale/` | 시세 카탈로그를 수천 개 항목으로 넓히기 (ADR 0005) | 11 `ready-for-agent`(규격별 판정 후속), 02 `ready-for-human`, 12 · 13 `needs-triage`(12에 제철↔시세 링크 범위를 합침) |
 | `ingest-foundation/` | ① 수집 기반 | 04 · 05 `ready-for-agent`(축평원 실패 묶음 3개, 장애 처리 남은 칸) |

@@ -1,6 +1,6 @@
 # 06. 귤 원고에 "타이벡 귤" 정보 단락
 
-Status: ready-for-human
+Status: resolved (2026-12-04)
 Type: task (HITL, 원고 승인)
 Blocked by: 없음
 
@@ -10,11 +10,17 @@ Blocked by: 없음
 
 ## 할 일
 
-- [ ] `packages/seasonal/content/foods/fruit-01.md`의 `mandarin` 절에 단락 추가: 타이벡 재배가 무엇인지, 노지 · 하우스 · 비가림과의 차이와 나오는 때, 고르는 법. 출처(제주농산물수급관리센터, 농촌진흥청 등) 확인일과 함께
-- [ ] 판매처 이름 · 광고 문구는 원고에 넣지 않는다
-- [ ] 원고 생성 명령으로 `food-content.generated`를 다시 만든다(`packages/seasonal/AGENTS.md`)
-- [ ] `foodSeo` 설명이 원고 첫 줄에서 오므로 설명이 바뀌는지 확인. 제목 패턴은 그대로
+- [x] `packages/seasonal/content/foods/fruit-01.md`의 `mandarin` 절에 단락 추가: 타이벡 재배가 무엇인지, 노지 · 하우스 · 비가림과의 차이와 나오는 때, 고르는 법. 출처(제주농산물수급관리센터, 농촌진흥청 등) 확인일과 함께
+- [x] 판매처 이름 · 광고 문구는 원고에 넣지 않는다
+- [x] 원고 생성 명령으로 `food-content.generated`를 다시 만든다(`packages/seasonal/AGENTS.md`)
+- [x] `foodSeo` 설명이 원고 첫 줄에서 오므로 설명이 바뀌는지 확인. 제목 패턴은 그대로
 
 ## 완료 기준
 
 - 사용자가 원고를 승인했고, `/seasonal/foods/mandarin` 본문에 단락이 보인다.
+
+## Comments
+
+- 2026-12-04: 귤 원고 6번에 타이벡 정의 · 원리 · 당도(13.1 / 9.71브릭스, 농촌진흥청 2021-11 조사) · 재배 방식별 제철 단락, 한 줄 소개에 "노지·타이벡 귤의 차이"(85자). 출처에 농촌진흥청 자료 추가. 사용자 승인 후 커밋.
+- 확인: check-chunk에서 mandarin OK, `pnpm foods:content` 재생성, 개발 서버에서 본문 · meta description 반영.
+- 남은 의문: 같은 센터 자료의 비가림 제철(10~2월 / 월동 2~4월) 차이는 검수 메모에 남김. 브릭스 표가 깨져 제목 줄 순서로 읽음.
