@@ -7,6 +7,7 @@ import { explainVerdict } from "@workspace/price/verdict-copy"
 import { findFood } from "@workspace/seasonal/data/foods"
 import { formatSeasonMonths } from "@workspace/seasonal/data/months"
 
+import { PromoSlot } from "@/shared/promotions/promo-slot"
 import { routes } from "@/shared/routes"
 
 import { ProductRow } from "../components/product-row"
@@ -93,6 +94,8 @@ export function DetailView({
           <span aria-hidden className="text-stone">›</span>
         </Link>
       )}
+      {/* 판매처 광고. 판정 · 시세 범위 · 어디서(조사 데이터)를 다 본 뒤에 둔다(.scratch/promo-banner/spec.md D4). */}
+      <PromoSlot placement="price-variety" varietyId={detail.id} />
       {/* 이 품종의 시세로 쓰이는 상품. 시세 상세에서 상품 상세로 가는 길이다(상품 상세의 "이 판매가가 쓰이는 시세"와 짝). */}
       {products.length > 0 && (
         <section aria-labelledby="variety-products-title" className="flex flex-col gap-2">
