@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import type { VarietySummary } from "./types"
 
-import { cheapLevel, cheapNow, groupByItem, latestSurveyedOn, pickByIds, productCategories, relatedInCategory } from "./list"
+import {
+  cheapLevel,
+  cheapNow,
+  groupByItem,
+  latestSurveyedOn,
+  pickByIds,
+  productCategories,
+  relatedInCategory,
+  varietiesWithoutProductCategory,
+} from "./list"
 
 const row = (id: string, surveyedOn: string) => ({ id, surveyedOn })
 
@@ -83,6 +92,40 @@ describe("productCategories", () => {
 
   it("카테고리 목록에 없는 이름의 상품은 뺀다(주소를 만들 slug가 없다)", () => {
     expect(productCategories(categories, [{ category: "기타", item: "무엇" }])).toEqual([])
+  })
+})
+
+describe("varietiesWithoutProductCategory", () => {
+  const categories = [
+    { slug: "fruit", name: "과일" },
+    { slug: "noodles", name: "라면·면" },
+    { slug: "dairy", name: "유제품" },
+    { slug: "empty", name: "빈 카테고리" },
+  ]
+  const products = [{ category: "라면·면", item: "라면" }]
+  const varieties = [
+    { id: "apple", name: "사과", category: "과일" },
+    { id: "strawberry", name: "딸기", category: "과일" },
+    { id: "milk", name: "우유", category: "유제품" },
+    { id: "ramen-v", name: "라면품종", category: "라면·면" },
+  ]
+
+  it("상품이 없는 카테고리 가운데 시세 품종이 있는 것만 카테고리 순서대로 묶는다", () => {
+    expect(varietiesWithoutProductCategory(categories, products, varieties)).toEqual([
+      {
+        slug: "fruit",
+        name: "과일",
+        varieties: [
+          { id: "apple", name: "사과", category: "과일" },
+          { id: "strawberry", name: "딸기", category: "과일" },
+        ],
+      },
+      {
+        slug: "dairy",
+        name: "유제품",
+        varieties: [{ id: "milk", name: "우유", category: "유제품" }],
+      },
+    ])
   })
 })
 

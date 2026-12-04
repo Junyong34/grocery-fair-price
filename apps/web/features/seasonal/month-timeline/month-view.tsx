@@ -3,6 +3,7 @@ import Link from "next/link"
 import { MONTH_CATEGORY_COPY, MONTH_NOTES } from "@workspace/seasonal/data/copy"
 import { foodsInMonth } from "@workspace/seasonal/data/foods"
 import { foodsInMonthByCategory } from "@workspace/seasonal/data/featured-foods"
+import { MONTHLY_INGREDIENT_CATEGORIES } from "@workspace/seasonal/data/ingredient-calendar"
 import type { Month } from "@workspace/seasonal/data/months"
 import { Button } from "@workspace/ui/components/button"
 
@@ -82,35 +83,67 @@ export function MonthView({ month }: { month: Month }) {
           </p>
           <ViewSwitch />
         </div>
-        {groups.map(({ category, foods: group }) => (
-          <section
-            key={category}
-            aria-labelledby={`month-${category}`}
-            className="flex flex-col gap-3 pt-2"
-          >
-            <div className="flex flex-col gap-1">
-              <h2
-                id={`month-${category}`}
-                className="font-heading text-lg text-ink"
-              >
-                {MONTH_CATEGORY_COPY.heading(month, category)}
-              </h2>
-              <p className="text-sm leading-relaxed text-stone">
-                {MONTH_CATEGORY_COPY.lead(
-                  month,
-                  category,
-                  group.slice(0, LEAD_NAMES).map((food) => food.name),
-                  group.length
-                )}
-              </p>
-            </div>
-            <FoodGrid>
-              {group.map((food) => (
-                <FoodCard key={food.id} food={food} />
-              ))}
-            </FoodGrid>
-          </section>
-        ))}
+        {groups.map(({ category, foods: group }) => {
+          const monthlyCategory = MONTHLY_INGREDIENT_CATEGORIES.find(
+            ({ label }) => label === category
+          )
+          return (
+            <section
+              key={category}
+              aria-labelledby={`month-${category}`}
+              className="flex flex-col gap-3 pt-2"
+            >
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h2
+                    id={`month-${category}`}
+                    className="font-heading text-lg text-ink"
+                  >
+                    {MONTH_CATEGORY_COPY.heading(month, category)}
+                  </h2>
+                  {monthlyCategory && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium">
+                      <Link
+                        href={routes.seasonal.ingredientMonth(
+                          monthlyCategory.slug,
+                          month
+                        )}
+                        className="inline-flex min-h-8 items-center text-stone no-underline underline-offset-4 hover:text-ink hover:underline"
+                      >
+                        {MONTH_CATEGORY_COPY.monthlyLink(
+                          month,
+                          monthlyCategory.title
+                        )}{" "}
+                        ›
+                      </Link>
+                      {category === "수산" && (
+                        <Link
+                          href={routes.seasonal.sashimiMonth(month)}
+                          className="inline-flex min-h-8 items-center text-gold-deep no-underline underline-offset-4 hover:underline"
+                        >
+                          {MONTH_CATEGORY_COPY.sashimiLink(month)} ›
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm leading-relaxed text-stone">
+                  {MONTH_CATEGORY_COPY.lead(
+                    month,
+                    category,
+                    group.slice(0, LEAD_NAMES).map((food) => food.name),
+                    group.length
+                  )}
+                </p>
+              </div>
+              <FoodGrid>
+                {group.map((food) => (
+                  <FoodCard key={food.id} food={food} />
+                ))}
+              </FoodGrid>
+            </section>
+          )
+        })}
         <DownloadsCard
           placement="month-timeline"
           className="mt-4 lg:max-w-[420px]"

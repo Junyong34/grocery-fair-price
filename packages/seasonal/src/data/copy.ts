@@ -37,6 +37,8 @@ export const MONTH_CATEGORY_COPY = {
   heading: (month: number, category: FoodCategory) => `${month}월 제철 ${CATEGORY_WORDS[category].label}`,
   lead: (month: number, category: FoodCategory, names: readonly string[], n: number) =>
     `${month}월에 제철인 ${CATEGORY_WORDS[category].topic} ${names.join("·")}${n > names.length ? ` 등 ${n}가지예요.` : ` ${n}가지예요.`}`,
+  monthlyLink: (month: number, title: string) => `${month}월 ${title} 모아 보기`,
+  sashimiLink: (month: number) => `${month}월 제철 회`,
 } as const
 
 /** 달마다 한 줄 문구(2a 월 섹션, 2b 제목). 문구에 나오는 품종은 featured-foods.ts의 MONTH_NOTE_FOODS에 함께 적는다. */

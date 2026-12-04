@@ -57,6 +57,30 @@ export function productCategories(
   })
 }
 
+/** 상품 카테고리는 없지만 시세 품종이 있는 카테고리 묶음(예: 과일). 상품 목록 허브에서 시세 상세로 잇는 길에 쓴다. */
+export type VarietyCategoryGroup<T extends { category: string }> = {
+  slug: string
+  name: string
+  varieties: T[]
+}
+
+/**
+ * 상품이 없어 productCategories에서 빠진 카테고리 가운데, 시세 품종이 하나 이상 있는 카테고리를 추린다.
+ * 카테고리 순서와 품종 순서는 받은 그대로 유지한다.
+ */
+export function varietiesWithoutProductCategory<T extends { category: string }>(
+  categories: readonly { slug: string; name: string }[],
+  products: readonly { category: string }[],
+  varieties: readonly T[]
+): VarietyCategoryGroup<T>[] {
+  const withProducts = new Set(products.map((product) => product.category))
+  return categories.flatMap(({ slug, name }) => {
+    if (withProducts.has(name)) return []
+    const own = varieties.filter((variety) => variety.category === name)
+    return own.length ? [{ slug, name, varieties: own }] : []
+  })
+}
+
 /** 시세 홈 "평소보다 싼 식재료" 섹션. rows는 정렬된 전체이고, 화면이 앞 몇 개와 나머지로 나눈다. */
 export type CheapNow = {
   /** 섹션 기준일. 고른 품종이 없으면 null */

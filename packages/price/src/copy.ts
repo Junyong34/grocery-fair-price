@@ -156,6 +156,8 @@ export const PRICE_COPY = {
     productsNote: "참가격이 조사한 전국 판매가예요 · 판정은 하지 않아요",
     varieties: (category: string) => `${category} 시세`,
     varietiesNote: "이맘때 평소 가격과 견줘 싼지 비싼지 알려 드려요",
+    /** 상품이 없어 별도 상품 카테고리 페이지가 없는 카테고리(과일 등)의 시세 묶음 안내 */
+    varietiesOnlyNote: "포장 상품 대신 식재료 시세를 바로 볼 수 있어요",
     /** 카테고리 페이지 아래, 다른 카테고리로 가는 목록 */
     others: "다른 상품 카테고리",
     /** 시세 메인의 상품 카테고리 묶음 */
