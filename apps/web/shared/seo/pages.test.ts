@@ -9,7 +9,21 @@ import { INDEXABLE_PAIRINGS } from "@workspace/seasonal/data/infant-pairings"
 
 import { DOWNLOADS } from "@/shared/downloads-manifest"
 
-import { DATA_SEO_PAGES, NOINDEX_PAGES, NOINDEX_ROUTES, REDIRECT_ROUTES, SEO_PAGES, seoPolicyOf } from "./pages"
+import {
+  buildSitemapIndexXml,
+  buildSitemapXml,
+  DATA_SEO_PAGES,
+  isSitemapSection,
+  NOINDEX_PAGES,
+  NOINDEX_ROUTES,
+  REDIRECT_ROUTES,
+  SEO_PAGES,
+  SITEMAP_SECTION_OF,
+  SITEMAP_SECTIONS,
+  seoPolicyOf,
+  sitemapPath,
+  staticSitemapEntries,
+} from "./pages"
 import { routePatternOf } from "./route-pattern"
 
 const APP_DIR = fileURLToPath(new URL("../../app", import.meta.url))
@@ -88,5 +102,66 @@ describe("SEO_PAGES", () => {
         FOODS.length +
         INDEXABLE_PAIRINGS.length,
     )
+  })
+})
+
+describe("섹션별 사이트맵", () => {
+  it("모든 색인 대상 라우트(SEO_PAGES · DATA_SEO_PAGES)는 정확히 한 섹션에 속한다", () => {
+    const indexable = [...Object.keys(SEO_PAGES), ...DATA_SEO_PAGES].sort()
+    const mapped = Object.keys(SITEMAP_SECTION_OF).sort()
+    expect(mapped).toEqual(indexable)
+    for (const section of Object.values(SITEMAP_SECTION_OF)) {
+      expect(isSitemapSection(section)).toBe(true)
+    }
+  })
+
+  it("섹션별 정적 경로를 모두 합치면 SEO_PAGES 전체와 중복 없이 같다", () => {
+    const allFromPages = Object.values(SEO_PAGES)
+      .flatMap((entries) => entries().map((entry) => entry.path))
+      .sort()
+    const allFromSections = SITEMAP_SECTIONS.flatMap((section) =>
+      staticSitemapEntries(section).map((entry) => entry.path),
+    ).sort()
+    expect(allFromSections).toEqual(allFromPages)
+    expect(new Set(allFromSections).size).toBe(allFromSections.length)
+  })
+
+  it("주요 경로가 의도한 섹션에 배치된다", () => {
+    expect(staticSitemapEntries("seasonal").map((e) => e.path)).toContain("/seasonal")
+    expect(staticSitemapEntries("seasonal").map((e) => e.path)).toContain("/seasonal/foods/apple")
+    expect(staticSitemapEntries("prices").map((e) => e.path)).toContain("/")
+    expect(staticSitemapEntries("products").map((e) => e.path)).toContain("/products")
+    expect(staticSitemapEntries("baby-food").map((e) => e.path)).toContain("/baby-food/pairings")
+    expect(staticSitemapEntries("baby-food").map((e) => e.path)).toContain("/baby-food/fruits")
+  })
+
+  it("사이트맵 인덱스 XML을 올바르게 만든다", () => {
+    const urls = SITEMAP_SECTIONS.map((section) => `https://jangbol.kr${sitemapPath(section)}`)
+    const xml = buildSitemapIndexXml(urls)
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
+    expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(xml).toContain("<loc>https://jangbol.kr/sitemap/seasonal.xml</loc>")
+    expect(xml).toContain("<loc>https://jangbol.kr/sitemap/prices.xml</loc>")
+    expect(xml).toContain("<loc>https://jangbol.kr/sitemap/products.xml</loc>")
+    expect(xml).toContain("<loc>https://jangbol.kr/sitemap/baby-food.xml</loc>")
+    expect(xml).toContain("</sitemapindex>")
+  })
+
+  it("하위 사이트맵 XML은 이미지·수정일·XML 이스케이프를 올바르게 낸다", () => {
+    const plain = buildSitemapXml([{ url: "https://jangbol.kr/prices/apple?a=1&b=2" }])
+    expect(plain).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(plain).not.toContain("xmlns:image")
+    expect(plain).toContain("<loc>https://jangbol.kr/prices/apple?a=1&amp;b=2</loc>")
+
+    const withImage = buildSitemapXml([
+      {
+        url: "https://jangbol.kr/seasonal/foods/apple",
+        lastModified: "2026-12-04",
+        images: ["https://jangbol.kr/foods/apple/color.svg"],
+      },
+    ])
+    expect(withImage).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"')
+    expect(withImage).toContain("<lastmod>2026-12-04</lastmod>")
+    expect(withImage).toContain("<image:image><image:loc>https://jangbol.kr/foods/apple/color.svg</image:loc></image:image>")
   })
 })

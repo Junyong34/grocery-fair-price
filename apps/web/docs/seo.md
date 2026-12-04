@@ -14,14 +14,15 @@
 | `shared/seo/json-ld.tsx` | `<JsonLd>`, `website()`, `organization()`, `breadcrumb()` |
 | `shared/seo/titles.ts` | 페이지 종류별 `<title>`·description 패턴(`homeSeo()`, `monthSeo()`, `foodSeo()` …). 페이지는 `createMetadata({ ...xxxSeo(), path, ogImage })`로 쓴다 |
 | `shared/meta.ts` | `createMetadata()`: title·description·canonical·OG·robots. `absoluteUrl()` |
-| `app/sitemap.ts` | `SEO_PAGES`를 절대 주소로 펼친다. `priority`·`changefreq`는 넣지 않는다 |
-| `app/robots.ts` | 스위치가 꺼져 있으면 `Disallow: /`, 켜져 있으면 `Allow: /`와 sitemap 주소 |
+| `app/sitemap.xml/route.ts` | 섹션별 하위 사이트맵(`/sitemap/seasonal.xml` · `prices.xml` · `products.xml` · `baby-food.xml`)을 묶는 사이트맵 인덱스 |
+| `app/sitemap/[id]/route.ts` | `SITEMAP_SECTION_OF`와 데이터 입구로 섹션별 하위 사이트맵 XML을 만든다. `priority`·`changefreq`는 넣지 않는다 |
+| `app/robots.ts` | 스위치가 꺼져 있으면 `Disallow: /`, 켜져 있으면 `Allow: /`와 sitemap 인덱스 주소(`/sitemap.xml`) |
 
 ## 새 페이지 연결 체크리스트
 
 1. `shared/routes.ts`에 경로를 더한다.
 2. `shared/seo/pages.ts`에 등록한다.
-   - 검색에 나와야 하면 `SEO_PAGES`에 라우트 패턴을 키로 넣는다. 값은 sitemap 줄을 돌려주는 함수다. 동적 세그먼트는 `generateStaticParams`와 같은 목록을 펼친다.
+   - 검색에 나와야 하면 `SEO_PAGES`에 라우트 패턴을 키로 넣고 `SITEMAP_SECTION_OF`에 섹션(`seasonal` · `prices` · `products` · `baby-food`)을 지정한다. 값은 sitemap 줄을 돌려주는 함수다. 동적 세그먼트는 `generateStaticParams`와 같은 목록을 펼친다.
    - 기기 저장 데이터처럼 크롤러에게 빈 화면이면 `NOINDEX_ROUTES`에 넣고, 페이지에서 `createMetadata({ noIndex: true })`를 쓴다. robots.txt의 `Disallow`로 막지 않는다. 막으면 크롤러가 noindex를 읽지 못한다.
    - 다른 곳으로 보내기만 하면 `REDIRECT_ROUTES`에 넣는다.
    - 하위 주소가 색인 대상이면 해당 페이지 주소만 `NOINDEX_PAGES`에 등록한다. 예를 들어 `/baby-food`는 재료 선택 페이지이고 `/baby-food/pairings`는 색인 대상이다.

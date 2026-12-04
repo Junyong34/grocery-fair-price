@@ -79,6 +79,92 @@ export const DATA_SEO_PAGES: readonly string[] = [
 ]
 
 /**
+ * 섹션별 사이트맵 id 목록. Search Console에서 영역별 발견·크롤링·색인 현황을 분리해 보기 위해 나눈다.
+ * app/sitemap.ts의 generateSitemaps가 /sitemap/[id].xml을 만들고, app/sitemap.xml/route.ts가 이를 묶는 인덱스를 낸다.
+ */
+export const SITEMAP_SECTIONS = ["seasonal", "prices", "products", "baby-food"] as const
+
+export type SitemapSection = (typeof SITEMAP_SECTIONS)[number]
+
+/** 모든 색인 대상 라우트(SEO_PAGES · DATA_SEO_PAGES)의 사이트맵 섹션 배정. 빠뜨리면 가드 테스트가 실패한다. */
+export const SITEMAP_SECTION_OF: Readonly<Record<string, SitemapSection>> = {
+  "/": "prices",
+  "/privacy": "prices",
+  "/prices/[variety]": "prices",
+  "/products": "products",
+  "/products/categories/[category]": "products",
+  "/products/[product]": "products",
+  "/baby-food/pairings": "baby-food",
+  "/baby-food/pairings/[ingredient]": "baby-food",
+  "/baby-food/fruits": "baby-food",
+  "/baby-food/fruits/[stage]": "baby-food",
+  "/seasonal": "seasonal",
+  "/seasonal/at/[yearMonth]": "seasonal",
+  "/seasonal/months": "seasonal",
+  "/seasonal/months/[month]": "seasonal",
+  "/seasonal/seasons": "seasonal",
+  "/seasonal/seasons/[season]": "seasonal",
+  "/seasonal/downloads": "seasonal",
+  "/seasonal/downloads/[edition]": "seasonal",
+  "/seasonal/ingredients": "seasonal",
+  "/seasonal/ingredients/[category]/[month]": "seasonal",
+  "/seasonal/sashimi/[month]": "seasonal",
+  "/seasonal/festivals/[festival]": "seasonal",
+  "/seasonal/foods/[food]": "seasonal",
+}
+
+export function isSitemapSection(value: string): value is SitemapSection {
+  return (SITEMAP_SECTIONS as readonly string[]).includes(value)
+}
+
+/** Next generateSitemaps()가 만드는 하위 사이트맵 경로(/sitemap/<id>.xml). */
+export function sitemapPath(section: SitemapSection): string {
+  return `/sitemap/${section}.xml`
+}
+
+/** 한 섹션에 속한 정적 사이트맵 줄(SEO_PAGES). 동적 데이터 경로(DATA_SEO_PAGES)는 app/sitemap.ts가 더한다. */
+export function staticSitemapEntries(section: SitemapSection): SitemapEntry[] {
+  return Object.entries(SEO_PAGES)
+    .filter(([pattern]) => SITEMAP_SECTION_OF[pattern] === section)
+    .flatMap(([, entries]) => entries())
+}
+
+function escapeXml(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
+}
+
+/** 하위 사이트맵 절대 주소 목록으로 표준 sitemapindex XML을 만든다. */
+export function buildSitemapIndexXml(sitemapUrls: readonly string[]): string {
+  const items = sitemapUrls.map((url) => `<sitemap><loc>${escapeXml(url)}</loc></sitemap>`).join("\n")
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`
+}
+
+export type ResolvedSitemapEntry = {
+  url: string
+  images?: readonly string[]
+  lastModified?: string
+}
+
+/** 절대 주소로 펼친 항목 목록으로 표준 urlset XML을 만든다. 이미지가 하나라도 있으면 image 네임스페이스를 붙인다. */
+export function buildSitemapXml(entries: readonly ResolvedSitemapEntry[]): string {
+  const hasImages = entries.some((entry) => entry.images && entry.images.length > 0)
+  const attrs = hasImages
+    ? 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    : 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+  const items = entries
+    .map(({ url, images, lastModified }) => {
+      const parts = [`<loc>${escapeXml(url)}</loc>`]
+      if (images?.length) {
+        for (const image of images) parts.push(`<image:image><image:loc>${escapeXml(image)}</image:loc></image:image>`)
+      }
+      if (lastModified) parts.push(`<lastmod>${escapeXml(lastModified)}</lastmod>`)
+      return `<url>\n${parts.join("\n")}\n</url>`
+    })
+    .join("\n")
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset ${attrs}>\n${items}\n</urlset>\n`
+}
+
+/**
  * 색인하지 않는 라우트(접두 경로). 페이지는 createMetadata({ noIndex: true })나 layout의 robots로 noindex를 낸다.
  * robots.txt의 Disallow로 막지 않는다. 막으면 크롤러가 noindex를 읽지 못해 주소만 색인에 남을 수 있다.
  */

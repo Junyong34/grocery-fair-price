@@ -149,7 +149,7 @@ import 경로:
 | `/settings` | 설정: 화면 표시 · 내 기록 · 정보 (noindex) | `(price)/settings/page.tsx` | `features/settings/settings-view`. 제철 · 시세 항목은 라우트가 각 feature에서 넣는다(`seasonal/settings/display-settings`, `price/settings/price-record-settings`) |
 | `/settings/sources` | 데이터 출처 (noindex) | `(price)/settings/sources/page.tsx` | `features/settings/sources-view` |
 | `/privacy` | 개인정보 처리방침 (가격 셸) | `(price)/privacy/page.tsx` | `features/legal/privacy/` (본문 `privacy-content.ts`) |
-| `/sitemap.xml`, `/robots.txt` | 검색 색인 | `app/sitemap.ts`, `app/robots.ts` | `shared/seo/pages.ts` 레지스트리, 색인 스위치 |
+| `/sitemap.xml`, `/sitemap/[id]`, `/robots.txt` | 검색 색인 | `app/sitemap.xml/route.ts`, `app/sitemap/[id]/route.ts`, `app/robots.ts` | `shared/seo/pages.ts` 레지스트리 · 섹션별 사이트맵(`seasonal`·`prices`·`products`·`baby-food`), 색인 스위치 |
 
 표의 화면 컴포넌트 경로는 가격 화면(P1~P4)은 `apps/web/`, 제철 화면은 `apps/web/features/seasonal/` 기준이다. 가격 화면 명세는 `.scratch/price-screens/spec.md`. 모든 경로는 `apps/web/shared/routes.ts`의 `routes`로 만든다. 2a의 특정 달은 해시 `routes.seasonal.rootAt(month)`(`/seasonal#month-N`)로 연다.
 
