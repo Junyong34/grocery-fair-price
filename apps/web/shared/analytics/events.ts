@@ -20,12 +20,16 @@ export type AnalyticsEvents = {
   promo_view: { promo_id: string; placement: PromoPlacement }
   /** 광고의 주문 링크(카드 · 가격표 시트). "전단 크게 보기"는 세지 않는다 */
   promo_click: { promo_id: string; placement: PromoPlacement }
+  /** P1 시세 메인 "평소보다 싼 식재료" 섹션이 화면에 처음 들어올 때. 페이지당 한 번, 빈 상태면 item_count 0 */
+  price_cheap_view: { item_count: number }
+  /** 그 섹션의 타일을 눌러 품종 상세로 갈 때. position은 1부터. 담기 버튼은 세지 않는다 */
+  price_cheap_click: { variety_id: string; position: number }
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents
 
 /** GA 관리 → 맞춤 정의에 등록한 이벤트 매개변수. 등록하지 않은 매개변수는 보고서에 나오지 않는다. */
-export const REGISTERED_PARAMS = ["edition_id", "edition_kind", "paper", "placement", "method", "promo_id"] as const
+export const REGISTERED_PARAMS = ["edition_id", "edition_kind", "paper", "placement", "method", "promo_id", "item_count", "variety_id", "position"] as const
 
 /** 이벤트마다 표본 하나. 규칙 테스트가 읽는다. 이벤트를 더하면 타입이 표본을 요구한다. */
 export const EVENT_SAMPLES: { [N in AnalyticsEventName]: AnalyticsEvents[N] } = {
@@ -35,4 +39,6 @@ export const EVENT_SAMPLES: { [N in AnalyticsEventName]: AnalyticsEvents[N] } = 
   print_entry_click: { placement: "this-month" },
   promo_view: { promo_id: "jeju-namwon-tyvek-mandarin", placement: "seasonal-food" },
   promo_click: { promo_id: "jeju-namwon-tyvek-mandarin", placement: "price-variety" },
+  price_cheap_view: { item_count: 14 },
+  price_cheap_click: { variety_id: "red-chili", position: 3 },
 }

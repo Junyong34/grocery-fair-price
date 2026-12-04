@@ -1,5 +1,4 @@
 import { Info, Leaf } from "lucide-react"
-import Link from "next/link"
 
 import {
   Popover,
@@ -14,10 +13,11 @@ import { cheapLevel, cheapNow } from "@workspace/price/list"
 import type { VarietySummary } from "@workspace/price/types"
 import { findFood } from "@workspace/seasonal/data/foods"
 
+import { TrackedLink } from "@/shared/analytics/tracked-link"
 import { routes } from "@/shared/routes"
 
 import { AddButton } from "../components/add-button"
-import { CheapGrid } from "./cheap-grid"
+import { CheapGrid, CheapSeen } from "./cheap-grid"
 
 /** 처음 보여 줄 타일 수. 나머지는 "더 보기"로 펼친다 */
 const FIRST = 6
@@ -54,77 +54,85 @@ export function CheapSection({
 }) {
   const { asOf, rows } = cheapNow(varieties, isInSeason)
   const month = asOf == null ? null : Number(asOf.slice(5, 7))
-  const tiles = rows.map(({ variety, inSeason }) => (
+  const tiles = rows.map(({ variety, inSeason }, index) => (
     <CheapTile
       key={variety.id}
       variety={variety}
+      position={index + 1}
       inSeasonMonth={inSeason ? month : null}
     />
   ))
   return (
-    <section
-      aria-labelledby="cheap-title"
-      className="flex min-w-0 flex-col gap-2 rounded-2xl border border-hairline bg-surface/50 p-3 lg:p-5"
-    >
-      <div className="flex items-center">
-        <h2 id="cheap-title" className="text-base font-semibold text-ink">
-          {COPY.title}
-        </h2>
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
+    <CheapSeen itemCount={rows.length}>
+      <section
+        aria-labelledby="cheap-title"
+        className="flex min-w-0 flex-col gap-2 rounded-2xl border border-hairline bg-surface/50 p-3 lg:p-5"
+      >
+        <div className="flex items-center">
+          <h2 id="cheap-title" className="text-base font-semibold text-ink">
+            {COPY.title}
+          </h2>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label={`${COPY.title} 안내`}
+                className="inline-flex size-11 items-center justify-center rounded-full text-caption hover:bg-mat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Info aria-hidden size={16} strokeWidth={1.6} />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
               aria-label={`${COPY.title} 안내`}
-              className="inline-flex size-11 items-center justify-center rounded-full text-caption hover:bg-mat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              align="start"
+              collisionPadding={18}
+              className="w-72 max-w-[calc(100vw-36px)]"
             >
-              <Info aria-hidden size={16} strokeWidth={1.6} />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            aria-label={`${COPY.title} 안내`}
-            align="start"
-            collisionPadding={18}
-            className="w-72 max-w-[calc(100vw-36px)]"
-          >
-            <h3 className="text-sm font-semibold text-ink">{COPY.title}</h3>
-            <ul className="mt-3 flex flex-col gap-1.5 text-xs leading-relaxed text-caption">
-              {COPY.info.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </PopoverContent>
-        </Popover>
-      </div>
-      {asOf == null ? (
-        <p className="py-6 text-center text-sm text-caption">{COPY.empty}</p>
-      ) : (
-        <>
-          <p className="-mt-2 mb-1 text-[13px] leading-relaxed text-caption">
-            {COPY.asOf(asOf)} · {COPY.legend}
-          </p>
-          <CheapGrid
-            head={tiles.slice(0, FIRST)}
-            rest={tiles.slice(FIRST)}
-            restCount={Math.max(0, tiles.length - FIRST)}
-          />
-        </>
-      )}
-    </section>
+              <h3 className="text-sm font-semibold text-ink">{COPY.title}</h3>
+              <ul className="mt-3 flex flex-col gap-1.5 text-xs leading-relaxed text-caption">
+                {COPY.info.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </PopoverContent>
+          </Popover>
+        </div>
+        {asOf == null ? (
+          <p className="py-6 text-center text-sm text-caption">{COPY.empty}</p>
+        ) : (
+          <>
+            <p className="-mt-2 mb-1 text-[13px] leading-relaxed text-caption">
+              {COPY.asOf(asOf)} · {COPY.legend}
+            </p>
+            <CheapGrid
+              head={tiles.slice(0, FIRST)}
+              rest={tiles.slice(FIRST)}
+              restCount={Math.max(0, tiles.length - FIRST)}
+            />
+          </>
+        )}
+      </section>
+    </CheapSeen>
   )
 }
 
 function CheapTile({
   variety,
+  position,
   inSeasonMonth,
 }: {
   variety: VarietySummary
+  /** 섹션 안 순서, 1부터(price_cheap_click) */
+  position: number
   inSeasonMonth: number | null
 }) {
   const tone = LEVEL[cheapLevel(variety.verdict.pct)]
   return (
     <li className="relative">
-      <Link
+      <TrackedLink
         href={routes.price.variety(variety.id)}
+        eventName="price_cheap_click"
+        eventParams={{ variety_id: variety.id, position }}
         aria-label={COPY.tileLabel({
           name: variety.name,
           inSeasonMonth,
@@ -170,7 +178,7 @@ function CheapTile({
             </span>
           </span>
         )}
-      </Link>
+      </TrackedLink>
       <span className="absolute end-1 top-1">
         <AddButton variety={variety} />
       </span>

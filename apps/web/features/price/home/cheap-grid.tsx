@@ -1,11 +1,13 @@
 "use client"
 
 import { ChevronDown } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
 import { PRICE_COPY } from "@workspace/price/copy"
+
+import { track } from "@/shared/analytics/track"
 
 /**
  * 타일 격자와 "더 보기 · 접기". 앞 타일(head)은 서버 HTML에 그대로 있고, 나머지(rest)는 펼칠 때만 붙인다.
@@ -48,5 +50,35 @@ export function CheapGrid({
         </button>
       )}
     </>
+  )
+}
+
+/** 섹션이 화면에 처음 들어오면 price_cheap_view를 한 번 보낸다. 빈 상태도 item_count 0으로 센다. */
+export function CheapSeen({
+  itemCount,
+  children,
+}: {
+  itemCount: number
+  children: React.ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        track("price_cheap_view", { item_count: itemCount })
+        observer.disconnect()
+      },
+      { threshold: 0.25 }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [itemCount])
+  return (
+    <div ref={ref} className="min-w-0">
+      {children}
+    </div>
   )
 }
