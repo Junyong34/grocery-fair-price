@@ -2,13 +2,16 @@
 
 import { ChevronRight } from "lucide-react"
 import Image from "next/image"
+import { useEffect, useRef } from "react"
 
 import { won } from "@workspace/price/format"
 import { openBottomSheet } from "@workspace/ui/components/bottom-sheet"
 
+import { track } from "@/shared/analytics/track"
+
 import { PROMO_COPY } from "./copy"
 import { cheapestOffer, pricePerKg } from "./find"
-import type { Promotion } from "./types"
+import type { PromoPlacement, Promotion } from "./types"
 
 /** 머리 줄: "광고" 알약 · 판매처 · 지역 */
 export function PromoHead({ promo }: { promo: Promotion }) {
@@ -25,10 +28,11 @@ export function PromoHead({ promo }: { promo: Promotion }) {
 }
 
 /** 주문 링크. 한 구역의 주된 행동 하나라 포레스트 채움(DESIGN.md pair-forest-strong) */
-export function PromoCta({ promo }: { promo: Promotion }) {
+export function PromoCta({ promo, placement }: { promo: Promotion; placement: PromoPlacement }) {
   return (
     <a
       href={promo.cta.href}
+      onClick={() => track("promo_click", { promo_id: promo.id, placement })}
       target="_blank"
       rel="sponsored noopener"
       aria-label={`${promo.cta.label} ${PROMO_COPY.newWindow}`}
@@ -45,7 +49,7 @@ export function PromoDisclaimer() {
 }
 
 /** 규격별 가격 · 원본 전단 시트(01 시안 B). 카드의 보조 버튼과 한 줄 배너가 연다 */
-function openPromoDetails(promo: Promotion) {
+function openPromoDetails(promo: Promotion, placement: PromoPlacement) {
   void openBottomSheet<never>({ title: <PromoHead promo={promo} /> }, () => (
     <div className="flex flex-col gap-4 px-1 pb-4">
       <h3 className="font-heading text-xl leading-snug font-bold text-ink">{promo.headline}</h3>
@@ -82,18 +86,18 @@ function openPromoDetails(promo: Promotion) {
         </tbody>
       </table>
       <p className="text-[13px] text-stone">{promo.shipping.join(" · ")}</p>
-      <PromoCta promo={promo} />
+      <PromoCta promo={promo} placement={placement} />
       <PromoDisclaimer />
     </div>
   ))
 }
 
 /** 카드의 보조 버튼 */
-export function PromoDetailsButton({ promo }: { promo: Promotion }) {
+export function PromoDetailsButton({ promo, placement }: { promo: Promotion; placement: PromoPlacement }) {
   return (
     <button
       type="button"
-      onClick={() => openPromoDetails(promo)}
+      onClick={() => openPromoDetails(promo, placement)}
       className="self-center px-2.5 py-2.5 text-[13px] text-stone underline underline-offset-[3px] hover:text-ink"
     >
       {PROMO_COPY.detailsButton}
@@ -107,7 +111,7 @@ export function PromoLine({ promo }: { promo: Promotion }) {
   return (
     <button
       type="button"
-      onClick={() => openPromoDetails(promo)}
+      onClick={() => openPromoDetails(promo, "seasonal-sheet")}
       className="grid w-full grid-cols-[44px_1fr_auto] items-center gap-3 rounded-2xl border border-hairline bg-pair-light px-3 py-2.5 text-left text-pair-light-foreground"
     >
       <Image
@@ -129,4 +133,26 @@ export function PromoLine({ promo }: { promo: Promotion }) {
       <ChevronRight aria-hidden className="size-4 text-stone" />
     </button>
   )
+}
+
+/**
+ * 광고가 화면에 처음 들어오면 promo_view를 한 번 보낸다. 기간 밖이라 숨은(display:none) 광고는 보이지 않으니 세지 않는다.
+ */
+export function PromoSeen({ promoId, placement, children }: { promoId: string; placement: PromoPlacement; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        track("promo_view", { promo_id: promoId, placement })
+        observer.disconnect()
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [promoId, placement])
+  return <div ref={ref}>{children}</div>
 }

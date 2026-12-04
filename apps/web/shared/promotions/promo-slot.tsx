@@ -10,6 +10,7 @@ import {
   PromoDisclaimer,
   PromoHead,
   PromoLine,
+  PromoSeen,
 } from "./promo-details"
 import { PROMOTIONS } from "./registry"
 import type { PromoPlacement, Promotion } from "./types"
@@ -32,17 +33,19 @@ export function PromoSlot({
   if (!promo) return null
   return (
     <TodayShow when={periodTodayKeys(promo.period)}>
-      {placement === "seasonal-sheet" ? (
-        <PromoLine promo={promo} />
-      ) : (
-        <PromoCard promo={promo} />
-      )}
+      <PromoSeen promoId={promo.id} placement={placement}>
+        {placement === "seasonal-sheet" ? (
+          <PromoLine promo={promo} />
+        ) : (
+          <PromoCard promo={promo} placement={placement} />
+        )}
+      </PromoSeen>
     </TodayShow>
   )
 }
 
 /** 본문 카드(01 시안 A). 글자는 모두 HTML이라 검색엔진이 읽는다 */
-function PromoCard({ promo }: { promo: Promotion }) {
+function PromoCard({ promo, placement }: { promo: Promotion; placement: PromoPlacement }) {
   const from = PROMO_COPY.fromPrice(cheapestOffer(promo))
   return (
     // 넓은 자리(P3 데스크톱 전체 폭)에서는 주문 버튼이 늘어지지 않게 오른쪽 열로 보낸다. 자리 폭 기준이라 컨테이너 쿼리를 쓴다.
@@ -76,8 +79,8 @@ function PromoCard({ promo }: { promo: Promotion }) {
           </div>
         </div>
         <div className="flex flex-col gap-0.5">
-          <PromoCta promo={promo} />
-          <PromoDetailsButton promo={promo} />
+          <PromoCta promo={promo} placement={placement} />
+          <PromoDetailsButton promo={promo} placement={placement} />
         </div>
       </div>
       <PromoDisclaimer />
