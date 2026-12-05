@@ -1,7 +1,6 @@
 "use client"
 
 import { ChevronRight, Search, TriangleAlert } from "lucide-react"
-import Link from "next/link"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -22,6 +21,7 @@ import {
 } from "@workspace/price/unit-price"
 import { explainVerdict } from "@workspace/price/verdict-copy"
 
+import { TrackedLink } from "@/shared/analytics/tracked-link"
 import { routes } from "@/shared/routes"
 
 import { VERDICT_TONE } from "../components/verdict-tone"
@@ -231,7 +231,9 @@ export function VarietyResultCard() {
       ) : (
         <p className="text-sm text-caption">{COPY.needInput}</p>
       )}
-      <Link
+      <TrackedLink
+        eventName="unit_price_variety_click"
+        eventParams={{ variety_id: variety.id }}
         href={routes.price.variety(variety.id)}
         className="-ms-1 inline-flex min-h-11 items-center gap-0.5 self-start px-1 text-sm font-semibold text-stone no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
@@ -242,7 +244,7 @@ export function VarietyResultCard() {
           strokeWidth={2.25}
           className="rtl:rotate-180"
         />
-      </Link>
+      </TrackedLink>
     </section>
   )
 }

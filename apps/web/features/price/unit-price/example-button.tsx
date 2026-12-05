@@ -13,14 +13,12 @@ export function ExampleButton({ items }: { items: readonly PriceItemInput[] }) {
       type="button"
       onClick={() => {
         applyExample(items)
-        document
-          .getElementById(CALCULATOR_ID)
-          ?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "auto"
-              : "smooth",
-          })
+        document.getElementById(CALCULATOR_ID)?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+        })
       }}
       className="inline-flex h-10 w-fit items-center rounded-full bg-gold-soft px-4 text-[13px] font-semibold text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >

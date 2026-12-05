@@ -1,3 +1,4 @@
+import type { CalcResult } from "@workspace/price/unit-price"
 import type { PublishedPaper, PrintKind } from "@workspace/seasonal/print/spec"
 
 import type { PromoPlacement } from "@/shared/promotions/types"
@@ -24,12 +25,20 @@ export type AnalyticsEvents = {
   price_cheap_view: { item_count: number }
   /** 그 섹션의 타일을 눌러 품종 상세로 갈 때. position은 1부터. 담기 버튼은 세지 않는다 */
   price_cheap_click: { variety_id: string; position: number }
+  /** 단위가격 계산기(/unit-price)에서 단위가격이 처음 나오거나 단건 ↔ 두 상품 비교로 바뀌어 다시 나올 때. 입력이 800ms 멈춘 뒤, 직전과 같으면 보내지 않는다 */
+  unit_price_calc: { item_count: 1 | 2 }
+  /** 계산기에서 품종을 골라 시세 비교 상태가 나올 때. (품종, 상태)가 직전과 같으면 보내지 않는다 */
+  unit_price_variety_result: { variety_id: string; calc_result: CalcResult }
+  /** 계산기 시세 비교 카드의 "[품종] 시세 보기" */
+  unit_price_variety_click: { variety_id: string }
+  /** 시세 홈(/)의 단위가격 계산기 링크 */
+  unit_price_entry_click: { placement: "price-home" }
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents
 
 /** GA 관리 → 맞춤 정의에 등록한 이벤트 매개변수. 등록하지 않은 매개변수는 보고서에 나오지 않는다. */
-export const REGISTERED_PARAMS = ["edition_id", "edition_kind", "paper", "placement", "method", "promo_id", "item_count", "variety_id", "position"] as const
+export const REGISTERED_PARAMS = ["edition_id", "edition_kind", "paper", "placement", "method", "promo_id", "item_count", "variety_id", "position", "calc_result"] as const
 
 /** 이벤트마다 표본 하나. 규칙 테스트가 읽는다. 이벤트를 더하면 타입이 표본을 요구한다. */
 export const EVENT_SAMPLES: { [N in AnalyticsEventName]: AnalyticsEvents[N] } = {
@@ -41,4 +50,8 @@ export const EVENT_SAMPLES: { [N in AnalyticsEventName]: AnalyticsEvents[N] } = 
   promo_click: { promo_id: "jeju-namwon-tyvek-mandarin", placement: "price-variety" },
   price_cheap_view: { item_count: 14 },
   price_cheap_click: { variety_id: "red-chili", position: 3 },
+  unit_price_calc: { item_count: 2 },
+  unit_price_variety_result: { variety_id: "pork-belly", calc_result: "judged" },
+  unit_price_variety_click: { variety_id: "pork-belly" },
+  unit_price_entry_click: { placement: "price-home" },
 }

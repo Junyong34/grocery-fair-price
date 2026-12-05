@@ -1,7 +1,7 @@
 "use client"
 
 import { Plus } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -12,7 +12,14 @@ import {
   perLabel,
 } from "@workspace/price/unit-price"
 
+import { track } from "@/shared/analytics/track"
+
 import { UnitPriceResults, useItemComparison } from "./ab-summary"
+import {
+  calcEventsToSend,
+  NOTHING_SENT,
+  type CalcSnapshot,
+} from "./calc-events"
 import { ItemCard } from "./item-card"
 import {
   openCompare,
@@ -41,6 +48,7 @@ export function CalculatorClient({
   varietyPicker: React.ReactNode
 }) {
   const compareOpen = useCompareOpen()
+  useCalcAnalytics()
   return (
     <div id={CALCULATOR_ID} className="flex scroll-mt-20 flex-col gap-4">
       <SummaryBar />
@@ -107,6 +115,34 @@ function SummaryBar() {
       </p>
     </>
   )
+}
+
+/** 이 페이지에서 마지막으로 보낸 계산기 이벤트. 새로 고치면 처음부터 센다 */
+let sent = NOTHING_SENT
+
+/** 입력이 멈춘 뒤 계산기 이벤트를 보낸다(스펙 2.5). 원시 가격 · 용량은 보내지 않는다. */
+function useCalcAnalytics() {
+  const a = useUnitPrice("a")
+  const b = useUnitPrice("b")
+  const variety = useSelectedVariety()
+  const itemCount = a && b ? 2 : a ? 1 : null
+  const result = a && variety ? compareWithVariety(a, variety).result : null
+  const current = useMemo<CalcSnapshot>(
+    () => ({
+      itemCount,
+      variety: variety && result ? { id: variety.id, result } : null,
+    }),
+    [itemCount, variety, result]
+  )
+  const snapshot = useDebounced(current, ANNOUNCE_DELAY_MS)
+  useEffect(() => {
+    const next = calcEventsToSend(snapshot, sent)
+    sent = next.sent
+    for (const event of next.events) {
+      if (event[0] === "unit_price_calc") track(event[0], event[1])
+      else track(event[0], event[1])
+    }
+  }, [snapshot])
 }
 
 function useDebounced<T>(value: T, delay: number): T {

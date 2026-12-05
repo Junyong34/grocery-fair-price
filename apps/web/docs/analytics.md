@@ -41,6 +41,10 @@
 | `promo_click` | 광고의 주문 링크(카드, 가격표 · 전단 시트). "전단 크게 보기"는 세지 않는다 | `promo_id`, `placement` | 같은 파일 `PromoCta` |
 | `price_cheap_view` | P1 시세 메인 "평소보다 싼 식재료" 섹션이 화면에 4분의 1 이상 처음 들어올 때, 페이지당 한 번. 빈 상태도 보낸다 | `item_count`(섹션 품종 수, 0 포함) | `features/price/home/cheap-grid.tsx` `CheapSeen` |
 | `price_cheap_click` | 그 섹션의 타일을 눌러 품종 상세로 갈 때. 담기 버튼은 세지 않는다 | `variety_id`(품종 slug), `position`(1부터) | `features/price/home/cheap-section.tsx` `CheapTile`(`TrackedLink`) |
+| `unit_price_calc` | 단위가격 계산기(`/unit-price`)에서 단위가격이 처음 나오거나 단건 ↔ 두 상품 비교로 바뀌어 다시 나올 때. 입력이 800ms 멈춘 뒤, 직전에 보낸 값과 같으면 보내지 않는다. 가격 · 용량은 보내지 않는다 | `item_count`(1 · 2) | `features/price/unit-price/calculator-client.tsx` `useCalcAnalytics`(규칙 `calc-events.ts`) |
+| `unit_price_variety_result` | 계산기에서 품종을 골라 시세 비교 상태가 나올 때. (품종, 상태)가 직전과 같으면 보내지 않는다 | `variety_id`, `calc_result`(judged · no_usual · brand_spread · unit_mismatch · pack_mismatch · outlier) | 같은 곳 |
+| `unit_price_variety_click` | 계산기 시세 비교 카드의 "[품종] 시세 보기" | `variety_id` | `features/price/unit-price/variety-compare-section.tsx`(`TrackedLink`) |
+| `unit_price_entry_click` | 시세 홈(/) 왼쪽 열의 단위가격 계산기 링크 | `placement`(price-home) | `features/price/home/unit-price-link.tsx`(`TrackedLink`) |
 
 페이지뷰는 보내지 않는다. GA 향상된 측정의 "브라우저 기록 이벤트 기반 페이지 변경"이 클라이언트 이동까지 센다. 직접 보내면 두 번 센다.
 
