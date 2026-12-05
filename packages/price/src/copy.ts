@@ -6,6 +6,7 @@ import { josa } from "es-hangul"
 import { monthDay, signedPct, won } from "./format"
 import { latestSurveyedOn } from "./list"
 import type { Channel, MarketType, QuoteBasis, Verdict, VerdictKind } from "./types"
+import type { InputUnit } from "./unit-price"
 
 /** 판정 한 마디. */
 export const VERDICT_WORD: Record<VerdictKind, string> = {
@@ -141,6 +142,84 @@ export const PRICE_COPY = {
       more: (n: number) => `더 보기 (${n})`,
       less: "접기",
     },
+  },
+  /** 단위가격 계산기(/unit-price, .scratch/unit-price-calculator/spec.md). 판정 문장은 detail.myPriceAgainstUsual을 같이 쓴다 */
+  unitPrice: {
+    title: "단위가격 계산기",
+    lead: "가격표의 가격과 용량을 적으면 100g당·100ml당·1개당 가격을 바로 계산해요. 두 상품을 견주거나 장볼날 시세와 비교해 볼 수 있어요.",
+    item: (key: "a" | "b") => `상품 ${key.toUpperCase()}`,
+    price: "가격",
+    won: "원",
+    amount: "용량·수량",
+    unit: "단위",
+    packCount: "묶음",
+    packCountHint: "개 묶음",
+    inputHint: "행사가 적용된 실제 결제 금액과 받은 총량을 적어 주세요.",
+    empty: "가격과 용량을 적으면 단위가격이 나와요",
+    result: (per: string, price: string) => `${per}당 ${price}원`,
+    perPack: (price: string) => `1묶음당 ${price}원`,
+    addCompare: "+ 다른 상품과 비교",
+    removeCompare: "비교 닫기",
+    ab: {
+      incomparable: "서로 다른 단위는 직접 비교할 수 없어요",
+      same: "두 상품의 단위가격이 같아요",
+      sameDetail: (diff: string) => `반올림 전 차이 ${diff}원`,
+      cheaper: (key: "a" | "b", pct: number) => `${key.toUpperCase()}가 ${pct}% 더 저렴해요`,
+      short: (key: "a" | "b", pct: number) => `${key.toUpperCase()}가 ${pct}% 더 저렴`,
+      badge: "더 저렴",
+    },
+    variety: {
+      title: "장볼날 시세와 비교",
+      note: "식재료를 고르면 시세의 기준 단위로 바꿔 평소가와 견줘요.",
+      searchLabel: "비교할 식재료 검색",
+      placeholder: "삼겹살, 계란, ㄷㅍ…",
+      noResult: (query: string) => `"${query}"에 맞는 식재료가 없어요`,
+      change: "다른 식재료",
+      /** 선택기 행 · 결과 카드: "한우 등심 · 1+등급 · 100g" */
+      line: (name: string, spec: string | null, unit: string) => [name, spec, unit].filter((part) => part != null).join(" · "),
+      converted: (unit: string, price: string) => `${unit} 환산 ${price}원`,
+      perPiece: (price: string) => `1구당 ${price}원`,
+      latest: (unit: string, price: string, surveyedOn: string) => `최근 시세 ${unit} ${price}원 · ${monthDay(surveyedOn)} 조사`,
+      unitMismatch: (name: string, unit: string) => `${name} 시세는 '${unit}' 기준이에요`,
+      switchUnit: (unit: string) => `${unit} 단위로 바꾸기`,
+      noUsual: "평소가 데이터가 부족해 판정 전이에요",
+      packMismatch: "장볼날 시세는 30구 기준이라 소포장은 환산가만 보여 드려요",
+      outlier: "평소가와 차이가 너무 커요. 단위(g·kg 등)를 확인해 주세요",
+      needInput: "가격과 용량을 적으면 시세와 견줘 드려요",
+      link: (name: string) => `${name} 시세 보기`,
+      unavailable: "지금은 시세를 불러오지 못했어요. 단위가격 계산은 그대로 쓸 수 있어요.",
+    },
+    /** 서버 HTML에 그대로 두는 예시. 결과는 화면이 calcUnitPrice로 계산한다 */
+    examples: {
+      title: "자주 비교하는 예시",
+      apply: "계산기에 넣어보기",
+      list: [
+        { id: "pork", title: "삼겹살 600g 15,800원", items: [{ price: 15800, amount: 600, unit: "g", packCount: 1 }] },
+        { id: "milk", title: "우유 900ml × 2팩 4,980원", items: [{ price: 4980, amount: 900, unit: "ml", packCount: 2 }] },
+        {
+          id: "egg",
+          title: "계란 15구 4,980원 vs 30구 8,900원",
+          items: [
+            { price: 4980, amount: 15, unit: "gu", packCount: 1 },
+            { price: 8900, amount: 30, unit: "gu", packCount: 1 },
+          ],
+        },
+      ] as readonly { id: string; title: string; items: readonly { price: number; amount: number; unit: InputUnit; packCount: number }[] }[],
+    },
+    guide: {
+      title: "단위가격 표시 기준",
+      lead: "대형마트 가격표의 단위가격은 산업통상자원부 고시 ‘가격표시제 실시요령’ 제8조와 별표 2가 정한 단위로 적어요.",
+      rows: [
+        { goods: "과일·채소·고기·생선 같은 신선식품, 면류, 두부", unit: "100g당" },
+        { goods: "햄, 치즈", unit: "10g당" },
+        { goods: "우유, 음료", unit: "100ml당" },
+        { goods: "참기름, 식초", unit: "10ml당" },
+        { goods: "롤 화장지", unit: "10m당" },
+      ],
+      source: "출처: 산업통상자원부 고시 「가격표시제 실시요령」 제8조 · 별표 2",
+      toolNote: "이 계산기는 10원 미만 단위가격을 소수 첫째 자리까지 보여 드려요.",
+    },
+    featured: "자주 찾는 식재료 시세",
   },
   /** P3 품종 상세 아래, 같은 카테고리의 다른 품종 목록 */
   related: {

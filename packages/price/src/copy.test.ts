@@ -161,3 +161,15 @@ describe("시세 홈 평소보다 싼 식재료", () => {
     expect(cheap.more(4)).toBe("더 보기 (4)")
   })
 })
+
+describe("PRICE_COPY.unitPrice", () => {
+  const COPY = PRICE_COPY.unitPrice
+  it("결과 · 비교 문구", () => {
+    expect(COPY.result("100g", "2,633")).toBe("100g당 2,633원")
+    expect(COPY.ab.short("b", 18)).toBe("B가 18% 더 저렴")
+    expect(COPY.variety.line("한우 등심", "1+등급", "100g")).toBe("한우 등심 · 1+등급 · 100g")
+    expect(COPY.variety.line("계란", null, "30구")).toBe("계란 · 30구")
+    expect(COPY.variety.unitMismatch("애호박", "개")).toBe("애호박 시세는 '개' 기준이에요")
+    expect(COPY.variety.latest("100g", "2,450", "2026-12-03")).toBe("최근 시세 100g 2,450원 · 12/3 조사")
+  })
+})

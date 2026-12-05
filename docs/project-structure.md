@@ -360,6 +360,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `schema.ts` | 화면이 읽는 모양의 유일한 정의(zod, ADR 0004): `varietySummarySchema`(목록 행), `varietyDetailSchema`(상세, `judgment_snapshot.payload`), `productDetailSchema`(참가격 상품, `product_snapshot.payload`), `searchIndexSchema`, 목록이 읽는 키 `VARIETY_SUMMARY_KEYS`. 필드 설명 주석도 여기 있다 |
 | `types.ts` | `schema.ts`에서 `z.infer`로 만든 타입(`VarietySummary`, `VarietyDetail`, `Verdict`, `VerdictBand`, `PlaceQuote`, `TrendPoint`, `SearchIndex`, …)을 이름 붙여 내보낸다 |
 | `base-units.ts` | 기준 단위 표의 단일 출처: `BaseUnit`, `BASE_UNITS`, `baseUnitLabel`, `lookupBaseUnit`. `price-ingest` `catalog/types.ts`가 다시 내보낸다. 테스트가 카탈로그 사본의 모든 품종 단위를 확인한다 |
+| `unit-price.ts` | 단위가격 계산기(`/unit-price`)의 계산: 입력 단위 표(`UNITS`, 물리 · 수량 차원), `calcUnitPrice`(반올림 전 단위가격), 표시 반올림 `formatUnitPrice`, 입력칸 읽기, 단위 바꿀 때 용량 환산, 상품 A vs B `compareItems`, 품종별 받는 단위(`1개` 42종 `COUNT_VARIETY_UNITS`), 시세 비교 상태 `compareWithVariety`(`judged` · `no_usual` · `brand_spread` · `unit_mismatch` · `pack_mismatch` · `outlier`) |
 | `verdict.ts` | `verdictOf(price, usual, band)`: 평소가 대비 반올림 % 와 싸요 · 보통 · 비싸요. 평소가가 없으면 판정 전. "내가 본 가격"도 이 함수. `verdictOfPct(pct, band)`: 이미 낸 %를 구간에 견줌(판정 배치가 판정 차이로 부름) |
 | `search.ts` | `searchVarieties`: 별칭 → 품목("어떤 호박인가요?") → 카테고리 → 이름 · 초성 · 품목 · 별칭 일부 → 한 글자 오타. `matchRange`(이름 강조) |
 | `list.ts` | 목록 순수 함수: 최근 조사일, id 순서로 고르기, 평소보다 싼 품종(`cheapNow`) |
