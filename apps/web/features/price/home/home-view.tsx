@@ -26,6 +26,7 @@ import { SearchEntry } from "../components/search-entry"
 import { CheapSection } from "./cheap-section"
 import { HOME_SEARCH_ID } from "./search-id"
 import { HomeSearchRow } from "./search-row"
+import { UnitPriceLink } from "./unit-price-link"
 import { PriceHint, VarietyRow } from "../components/variety-row"
 
 /** P1 시세 메인: 검색·품종 목록을 먼저 보여 주고, 가격 설명과 조사 범위는 제목 옆 안내에서 확인한다. */
@@ -148,6 +149,7 @@ export function HomeView({
             </Link>
           </nav>
         )}
+        <UnitPriceLink />
         <DownloadsCard placement="price-home" />
       </div>
     </div>

@@ -105,7 +105,7 @@ import 경로:
 
 | URL | 화면 | 라우트 파일 | 화면 컴포넌트 |
 |---|---|---|---|
-| `/` | P1 시세 메인 | `(price)/page.tsx` | `features/price/home/home-view` (평소보다 싼 식재료: `cheap-section` + 펼치기 잎 `cheap-grid`) |
+| `/` | P1 시세 메인 | `(price)/page.tsx` | `features/price/home/home-view` (평소보다 싼 식재료: `cheap-section` + 펼치기 잎 `cheap-grid`, 왼쪽 열 단위가격 계산기 링크 `unit-price-link`) |
 | `/search?q=` | P2 품종 검색 (noindex) | `(price)/search/page.tsx` | `features/price/search/search-view`. 식재료 결과 아래 상품 묶음(`product-results`, 카테고리 검색이면 품목별) |
 | `/basket` | P4 담은 품종 (noindex) | `(price)/basket/page.tsx` | `features/price/basket/basket-view` |
 | `/unit-price` | 단위가격 계산기 (`.scratch/unit-price-calculator/spec.md`): 가격 · 용량으로 단위가격, 상품 A vs B, 품종 시세 비교. 입력값은 저장하지 않는다 | `(price)/unit-price/page.tsx` | `features/price/unit-price/unit-price-view`(서버 틀 · 정적 예시 · 가격표시제 안내 · 시세 자리만 `<Suspense>`), `calculator-client`(단일 흐름 · 모바일 고정 요약), `item-card`, `variety-compare-section`(품종 선택기 · 시세 비교 카드), `ab-summary`, `example-button`, `unit-price-store`(zustand, 저장 안 함) |
