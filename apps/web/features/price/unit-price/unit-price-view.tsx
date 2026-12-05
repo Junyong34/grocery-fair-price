@@ -30,9 +30,9 @@ const COPY = PRICE_COPY.unitPrice
  */
 export function UnitPriceView() {
   return (
-    <div className="price-page flex flex-col gap-10 pt-6 pb-10 lg:pt-8">
+    <div className="price-page flex flex-col gap-8 pt-6 pb-10 lg:gap-10 lg:pt-8">
       <SubHeader title={COPY.title} fallbackHref={routes.home} />
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-2 lg:-mb-3">
         <h1 className="font-heading text-3xl leading-[1.25] font-bold tracking-[-0.015em] text-ink lg:text-4xl">
           {COPY.title}
         </h1>
@@ -85,7 +85,7 @@ function PickerSkeleton() {
   return (
     <div
       aria-hidden
-      className="h-[132px] animate-pulse rounded-2xl border border-hairline bg-surface/60"
+      className="h-[132px] rounded-[29px] border border-hairline bg-pair-muted"
     />
   )
 }
@@ -111,16 +111,16 @@ function Examples() {
           return (
             <li
               key={example.id}
-              className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface/60 p-4"
+              className="flex flex-col gap-3 rounded-3xl border border-hairline bg-pair-light p-4 text-pair-light-foreground lg:p-5"
             >
-              <h3 className="text-[15px] font-semibold text-ink">
+              <h3 className="font-heading text-lg leading-snug font-bold break-keep text-ink">
                 {example.title}
               </h3>
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-2 border-t border-hairline pt-3">
                 {results.map((result, i) => (
                   <li
                     key={i}
-                    className="text-[13px] leading-relaxed text-stone tabular-nums"
+                    className="text-[13px] leading-relaxed break-keep text-stone tabular-nums"
                   >
                     {results.length > 1 &&
                       `${COPY.item(i === 0 ? "a" : "b")}: `}
@@ -128,7 +128,7 @@ function Examples() {
                       won(result.input.price),
                       formatAmount(result.input)
                     )}{" "}
-                    <strong className="font-semibold text-ink">
+                    <strong className="block font-number text-xl leading-snug font-semibold text-ink">
                       {COPY.result(
                         perLabel(result.per),
                         formatUnitPrice(result.raw)
@@ -140,11 +140,11 @@ function Examples() {
                 ))}
               </ul>
               {comparison?.kind === "cheaper" && (
-                <p className="text-sm font-semibold text-espresso">
+                <p className="text-sm font-semibold text-gold-deep">
                   {COPY.ab.cheaper(comparison.cheaper, comparison.savingPct)}
                 </p>
               )}
-              <div className="mt-auto">
+              <div className="mt-auto pt-1">
                 <ExampleButton items={example.items} />
               </div>
             </li>
@@ -169,15 +169,15 @@ function Guide() {
       <p className="max-w-prose text-sm leading-relaxed break-keep text-stone">
         {guide.lead}
       </p>
-      <table className="w-full max-w-2xl border-separate border-spacing-0 overflow-hidden rounded-2xl border border-hairline text-sm">
+      <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-hairline bg-pair-light text-sm text-pair-light-foreground">
         <thead className="bg-mat text-left text-[13px] text-stone">
           <tr>
-            <th scope="col" className="px-4 py-2.5 font-semibold">
+            <th scope="col" className="px-4 py-3 font-semibold">
               {guide.columns.goods}
             </th>
             <th
               scope="col"
-              className="px-4 py-2.5 font-semibold whitespace-nowrap"
+              className="w-px px-4 py-3 text-end font-semibold whitespace-nowrap"
             >
               {guide.columns.unit}
             </th>
@@ -186,10 +186,10 @@ function Guide() {
         <tbody>
           {guide.rows.map((row) => (
             <tr key={row.goods}>
-              <td className="border-t border-hairline px-4 py-2.5 break-keep text-ink">
+              <td className="border-t border-hairline px-4 py-3 break-keep text-ink">
                 {row.goods}
               </td>
-              <td className="border-t border-hairline px-4 py-2.5 font-semibold whitespace-nowrap text-ink">
+              <td className="border-t border-hairline px-4 py-3 text-end font-semibold whitespace-nowrap text-ink tabular-nums">
                 {row.unit}
               </td>
             </tr>
@@ -228,12 +228,14 @@ async function FeaturedLinks() {
             <li key={variety.id}>
               <Link
                 href={routes.price.variety(variety.id)}
-                className="inline-flex min-h-11 items-center gap-0.5 rounded-full border border-silver bg-pair-light ps-4 pe-3 text-sm font-semibold text-ink no-underline hover:border-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex min-h-11 items-center gap-0.5 rounded-full border border-silver bg-pair-light ps-4 pe-3.5 text-sm font-semibold text-ink no-underline hover:border-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {PRICE_COPY.unitPrice.variety.link(variety.name)}
                 <ChevronRight
                   aria-hidden
                   size={16}
+                  strokeWidth={2}
+                  absoluteStrokeWidth
                   className="text-stone rtl:rotate-180"
                 />
               </Link>

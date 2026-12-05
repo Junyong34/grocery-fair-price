@@ -107,16 +107,19 @@ export function VarietyPicker({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-2.5 rounded-2xl border border-hairline bg-surface/60 p-4"
+      className="flex flex-col gap-3 rounded-[29px] border border-hairline p-4"
     >
       <div className="flex flex-col gap-0.5">
-        <h2 id={`${id}-title`} className="text-[15px] font-semibold text-ink">
+        <h2
+          id={`${id}-title`}
+          className="font-heading text-lg font-bold text-ink"
+        >
           {COPY.title}
         </h2>
         <p className="text-[13px] leading-relaxed text-caption">{COPY.note}</p>
       </div>
       {selected ? (
-        <div className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-pair-light px-3.5 py-2">
+        <div className="flex min-h-12 items-center justify-between gap-2 border-t border-hairline pt-2">
           <p className="min-w-0 text-[15px] font-semibold break-keep text-ink">
             {lineOf(selected)}
           </p>
@@ -126,15 +129,21 @@ export function VarietyPicker({
               refocus.current = true
               selectVariety(null)
             }}
-            className="inline-flex h-9 shrink-0 items-center rounded-full bg-gold-soft px-3.5 text-[13px] font-semibold text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-ash bg-pair-light px-3.5 text-[13px] font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
           >
             {COPY.change}
           </button>
         </div>
       ) : (
         <div className="relative">
-          <div className="flex h-12 items-center gap-2 rounded-xl border border-silver bg-pair-light px-3.5 focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
-            <Search aria-hidden size={18} className="shrink-0 text-stone" />
+          <div className="flex h-12 items-center gap-2 rounded-xl border border-ash bg-pair-light px-3.5 focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
+            <Search
+              aria-hidden
+              size={18}
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              className="shrink-0 text-stone"
+            />
             <input
               ref={inputRef}
               type="text"
@@ -160,7 +169,7 @@ export function VarietyPicker({
               onFocus={() => setOpen(true)}
               onBlur={() => setOpen(false)}
               onKeyDown={onKeyDown}
-              className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-caption/70"
+              className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-caption"
             />
           </div>
           {expanded && (
@@ -168,7 +177,7 @@ export function VarietyPicker({
               id={listId}
               role="listbox"
               aria-label={COPY.searchLabel}
-              className="absolute inset-x-0 top-[calc(100%+6px)] z-(--z-sticky) max-h-80 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl ring-1 shadow-ink/15 ring-ink/8"
+              className="absolute inset-x-0 top-[calc(100%+6px)] z-(--z-sticky) max-h-80 overflow-y-auto overscroll-contain rounded-[15px] border border-transparent bg-surface p-1.5 shadow-lg ring-1 shadow-ink/10 ring-ink/8"
             >
               {options.length === 0 ? (
                 <li className="px-3 py-3 text-sm text-caption">
@@ -205,8 +214,8 @@ export function VarietyPicker({
 /** 시세를 읽지 못했을 때 선택기 자리. 계산기는 그대로 쓴다(스펙 Q12). */
 export function VarietyUnavailable() {
   return (
-    <section className="flex flex-col gap-1 rounded-2xl border border-hairline bg-surface/60 p-4">
-      <h2 className="text-[15px] font-semibold text-ink">{COPY.title}</h2>
+    <section className="flex flex-col gap-1 rounded-[29px] border border-hairline p-4">
+      <h2 className="font-heading text-lg font-bold text-ink">{COPY.title}</h2>
       <p className="text-[13px] leading-relaxed text-caption">
         {COPY.unavailable}
       </p>
@@ -223,9 +232,11 @@ export function VarietyResultCard() {
   return (
     <section
       aria-label={COPY.title}
-      className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-lg ring-1 shadow-ink/8 ring-ink/6 lg:p-5"
+      className="flex flex-col gap-3 rounded-3xl border border-hairline bg-pair-light p-4 text-pair-light-foreground lg:p-5"
     >
-      <p className="text-[13px] font-semibold text-stone">{lineOf(variety)}</p>
+      <h2 className="border-b border-hairline pb-3 font-heading text-lg font-bold">
+        {lineOf(variety)}
+      </h2>
       {item && comparison ? (
         <ComparisonBody variety={variety} item={item} comparison={comparison} />
       ) : (
@@ -235,13 +246,14 @@ export function VarietyResultCard() {
         eventName="unit_price_variety_click"
         eventParams={{ variety_id: variety.id }}
         href={routes.price.variety(variety.id)}
-        className="-ms-1 inline-flex min-h-11 items-center gap-0.5 self-start px-1 text-sm font-semibold text-stone no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="-ms-1 inline-flex min-h-11 items-center gap-0.5 self-start ps-1 pe-0.5 text-sm font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {COPY.link(variety.name)}
         <ChevronRight
           aria-hidden
           size={16}
-          strokeWidth={2.25}
+          strokeWidth={2}
+          absoluteStrokeWidth
           className="rtl:rotate-180"
         />
       </TrackedLink>
@@ -271,7 +283,7 @@ function ComparisonBody({
       <span className="text-[15px] font-medium text-stone">
         {COPY.converted(unit)}
       </span>
-      <span className="font-number text-[26px] leading-tight tabular-nums">
+      <span className="min-w-0 font-number text-[26px] leading-tight [overflow-wrap:anywhere] tabular-nums">
         {formatUnitPrice(comparison.converted)}
       </span>
       <span className="text-base">{PRICE_COPY.unitPrice.won}</span>
@@ -283,7 +295,7 @@ function ComparisonBody({
       const suggested = comparison.suggestedUnit
       return (
         <>
-          <p className="text-sm text-caption tabular-nums">
+          <p className="text-sm [overflow-wrap:anywhere] text-caption tabular-nums">
             {PRICE_COPY.unitPrice.result(
               perLabel(item.per),
               formatUnitPrice(item.raw)
@@ -299,7 +311,7 @@ function ComparisonBody({
             <button
               type="button"
               onClick={() => changeUnit("a", suggested)}
-              className="inline-flex h-10 w-fit items-center rounded-full bg-gold-soft px-4 text-sm font-semibold text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex min-h-11 w-fit items-center rounded-full border border-ash bg-pair-light px-4 text-sm font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
             >
               {COPY.switchUnit(UNITS[suggested].label)}
             </button>
@@ -379,10 +391,12 @@ function ComparisonBody({
 
 function Warning({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-xl bg-mat px-3.5 py-3 text-sm font-medium text-ink">
+    <p className="flex items-start gap-2 border-s-2 border-gold bg-mat px-3.5 py-3 text-sm font-medium break-keep text-ink">
       <TriangleAlert
         aria-hidden
         size={16}
+        strokeWidth={2}
+        absoluteStrokeWidth
         className="mt-0.5 shrink-0 text-stone"
       />
       {children}
@@ -399,7 +413,7 @@ function Notices({
   return (
     <ul className="flex flex-col gap-2">
       {notices.map((notice) => (
-        <li key={notice.kind} className="rounded-xl bg-mat px-3.5 py-2.5">
+        <li key={notice.kind} className="border-s-2 border-hairline ps-3.5">
           <p className="text-[13px] font-semibold text-ink">{notice.title}</p>
           <p className="text-xs leading-relaxed text-caption">{notice.body}</p>
         </li>

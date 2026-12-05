@@ -37,8 +37,14 @@ export function UnitPriceResults() {
   return (
     <section
       aria-label={COPY.resultsLabel}
-      className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-lg ring-1 shadow-ink/8 ring-ink/6 lg:p-5"
+      className={cn(
+        "flex flex-col gap-3 rounded-3xl border p-4 lg:p-5",
+        a || b
+          ? "border-transparent bg-pair-light text-pair-light-foreground shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-ink)_6%,transparent),0_1px_2px_-1px_color-mix(in_oklab,var(--color-ink)_6%,transparent),0_2px_4px_color-mix(in_oklab,var(--color-ink)_4%,transparent)]"
+          : "border-hairline bg-pair-muted text-pair-muted-foreground"
+      )}
     >
+      <h2 className="font-heading text-lg font-bold">{COPY.resultsLabel}</h2>
       <ItemResult
         which="a"
         result={a}
@@ -85,19 +91,21 @@ function ItemResult({
             <span className="text-[15px] font-medium text-stone">
               {COPY.per(perLabel(result.per))}
             </span>
-            <span className="font-number text-[30px] leading-tight tabular-nums">
-              {formatUnitPrice(result.raw)}
+            <span className="inline-flex min-w-0 items-baseline gap-0.5">
+              <span className="min-w-0 font-number text-4xl leading-none font-semibold [overflow-wrap:anywhere] tabular-nums">
+                {formatUnitPrice(result.raw)}
+              </span>
+              <span className="shrink-0 text-base">{COPY.won}</span>
             </span>
-            <span className="text-base">{COPY.won}</span>
           </p>
-          <p className="text-[13px] text-caption tabular-nums">
+          <p className="text-[13px] [overflow-wrap:anywhere] text-caption tabular-nums">
             {COPY.paid(won(result.input.price), formatAmount(result.input))}
             {result.perPack != null &&
               ` · ${COPY.perPack(won(result.perPack))}`}
           </p>
         </>
       ) : (
-        <p className="py-2 text-sm text-caption">{COPY.empty}</p>
+        <p className="text-sm leading-relaxed text-stone">{COPY.empty}</p>
       )}
     </div>
   )
@@ -111,15 +119,15 @@ function ComparisonLine({ comparison }: { comparison: ItemComparison }) {
         ? COPY.ab.same
         : COPY.ab.cheaper(comparison.cheaper, comparison.savingPct)
   return (
-    <div
-      className={cn(
-        "rounded-xl px-3.5 py-3",
-        comparison.kind === "cheaper"
-          ? "bg-gold-soft text-espresso"
-          : "bg-mat text-ink"
-      )}
-    >
-      <p className="text-[15px] font-semibold">{text}</p>
+    <div className="border-t border-hairline pt-3">
+      <p
+        className={cn(
+          "text-[15px] font-semibold",
+          comparison.kind === "cheaper" && "text-gold-deep"
+        )}
+      >
+        {text}
+      </p>
       {comparison.kind === "same" && comparison.rawDiff > 0 && (
         <p className="mt-0.5 text-xs text-caption tabular-nums">
           {COPY.ab.sameDetail(comparison.rawDiff.toFixed(1))}

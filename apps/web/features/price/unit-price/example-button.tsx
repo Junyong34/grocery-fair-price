@@ -1,5 +1,7 @@
 "use client"
 
+import { ArrowUp } from "lucide-react"
+
 import { PRICE_COPY } from "@workspace/price/copy"
 import type { PriceItemInput } from "@workspace/price/unit-price"
 
@@ -20,9 +22,10 @@ export function ExampleButton({ items }: { items: readonly PriceItemInput[] }) {
             : "smooth",
         })
       }}
-      className="inline-flex h-10 w-fit items-center rounded-full bg-gold-soft px-4 text-[13px] font-semibold text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full border border-ash bg-pair-light ps-3.5 pe-3 text-[13px] font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
     >
       {PRICE_COPY.unitPrice.examples.apply}
+      <ArrowUp aria-hidden size={15} strokeWidth={2} absoluteStrokeWidth />
     </button>
   )
 }

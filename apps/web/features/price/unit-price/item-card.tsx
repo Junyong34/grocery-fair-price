@@ -46,9 +46,9 @@ const UNIT_GROUPS: readonly { label: string; units: readonly InputUnit[] }[] = [
 ]
 
 const FIELD =
-  "flex h-12 min-w-0 items-center rounded-xl border border-silver bg-pair-light px-3.5 text-pair-light-foreground transition-colors focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring"
+  "flex h-12 min-w-0 items-center rounded-xl border border-ash bg-pair-light px-3.5 text-pair-light-foreground focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring"
 const CONTROL =
-  "h-full min-w-0 flex-1 bg-transparent font-number text-lg text-ink tabular-nums outline-none placeholder:font-sans placeholder:text-base placeholder:text-caption/70"
+  "h-full min-w-0 flex-1 bg-transparent font-number text-lg text-ink tabular-nums outline-none placeholder:font-sans placeholder:text-base placeholder:text-caption"
 
 /**
  * 상품 하나의 입력: 가격(원) · 용량 · 단위 · 묶음 수. 숫자 자판(inputMode)을 띄우고, 쉼표 · "1." 같은 적는 중인 값을 깨지 않는다.
@@ -61,10 +61,13 @@ export function ItemCard({ which }: { which: ItemKey }) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface/60 p-4"
+      className="flex flex-col gap-3 rounded-[29px] border border-hairline bg-pair-muted p-4 text-pair-muted-foreground lg:rounded-[33px] lg:p-5"
     >
-      <div className="flex min-h-8 items-center justify-between gap-2">
-        <h2 id={`${id}-title`} className="text-[15px] font-semibold text-ink">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <h2
+          id={`${id}-title`}
+          className="font-heading text-lg font-bold text-ink"
+        >
           {title}
         </h2>
         {which === "b" && (
@@ -72,9 +75,9 @@ export function ItemCard({ which }: { which: ItemKey }) {
             type="button"
             onClick={() => openCompare(false)}
             aria-label={COPY.removeCompare}
-            className="-me-2 grid size-10 place-items-center rounded-full text-caption hover:bg-mat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="-me-2 grid size-11 place-items-center rounded-full text-stone hover:bg-pair-light hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
           >
-            <X aria-hidden size={18} />
+            <X aria-hidden size={18} strokeWidth={2} absoluteStrokeWidth />
           </button>
         )}
       </div>
@@ -160,13 +163,14 @@ export function ItemCard({ which }: { which: ItemKey }) {
             <ChevronDown
               aria-hidden
               size={16}
-              strokeWidth={2.25}
+              strokeWidth={2}
+              absoluteStrokeWidth
               className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-stone"
             />
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-hairline pt-3">
         <label htmlFor={`${id}-pack`} className="sr-only">
           {COPY.packCount}
         </label>
@@ -194,7 +198,7 @@ export function ItemCard({ which }: { which: ItemKey }) {
         <span aria-hidden className="text-[15px] text-stone">
           {COPY.packCountSuffix}
         </span>
-        <span className="text-xs text-caption">{COPY.packCountHint}</span>
+        <span className="text-xs text-stone">{COPY.packCountHint}</span>
       </div>
     </section>
   )

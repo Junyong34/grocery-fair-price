@@ -1,6 +1,6 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { Calculator, Plus } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -62,9 +62,9 @@ export function CalculatorClient({
             <button
               type="button"
               onClick={() => openCompare(true)}
-              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-silver text-[15px] font-semibold text-stone hover:border-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-ash bg-pair-light text-[15px] font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
             >
-              <Plus aria-hidden size={18} />
+              <Plus aria-hidden size={18} strokeWidth={2} absoluteStrokeWidth />
               {COPY.addCompare}
             </button>
           )}
@@ -102,13 +102,21 @@ function SummaryBar() {
       <div
         aria-hidden
         className={cn(
-          "sticky top-14 z-(--z-sticky) -mx-[18px] flex h-11 items-center border-b border-hairline bg-canvas/94 px-[18px] backdrop-blur-md lg:hidden",
+          "sticky top-14 z-(--z-sticky) -mx-[18px] flex min-h-10 items-center gap-2 border-y border-hairline px-[18px] lg:hidden",
           line
-            ? "font-number text-[17px] font-semibold text-ink tabular-nums"
-            : "text-sm text-caption"
+            ? "bg-pair-muted font-number text-[17px] font-semibold text-pair-muted-foreground tabular-nums"
+            : "bg-canvas text-[13px] text-caption"
         )}
       >
-        <span className="truncate">{line ?? COPY.empty}</span>
+        <Calculator
+          aria-hidden
+          size={16}
+          strokeWidth={line ? 2 : 1.5}
+          absoluteStrokeWidth
+          className="shrink-0"
+        />
+        <span className="truncate">{line ?? COPY.resultsLabel}</span>
+        {!line && <span className="ms-auto">—</span>}
       </div>
       <p role="status" className="sr-only">
         {announced ?? ""}
