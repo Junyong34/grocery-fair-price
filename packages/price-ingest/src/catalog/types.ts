@@ -6,6 +6,11 @@
 //   축평원 `축종-품목코드-구분명`
 //   참가격 goodId (신선식품만, 가공식품은 품종에 잇지 않는다)
 
+import { BASE_UNITS, type BaseUnit } from "@workspace/price/base-units"
+
+// 기준 단위 표는 packages/price/src/base-units.ts가 단일 출처다(unit-price-calculator/01). 수집 코드는 여기서 그대로 읽는다.
+export { BASE_UNITS, baseUnitLabel, type BaseUnit } from "@workspace/price/base-units"
+
 export type CategoryDef = { slug: string; name: string }
 export type ItemDef = { slug: string; name: string; category: string }
 
@@ -16,9 +21,6 @@ export type SpecDef = {
   ekape?: readonly string[]
   chamga?: readonly number[]
 }
-
-// 기준 단위 (variety-list.md 규칙 5)
-export type BaseUnit = "100g" | "1kg" | "10kg" | "1개" | "30구" | "1L"
 
 export type VarietyDef = {
   slug: string
@@ -49,15 +51,6 @@ export type CatalogSnapshot = {
   sourceCategories: readonly SourceCategoryDef[]
 }
 
-export const BASE_UNITS: Record<BaseUnit, { base_unit: "g" | "ea" | "ml"; base_unit_qty: number }> = {
-  "100g": { base_unit: "g", base_unit_qty: 100 },
-  "1kg": { base_unit: "g", base_unit_qty: 1000 },
-  "10kg": { base_unit: "g", base_unit_qty: 10000 },
-  "1개": { base_unit: "ea", base_unit_qty: 1 },
-  "30구": { base_unit: "ea", base_unit_qty: 30 },
-  "1L": { base_unit: "ml", base_unit_qty: 1000 },
-}
-
 // 기준 단위 계열마다 단위 규칙 하나 (같은 계열 안에서만 나눈다, pipeline 3-1)
 export const UNIT_RULES = [
   { rule_code: "retail-g", from_unit: "g" },
@@ -67,10 +60,4 @@ export const UNIT_RULES = [
 
 export function unitRuleOf(unit: BaseUnit): string {
   return `retail-${BASE_UNITS[unit].base_unit}`
-}
-
-export function baseUnitLabel(baseUnit: string, qty: number): string {
-  return (Object.entries(BASE_UNITS) as [BaseUnit, (typeof BASE_UNITS)[BaseUnit]][]).find(
-    ([, u]) => u.base_unit === baseUnit && u.base_unit_qty === qty,
-  )?.[0] ?? `${qty}${baseUnit}`
 }
