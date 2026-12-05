@@ -30,17 +30,14 @@ const COPY = PRICE_COPY.unitPrice
  */
 export function UnitPriceView() {
   return (
-    <div className="price-page flex flex-col gap-8 pt-6 pb-10 lg:gap-10 lg:pt-8">
+    <div className="price-page flex flex-col gap-5 pt-5 pb-10 lg:gap-6 lg:pt-8">
       <SubHeader title={COPY.title} fallbackHref={routes.home} />
-      <header className="flex flex-col gap-2 lg:-mb-3">
-        <h1 className="font-heading text-3xl leading-[1.25] font-bold tracking-[-0.015em] text-ink lg:text-4xl">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-heading text-4xl leading-[1.1] font-bold tracking-[-0.015em] text-ink lg:text-[2.5rem]">
           {COPY.title}
         </h1>
-        <p className="max-w-prose text-sm leading-relaxed text-pretty break-keep text-caption">
+        <p className="max-w-prose text-base leading-[1.5] text-pretty break-keep text-stone">
           {COPY.lead}
-        </p>
-        <p className="max-w-prose text-[13px] leading-relaxed break-keep text-stone">
-          {COPY.inputHint}
         </p>
       </header>
       <CalculatorClient
@@ -50,11 +47,13 @@ export function UnitPriceView() {
           </Suspense>
         }
       />
-      <Examples />
-      <Guide />
-      <Suspense fallback={null}>
-        <FeaturedLinks />
-      </Suspense>
+      <div className="mt-5 flex flex-col gap-8 border-t border-hairline pt-6 lg:mt-8 lg:gap-10 lg:pt-8">
+        <Examples />
+        <Guide />
+        <Suspense fallback={null}>
+          <FeaturedLinks />
+        </Suspense>
+      </div>
     </div>
   )
 }
@@ -99,11 +98,14 @@ function Examples() {
     >
       <h2
         id="unit-price-examples"
-        className="font-heading text-xl font-bold text-ink"
+        className="font-heading text-[1.375rem] leading-[1.25] font-bold text-ink"
       >
         {COPY.examples.title}
       </h2>
-      <ul className="grid gap-3 lg:grid-cols-3">
+      <p className="max-w-prose text-[0.8125rem] leading-[1.4] text-pretty break-keep text-caption">
+        {COPY.inputHint}
+      </p>
+      <ul className="grid gap-3 divide-y divide-hairline lg:grid-cols-3 lg:divide-y-0">
         {COPY.examples.list.map((example) => {
           const results = example.items.map((item) => calcUnitPrice(item)!)
           const [a, b] = results
@@ -111,16 +113,16 @@ function Examples() {
           return (
             <li
               key={example.id}
-              className="flex flex-col gap-3 rounded-3xl border border-hairline bg-pair-light p-4 text-pair-light-foreground lg:p-5"
+              className="flex flex-col gap-2 pb-3 lg:border-s lg:border-hairline lg:ps-4 lg:pb-0"
             >
-              <h3 className="font-heading text-lg leading-snug font-bold break-keep text-ink">
+              <h3 className="font-heading text-lg leading-[1.3] font-bold break-keep text-ink">
                 {example.title}
               </h3>
-              <ul className="flex flex-col gap-2 border-t border-hairline pt-3">
+              <ul className="flex flex-col gap-1">
                 {results.map((result, i) => (
                   <li
                     key={i}
-                    className="text-[13px] leading-relaxed break-keep text-stone tabular-nums"
+                    className="text-[0.8125rem] leading-[1.4] break-keep text-stone tabular-nums"
                   >
                     {results.length > 1 &&
                       `${COPY.item(i === 0 ? "a" : "b")}: `}
@@ -128,7 +130,7 @@ function Examples() {
                       won(result.input.price),
                       formatAmount(result.input)
                     )}{" "}
-                    <strong className="block font-number text-xl leading-snug font-semibold text-ink">
+                    <strong className="font-semibold text-ink">
                       {COPY.result(
                         perLabel(result.per),
                         formatUnitPrice(result.raw)
@@ -140,7 +142,7 @@ function Examples() {
                 ))}
               </ul>
               {comparison?.kind === "cheaper" && (
-                <p className="text-sm font-semibold text-gold-deep">
+                <p className="text-[0.8125rem] leading-[1.4] font-semibold text-gold-deep">
                   {COPY.ab.cheaper(comparison.cheaper, comparison.savingPct)}
                 </p>
               )}
@@ -162,15 +164,15 @@ function Guide() {
     <section aria-labelledby="unit-price-guide" className="flex flex-col gap-3">
       <h2
         id="unit-price-guide"
-        className="font-heading text-xl font-bold text-ink"
+        className="font-heading text-[1.375rem] leading-[1.25] font-bold text-ink"
       >
         {guide.title}
       </h2>
-      <p className="max-w-prose text-sm leading-relaxed break-keep text-stone">
+      <p className="max-w-prose text-base leading-[1.5] break-keep text-stone">
         {guide.lead}
       </p>
-      <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-hairline bg-pair-light text-sm text-pair-light-foreground">
-        <thead className="bg-mat text-left text-[13px] text-stone">
+      <table className="w-full border-collapse text-[0.8125rem] leading-[1.4] text-ink">
+        <thead className="bg-mat text-start text-stone">
           <tr>
             <th scope="col" className="px-4 py-3 font-semibold">
               {guide.columns.goods}
@@ -196,8 +198,12 @@ function Guide() {
           ))}
         </tbody>
       </table>
-      <p className="text-xs leading-relaxed text-caption">{guide.source}</p>
-      <p className="text-xs leading-relaxed text-caption">{guide.toolNote}</p>
+      <p className="text-[0.8125rem] leading-[1.4] text-caption">
+        {guide.source}
+      </p>
+      <p className="text-[0.8125rem] leading-[1.4] text-caption">
+        {guide.toolNote}
+      </p>
     </section>
   )
 }
@@ -219,7 +225,7 @@ async function FeaturedLinks() {
       >
         <h2
           id="unit-price-featured"
-          className="font-heading text-xl font-bold text-ink"
+          className="font-heading text-[1.375rem] leading-[1.25] font-bold text-ink"
         >
           {COPY.featured}
         </h2>
@@ -228,7 +234,7 @@ async function FeaturedLinks() {
             <li key={variety.id}>
               <Link
                 href={routes.price.variety(variety.id)}
-                className="inline-flex min-h-11 items-center gap-0.5 rounded-full border border-silver bg-pair-light ps-4 pe-3.5 text-sm font-semibold text-ink no-underline hover:border-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-[0.8125rem] leading-[1.4] font-semibold text-ink underline underline-offset-4 hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {PRICE_COPY.unitPrice.variety.link(variety.name)}
                 <ChevronRight

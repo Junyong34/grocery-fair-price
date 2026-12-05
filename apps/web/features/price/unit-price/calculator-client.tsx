@@ -1,11 +1,11 @@
 "use client"
 
-import { Calculator, Plus } from "lucide-react"
+import { Calculator, ChevronDown } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-import { PRICE_COPY, VERDICT_WORD } from "@workspace/price/copy"
+import { PRICE_COPY } from "@workspace/price/copy"
 import {
   compareWithVariety,
   formatUnitPrice,
@@ -23,7 +23,10 @@ import {
 import { ItemCard } from "./item-card"
 import {
   openCompare,
+  openMarket,
+  priceInputId,
   useCompareOpen,
+  useMarketOpen,
   useSelectedVariety,
   useUnitPrice,
 } from "./unit-price-store"
@@ -37,75 +40,147 @@ const ANNOUNCE_DELAY_MS = 800
 /** 계산기의 고정 앵커. 정적 예시의 "계산기에 넣어보기"가 여기로 스크롤한다. */
 export const CALCULATOR_ID = "unit-price-calculator"
 
-/**
- * 단일 흐름 계산기(스펙 Q2 · 2.4). 왼쪽(모바일은 위) 입력: 상품 A, 품종 선택기(varietyPicker, 서버가 시세를 읽어 그린 자리), 상품 B.
- * 오른쪽(모바일은 입력 바로 아래) 결과: 단위가격 · A vs B · 시세 비교. 데스크톱은 결과가 따라 내려온다(sticky).
- * 모바일은 키보드가 결과를 가려도 보이게 헤더 바로 아래에 결과 한 줄을 붙여 둔다.
- */
+/** 모바일은 상품 A → 결과 → 추가 비교 순서. 넓은 화면에서는 결과가 오른쪽에서 따라 내려온다. */
 export function CalculatorClient({
   varietyPicker,
 }: {
   varietyPicker: React.ReactNode
 }) {
+  const a = useUnitPrice("a")
+  const comparison = useItemComparison()
+  const variety = useSelectedVariety()
   const compareOpen = useCompareOpen()
+  const marketOpen = useMarketOpen()
+  const verdict = a && variety ? compareWithVariety(a, variety).verdict : null
+  const market = verdict ? COPY.variety.shortVerdict[verdict.kind] : null
+  const comparisonText =
+    comparison?.kind === "cheaper"
+      ? COPY.ab.short(comparison.cheaper, comparison.savingPct)
+      : comparison?.kind === "same"
+        ? COPY.ab.same
+        : comparison
+          ? COPY.ab.incomparable
+          : null
+  const shortComparison =
+    comparison?.kind === "same"
+      ? COPY.ab.sameShort
+      : comparison?.kind === "incomparable"
+        ? COPY.ab.incomparableShort
+        : comparisonText
+  const main =
+    shortComparison ??
+    (a ? COPY.result(perLabel(a.per), formatUnitPrice(a.raw)) : null)
+  const line = main && market ? COPY.conclusion(main, market) : main
   useCalcAnalytics()
+
   return (
-    <div id={CALCULATOR_ID} className="flex scroll-mt-20 flex-col gap-4">
-      <SummaryBar />
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-4">
-          <ItemCard which="a" />
-          {varietyPicker}
-          {compareOpen ? (
-            <ItemCard which="b" />
-          ) : (
-            <button
-              type="button"
-              onClick={() => openCompare(true)}
-              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-ash bg-pair-light text-[15px] font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
-            >
-              <Plus aria-hidden size={18} strokeWidth={2} absoluteStrokeWidth />
-              {COPY.addCompare}
-            </button>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-          <UnitPriceResults />
+    <div
+      id={CALCULATOR_ID}
+      className="flex scroll-mt-14 flex-col gap-3 lg:scroll-mt-24"
+    >
+      <SummaryBar line={line} />
+      <div className="grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6">
+        <ItemCard which="a" />
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <UnitPriceResults
+            comparison={comparison}
+            comparisonText={comparisonText}
+            market={market}
+          />
           <VarietyResultCard />
         </div>
+        {(a || compareOpen || marketOpen || variety) && (
+          <div className="flex min-w-0 flex-col lg:col-start-1">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              <CompareButton
+                expanded={compareOpen}
+                controls="unit-price-compare"
+                onClick={() => {
+                  openCompare(!compareOpen)
+                  if (!compareOpen) {
+                    requestAnimationFrame(() =>
+                      document.getElementById(priceInputId("b"))?.focus()
+                    )
+                  }
+                }}
+              >
+                {COPY.addCompare}
+              </CompareButton>
+              <CompareButton
+                expanded={marketOpen}
+                controls="unit-price-market"
+                onClick={() => {
+                  openMarket(!marketOpen)
+                  if (!marketOpen) {
+                    requestAnimationFrame(() => {
+                      const panel = document.getElementById("unit-price-market")
+                      const control = panel?.querySelector<HTMLElement>(
+                        '[role="combobox"], button'
+                      )
+                      control?.focus()
+                    })
+                  }
+                }}
+              >
+                {COPY.variety.action}
+              </CompareButton>
+            </div>
+            <div id="unit-price-compare" hidden={!compareOpen} className="mt-3">
+              {compareOpen && <ItemCard which="b" />}
+            </div>
+            <div id="unit-price-market" hidden={!marketOpen} className="mt-3">
+              {marketOpen && varietyPicker}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
-/** 지금 결과를 한 줄로: "100g당 2,633원 · 보통", B를 열었으면 "B가 18% 더 저렴". 입력이 모자라면 null. */
-function useSummaryLine(): string | null {
-  const a = useUnitPrice("a")
-  const comparison = useItemComparison()
-  const variety = useSelectedVariety()
-  if (comparison?.kind === "cheaper")
-    return COPY.ab.short(comparison.cheaper, comparison.savingPct)
-  if (comparison?.kind === "same") return COPY.ab.same
-  if (comparison?.kind === "incomparable") return COPY.ab.incomparable
-  if (!a) return null
-  const line = COPY.result(perLabel(a.per), formatUnitPrice(a.raw))
-  const verdict = variety ? compareWithVariety(a, variety).verdict : null
-  return verdict ? `${line} · ${VERDICT_WORD[verdict.kind]}` : line
+function CompareButton({
+  expanded,
+  controls,
+  onClick,
+  children,
+}: {
+  expanded: boolean
+  controls: string
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-controls={controls}
+      id={`${controls}-toggle`}
+      onClick={onClick}
+      className="flex min-h-11 items-center justify-between gap-1 rounded-xl border border-ash bg-pair-light px-3 py-2 text-start text-[0.8125rem] leading-[1.4] font-semibold break-keep text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-mat"
+    >
+      {children}
+      <ChevronDown
+        aria-hidden
+        size={16}
+        absoluteStrokeWidth
+        className={cn("shrink-0", expanded && "rotate-180")}
+      />
+    </button>
+  )
 }
 
-/** 모바일 상단 고정 요약 바. 화면 글자는 바로 바꾸고, 보조 기술에는 입력이 멈춘 뒤 한 번만 알린다. */
-function SummaryBar() {
-  const line = useSummaryLine()
+/** 보이는 요약은 즉시, 보조 기술에는 입력이 멈춘 뒤 한 번만 알린다. */
+function SummaryBar({ line }: { line: string | null }) {
   const announced = useDebounced(line, ANNOUNCE_DELAY_MS)
   return (
     <>
       <div
         aria-hidden
         className={cn(
-          "sticky top-14 z-(--z-sticky) -mx-[18px] flex min-h-10 items-center gap-2 border-y border-hairline px-[18px] lg:hidden",
+          "sticky top-14 z-(--z-sticky) -mx-[18px] flex min-h-10 items-center gap-2 border-b border-hairline px-[18px] lg:hidden",
           line
-            ? "bg-pair-muted font-number text-[17px] font-semibold text-pair-muted-foreground tabular-nums"
-            : "bg-canvas text-[13px] text-caption"
+            ? "bg-pair-gold text-base leading-[1.5] font-semibold text-pair-gold-foreground tabular-nums"
+            : "bg-canvas text-[0.8125rem] leading-[1.4] text-caption"
         )}
       >
         <Calculator
