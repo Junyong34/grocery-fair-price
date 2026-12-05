@@ -7,9 +7,14 @@ import { PRICE_COPY } from "@workspace/price/copy"
 
 // "어디서 얼마에 팔까"의 차이 막대(상품 판매가 · 품종 시세 공통).
 // 가운데 세로선이 기준값이고, 낮으면 왼쪽 · 높으면 오른쪽으로 막대가 뻗는다. 길이는 기준에서 가장 먼 곳을 끝으로 잡는다.
-// 판매처 비교는 판정이 아니어서 판정 색을 쓰지 않는다. 방향은 막대 쪽과 화살표 · 낱말로 읽힌다.
+// 막대는 중립색을 쓰고, 차이 글은 방향별 글자색과 화살표 · 낱말로 읽힌다.
 
 const COPY = PRICE_COPY.gap
+const DIFF_TEXT = {
+  lower: "text-price-diff-lower",
+  higher: "text-price-diff-higher",
+  same: "text-caption",
+}
 
 /** 목록 위 기준 줄: 기준 금액을 한 번 크게 쓴다. */
 export function GapReference({ label, price }: { label: string; price: number }) {
@@ -25,9 +30,9 @@ export function GapReference({ label, price }: { label: string; price: number })
 export function GapAxisLabels({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn("relative flex justify-between text-[11px] leading-none text-caption", className)}>
-      <span>{COPY.lower}</span>
+      <span className={DIFF_TEXT.lower}>{COPY.lower}</span>
       <span className="absolute left-1/2 -translate-x-1/2 font-semibold text-stone">{COPY.axisCenter}</span>
-      <span>{COPY.higher}</span>
+      <span className={DIFF_TEXT.higher}>{COPY.higher}</span>
     </span>
   )
 }
@@ -59,7 +64,7 @@ export function GapDiff({ axis, value, reference, className }: { axis: GapAxis; 
     <span
       className={cn(
         "inline-flex items-center gap-0.5 text-xs leading-snug font-semibold whitespace-nowrap tabular-nums",
-        side === "same" ? "text-caption" : "text-stone",
+        DIFF_TEXT[side],
         className
       )}
     >

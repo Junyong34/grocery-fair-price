@@ -97,6 +97,10 @@
     --color-verdict-pricey-ink: color-mix(in oklab, var(--color-holiday) 80%, var(--color-ink));
     --color-verdict-none-ink: var(--color-stone);
 
+    /* 조사처·판매처 가격의 기준 대비 차이 글자. 가격 방향에 쓰는 기존 녹색·붉은색 글자 톤을 잇는다. */
+    --color-price-diff-lower: var(--color-verdict-cheap-ink);
+    --color-price-diff-higher: var(--color-verdict-pricey-ink);
+
     /* 선택·켜짐 상태의 연한 gold 배경 (와이어프레임 accent-100) */
     --color-gold-wash: color-mix(in oklab, var(--color-gold-pale) 30%, var(--color-canvas));
 

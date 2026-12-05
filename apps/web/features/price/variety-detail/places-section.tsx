@@ -19,7 +19,7 @@ const PLACE_COLUMNS = "grid grid-cols-[minmax(0,1fr)_minmax(4.5rem,7rem)_6rem] i
 
 /**
  * P3 "어디서 얼마에 팔까": 업태별 중간값 두 칸, 대형마트 체인별 · 전통시장별 시세(싼 순).
- * 이 가게가 비싸게 파는지(judgment.md 0장 ①)를 사용자가 직접 견주게 하는 자리라 판정 색을 쓰지 않는다.
+ * 사용자가 조사처 가격을 직접 견줄 수 있게 기준과의 차이를 보여 준다(judgment.md 0장 ①).
  * 기준 줄에 전국 중간값(시세) 금액을 쓰고, 행마다 기준에서 뻗는 차이 막대와 차이 글(↓ 120원 낮음)을 둔다(gap-bar).
  */
 export function PlacesSection({ detail }: { detail: VarietyDetail }) {
