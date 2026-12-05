@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { productDetailSchema, searchIndexSchema, VARIETY_SUMMARY_KEYS, varietyDetailSchema, varietySummarySchema } from "./schema"
+import { CALCULATOR_VARIETY_KEYS, calculatorVarietySchema, productDetailSchema, searchIndexSchema, VARIETY_SUMMARY_KEYS, varietyDetailSchema, varietySummarySchema } from "./schema"
 import type { ProductDetail, SearchIndex, VarietyDetail, VarietySummary } from "./types"
 
 const SUMMARY: VarietySummary = {
@@ -125,6 +125,20 @@ describe("VARIETY_SUMMARY_KEYS", () => {
   it("목록 행의 키와 같고, 상세 전용 키는 없다", () => {
     expect([...VARIETY_SUMMARY_KEYS].sort()).toEqual(Object.keys(SUMMARY).sort())
     for (const key of ["trend", "places", "shelf", "band"]) expect(VARIETY_SUMMARY_KEYS).not.toContain(key)
+  })
+})
+
+describe("CALCULATOR_VARIETY_KEYS (unit-price-calculator/03)", () => {
+  it("목록 행 키에 판정 구간 · 브랜드 편차만 더하고, 무거운 상세 키는 없다", () => {
+    expect([...CALCULATOR_VARIETY_KEYS].sort()).toEqual([...VARIETY_SUMMARY_KEYS, "band", "priceSpread"].sort())
+    for (const key of ["trend", "places", "shelf", "forecast", "range", "marketTypes"]) expect(CALCULATOR_VARIETY_KEYS).not.toContain(key)
+  })
+
+  it("band가 없으면 어긋나고, priceSpread는 없어도 된다", () => {
+    const row = { ...SUMMARY, band: { lower: -10, upper: 10 } }
+    expect(calculatorVarietySchema.safeParse(row).success).toBe(true)
+    expect(calculatorVarietySchema.safeParse({ ...row, priceSpread: "brand" }).success).toBe(true)
+    expect(calculatorVarietySchema.safeParse(SUMMARY).success).toBe(false)
   })
 })
 

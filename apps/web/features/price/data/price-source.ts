@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { Category, ProductDetail, ProductSummary, SearchIndex, VarietyDetail, VarietySummary } from "@workspace/price/types"
+import type { CalculatorVariety, Category, ProductDetail, ProductSummary, SearchIndex, VarietyDetail, VarietySummary } from "@workspace/price/types"
 
 import { routes } from "@/shared/routes"
 
@@ -21,6 +21,8 @@ export type { VarietySpecQuote }
 export interface PriceSource {
   /** 메인 · 검색 · 담은 품종 목록 */
   listVarieties(): Promise<readonly VarietySummary[]>
+  /** 단위가격 계산기가 시세와 견줄 품종: 목록 행 + 판정 구간 · 브랜드 편차(.scratch/unit-price-calculator/spec.md Q11) */
+  listCalculatorVarieties(): Promise<readonly CalculatorVariety[]>
   /** 품종 상세. 없는 품종이면 null */
   getVariety(id: string): Promise<VarietyDetail | null>
   /** 공개 대상 품종의 규격별 최신 전국 소매 시세 */

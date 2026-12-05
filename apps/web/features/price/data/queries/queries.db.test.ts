@@ -2,10 +2,11 @@ import postgres from "postgres"
 import { afterAll, describe, expect, it, vi } from "vitest"
 
 import { connectAdmin, connectAs } from "@workspace/price-db/src/db"
-import { PRODUCT_SUMMARY_KEYS, VARIETY_SUMMARY_KEYS } from "@workspace/price/schema"
+import { CALCULATOR_VARIETY_KEYS, PRODUCT_SUMMARY_KEYS, VARIETY_SUMMARY_KEYS } from "@workspace/price/schema"
 
 import { readProduct } from "./get-product"
 import { readVariety } from "./get-variety"
+import { readCalculatorVarieties } from "./list-calculator-varieties"
 import { readCategories } from "./list-categories"
 import { readProducts } from "./list-products"
 import { readVarieties } from "./list-varieties"
@@ -59,6 +60,45 @@ describe("readVarieties", () => {
     expect(rows.map((row) => row.id)).toEqual(all.map((row) => row.id).filter((id) => id !== broken))
     expect(error).toHaveBeenCalledWith(expect.stringContaining(broken), expect.anything())
     error.mockRestore()
+  })
+})
+
+describe("readCalculatorVarieties (unit-price-calculator/03)", () => {
+  it("목록과 같은 행 · 순서로, 계산기 키(목록 키 + band · priceSpread)만 담아 돌려준다", async () => {
+    const [rows, list] = await Promise.all([readCalculatorVarieties(web), readVarieties(web)])
+    expect(rows.map((row) => row.id)).toEqual(list.map((row) => row.id))
+    for (const row of rows) {
+      const keys = Object.keys(row)
+      expect(keys.every((key) => CALCULATOR_VARIETY_KEYS.includes(key)), row.id).toBe(true)
+      expect(row.band, row.id).toEqual({ lower: expect.any(Number), upper: expect.any(Number) })
+      expect(row).not.toHaveProperty("trend")
+    }
+    // 직렬화 크기(티켓 03 기록용): 화면이 클라이언트로 내리는 양의 상한
+    console.info(`[calculator] ${rows.length}행, ${Buffer.byteLength(JSON.stringify(rows))}바이트`)
+  })
+
+  it("판정 구간(band)이 빠진 행은 빼고 로그를 남긴다", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const all = await readCalculatorVarieties(web)
+    const broken = all[0]!.id
+    const rows = await withChangedPayload(`case when payload ->> 'id' = '${broken}' then payload - 'band' else payload end`, readCalculatorVarieties)
+    expect(rows.map((row) => row.id)).toEqual(all.map((row) => row.id).filter((id) => id !== broken))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining(broken), expect.anything())
+    error.mockRestore()
+  })
+
+  it("현재 판정 묶음이 없으면 빈 목록", async () => {
+    let rows: unknown[] | undefined
+    await admin
+      .begin(async (tx) => {
+        await tx`delete from price.judgment_current`
+        rows = await readCalculatorVarieties(tx)
+        throw ROLLBACK
+      })
+      .catch((error: unknown) => {
+        if (error !== ROLLBACK) throw error
+      })
+    expect(rows).toEqual([])
   })
 })
 

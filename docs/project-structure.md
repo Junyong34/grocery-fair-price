@@ -230,7 +230,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 
 | 폴더 | 내용 |
 |---|---|
-| `data/` | 데이터 경계(명세 `.scratch/price-db-read/spec.md`). `price-source.ts`(`PriceSource`, `getPriceSource()`, `server-only`)만 화면이 부른다. 운영 DB `price.current_judgment`를 읽는다: `db.ts`(postgres 클라이언트 하나, `web_reader`, `WEB_DATABASE_URL`, `prepare: false`), `queries/`(판정 읽기 module: 메서드마다 파일 하나, `sql`을 받아 SQL · `@workspace/price/schema` 검사 · 어긋난 행 처리까지 하고 검사된 값을 돌려준다. `queries.db.test.ts`가 로컬 DB로 확인, `pnpm db:test`), `db-source.ts`(캐시 정책만: 목록 `hours` · 검색 `hours`(별칭 · 카테고리는 `days`) · 상세는 React `cache()`만), `featured.ts`(자주 사는 품종 상수). `data-boundary.test.ts`가 `data/` 밖의 `db` · `db-source` · `queries/` import를 막는다 |
+| `data/` | 데이터 경계(명세 `.scratch/price-db-read/spec.md`). `price-source.ts`(`PriceSource`, `getPriceSource()`, `server-only`)만 화면이 부른다. 운영 DB `price.current_judgment`를 읽는다: `db.ts`(postgres 클라이언트 하나, `web_reader`, `WEB_DATABASE_URL`, `prepare: false`), `queries/`(판정 읽기 module: 메서드마다 파일 하나, `sql`을 받아 SQL · `@workspace/price/schema` 검사 · 어긋난 행 처리까지 하고 검사된 값을 돌려준다. `queries.db.test.ts`가 로컬 DB로 확인, `pnpm db:test`), `db-source.ts`(캐시 정책만: 목록 `hours` · 계산기 품종 `listCalculatorVarieties`(`queries/list-calculator-varieties.ts`, 목록 키 + `band` · `priceSpread`) `hours` · 검색 `hours`(별칭 · 카테고리는 `days`) · 상세는 React `cache()`만), `featured.ts`(자주 사는 품종 상수). `data-boundary.test.ts`가 `data/` 밖의 `db` · `db-source` · `queries/` import를 막는다 |
 | `home/` | P1 시세 메인. 자주 사는 품종 제목 옆 기존 UI Popover로 시세·평소가·판정과 조사 범위를 안내하고, 목록 아래는 출처 이름만 우측 정렬한다 |
 | `search/` | P2 품종 검색. 공용 `BackButton`이 검색창 앞에 있고, 직접 진입하면 시세 메인으로 간다. 검색어 지우기 ×는 입력창 안에 유지한다. 검색어는 `history.replaceState`로 `?q=`에 맞춘다 |
 | `basket/` | P4 담은 품종: 판정별 개수, 바뀐 판정 알림, 판정별 묶음, × 빼기, 편집(모두 빼기), 빈 목록. 기기 값을 불러온 뒤에 그린다 |
@@ -357,7 +357,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 
 | 모듈 | 내용 |
 |---|---|
-| `schema.ts` | 화면이 읽는 모양의 유일한 정의(zod, ADR 0004): `varietySummarySchema`(목록 행), `varietyDetailSchema`(상세, `judgment_snapshot.payload`), `productDetailSchema`(참가격 상품, `product_snapshot.payload`), `searchIndexSchema`, 목록이 읽는 키 `VARIETY_SUMMARY_KEYS`. 필드 설명 주석도 여기 있다 |
+| `schema.ts` | 화면이 읽는 모양의 유일한 정의(zod, ADR 0004): `varietySummarySchema`(목록 행), `calculatorVarietySchema`(단위가격 계산기 행, `CALCULATOR_VARIETY_KEYS`), `varietyDetailSchema`(상세, `judgment_snapshot.payload`), `productDetailSchema`(참가격 상품, `product_snapshot.payload`), `searchIndexSchema`, 목록이 읽는 키 `VARIETY_SUMMARY_KEYS`. 필드 설명 주석도 여기 있다 |
 | `types.ts` | `schema.ts`에서 `z.infer`로 만든 타입(`VarietySummary`, `VarietyDetail`, `Verdict`, `VerdictBand`, `PlaceQuote`, `TrendPoint`, `SearchIndex`, …)을 이름 붙여 내보낸다 |
 | `base-units.ts` | 기준 단위 표의 단일 출처: `BaseUnit`, `BASE_UNITS`, `baseUnitLabel`, `lookupBaseUnit`. `price-ingest` `catalog/types.ts`가 다시 내보낸다. 테스트가 카탈로그 사본의 모든 품종 단위를 확인한다 |
 | `unit-price.ts` | 단위가격 계산기(`/unit-price`)의 계산: 입력 단위 표(`UNITS`, 물리 · 수량 차원), `calcUnitPrice`(반올림 전 단위가격), 표시 반올림 `formatUnitPrice`, 입력칸 읽기, 단위 바꿀 때 용량 환산, 상품 A vs B `compareItems`, 품종별 받는 단위(`1개` 42종 `COUNT_VARIETY_UNITS`), 시세 비교 상태 `compareWithVariety`(`judged` · `no_usual` · `brand_spread` · `unit_mismatch` · `pack_mismatch` · `outlier`) |

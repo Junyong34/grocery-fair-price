@@ -2,13 +2,14 @@ import "server-only"
 
 import { cacheLife } from "next/cache"
 
-import type { Category, ProductDetail, ProductSummary, SearchIndex, VarietyDetail, VarietySummary } from "@workspace/price/types"
+import type { CalculatorVariety, Category, ProductDetail, ProductSummary, SearchIndex, VarietyDetail, VarietySummary } from "@workspace/price/types"
 
 import { db } from "./db"
 import { FEATURED_IDS } from "./featured"
 import type { PriceSource } from "./price-source"
 import { readProduct } from "./queries/get-product"
 import { readVariety } from "./queries/get-variety"
+import { readCalculatorVarieties } from "./queries/list-calculator-varieties"
 import { readCategories } from "./queries/list-categories"
 import { readProducts } from "./queries/list-products"
 import { readVarietySpecQuotes } from "./queries/list-variety-spec-quotes"
@@ -24,6 +25,13 @@ async function listVarieties(): Promise<readonly VarietySummary[]> {
   "use cache"
   cacheLife("hours")
   return readVarieties(db())
+}
+
+// 단위가격 계산기의 품종. 목록과 같은 판정 묶음이라 같은 수명으로 캐시한다.
+async function listCalculatorVarieties(): Promise<readonly CalculatorVariety[]> {
+  "use cache"
+  cacheLife("hours")
+  return readCalculatorVarieties(db())
 }
 
 // 품종은 목록에서 뽑는다. 판정이 없는 품종이 검색에 나와 상세가 404가 되는 일을 막는다(spec 4장).
@@ -93,6 +101,7 @@ export const dbSource: PriceSource = {
   listProducts,
   getProduct,
   listVarieties,
+  listCalculatorVarieties,
   getVariety,
   listVarietySpecQuotes,
   searchIndex,

@@ -131,6 +131,32 @@ export const varietyDetailSchema = varietySummarySchema.extend({
   shelf: z.object({ surveyedOn: z.string(), prices: z.array(shelfPriceSchema).readonly() }).nullable(),
 })
 
+/**
+ * 단위가격 계산기(/unit-price)가 품종 시세와 견줄 때 읽는 품종 하나. 판정 payload에서 이 키만 읽는다(.scratch/unit-price-calculator/spec.md 3장).
+ * 목록 행에 판정 구간(band)과 브랜드 편차(priceSpread)를 더해 verdictOf · comparesMyPrice · explainVerdict를 그대로 쓸 수 있다.
+ */
+export const calculatorVarietySchema = varietyDetailSchema.pick({
+  id: true,
+  name: true,
+  item: true,
+  category: true,
+  spec: true,
+  baseUnit: true,
+  price: true,
+  usual: true,
+  verdict: true,
+  band: true,
+  surveyedOn: true,
+  sampleSize: true,
+  stale: true,
+  meetsMinN: true,
+  basis: true,
+  priceSpread: true,
+})
+
+/** 계산기가 payload에서 읽는 키. */
+export const CALCULATOR_VARIETY_KEYS: readonly string[] = calculatorVarietySchema.keyof().options
+
 /** 검색이 찾는 품종 하나. */
 export const searchVarietySchema = z.object({
   id: z.string(),

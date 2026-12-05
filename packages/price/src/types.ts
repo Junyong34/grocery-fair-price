@@ -3,6 +3,7 @@
 import type { z } from "zod"
 
 import type {
+  calculatorVarietySchema,
   categorySchema,
   channelSchema,
   forecastPointSchema,
@@ -39,6 +40,7 @@ export type TrendPoint = z.infer<typeof trendPointSchema>
 export type ForecastPoint = z.infer<typeof forecastPointSchema>
 export type ShelfPrice = z.infer<typeof shelfPriceSchema>
 export type VarietyDetail = z.infer<typeof varietyDetailSchema>
+export type CalculatorVariety = z.infer<typeof calculatorVarietySchema>
 export type SearchVariety = z.infer<typeof searchVarietySchema>
 export type SearchAlias = z.infer<typeof searchAliasSchema>
 export type SearchIndex = z.infer<typeof searchIndexSchema>
