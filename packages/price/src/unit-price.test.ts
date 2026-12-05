@@ -8,10 +8,12 @@ import type { VarietyComparisonSubject } from "./unit-price"
 import {
   allowedUnitsFor,
   calcUnitPrice,
+  calculatorSearchIndex,
   COUNT_VARIETY_UNITS,
   compareItems,
   compareWithVariety,
   convertAmountOnUnitChange,
+  formatAmount,
   formatUnitPrice,
   parseAmount,
   parsePackCount,
@@ -275,5 +277,40 @@ describe("정적 예시(PRICE_COPY.unitPrice.examples)", () => {
     expect(milk![0]!.perPack).toBe(2490)
     expect(formatUnitPrice(egg![0]!.raw)).toBe("332")
     expect(compareItems(egg![0]!, egg![1]!)).toEqual({ kind: "cheaper", cheaper: "b", savingPct: 11 })
+  })
+})
+
+describe("calculatorSearchIndex", () => {
+  it("검증된 계산기 품종만 검색 대상으로 두고, 그 밖을 가리키는 별칭은 버린다", () => {
+    const rows = [
+      { id: "pork-belly", name: "삼겹살", item: "돼지고기", category: "육류" },
+      { id: "egg", name: "계란", item: "계란", category: "축산물" },
+    ]
+    const index = calculatorSearchIndex(rows, {
+      aliases: [
+        { text: "대패삼겹", varietyId: "pork-belly" },
+        { text: "목살", varietyId: "pork-neck" },
+        { text: "돼지", item: "돼지고기" },
+        { text: "소", item: "소고기" },
+      ],
+      categories: ["채소", "육류", "축산물"],
+    })
+    expect(index).toEqual({
+      varieties: rows,
+      aliases: [
+        { text: "대패삼겹", varietyId: "pork-belly" },
+        { text: "돼지", item: "돼지고기" },
+      ],
+      categories: ["육류", "축산물"],
+    })
+  })
+})
+
+describe("formatAmount", () => {
+  it("용량과 묶음 수", () => {
+    expect(formatAmount({ amount: 600, unit: "g", packCount: 1 })).toBe("600g")
+    expect(formatAmount({ amount: 900, unit: "ml", packCount: 2 })).toBe("900ml × 2")
+    expect(formatAmount({ amount: 1.5, unit: "kg", packCount: 1 })).toBe("1.5kg")
+    expect(formatAmount({ amount: 15, unit: "gu", packCount: 1 })).toBe("15구")
   })
 })

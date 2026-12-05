@@ -21,6 +21,7 @@ const SCREENS: readonly Row[] = [
   { path: routes.price.search, header: "search", scroll: "pinned" },
   { path: routes.price.varieties, header: "sub", scroll: "pinned" },
   { path: routes.price.basket, header: "root", scroll: "pinned" },
+  { path: routes.price.unitPrice, header: "sub", scroll: "pinned" },
   { path: routes.seasonal.myTable, header: "root", scroll: "pinned" },
   { path: routes.seasonal.food("").slice(0, -1), header: "sub", scroll: "pinned" },
   { path: routes.seasonal.downloads, header: "sub", scroll: "pinned" },

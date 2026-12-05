@@ -43,6 +43,8 @@ export const SEO_PAGES: Readonly<Record<string, () => readonly SitemapEntry[]>> 
   "/baby-food/fruits": () => [{ path: routes.babyFood.fruits }],
   // 월령 단계별 과일 시기 (6단계)
   "/baby-food/fruits/[stage]": () => BABY_FRUIT_STAGES.map((stage) => ({ path: routes.babyFood.fruitsStage(stage.id) })),
+  // 단위가격 계산기. 정적 예시 · 가격표시제 안내가 서버 HTML에 있다(.scratch/unit-price-calculator/spec.md Q14)
+  "/unit-price": () => [{ path: routes.price.unitPrice }],
   // 상품 목록(상품 카테고리 고르기)
   "/products": () => [{ path: routes.price.products }],
   "/privacy": () => [{ path: routes.privacy }],
@@ -90,6 +92,7 @@ export type SitemapSection = (typeof SITEMAP_SECTIONS)[number]
 export const SITEMAP_SECTION_OF: Readonly<Record<string, SitemapSection>> = {
   "/": "prices",
   "/privacy": "prices",
+  "/unit-price": "prices",
   "/prices/[variety]": "prices",
   "/products": "products",
   "/products/categories/[category]": "products",

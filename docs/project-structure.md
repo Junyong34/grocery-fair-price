@@ -108,6 +108,7 @@ import 경로:
 | `/` | P1 시세 메인 | `(price)/page.tsx` | `features/price/home/home-view` (평소보다 싼 식재료: `cheap-section` + 펼치기 잎 `cheap-grid`) |
 | `/search?q=` | P2 품종 검색 (noindex) | `(price)/search/page.tsx` | `features/price/search/search-view`. 식재료 결과 아래 상품 묶음(`product-results`, 카테고리 검색이면 품목별) |
 | `/basket` | P4 담은 품종 (noindex) | `(price)/basket/page.tsx` | `features/price/basket/basket-view` |
+| `/unit-price` | 단위가격 계산기 (`.scratch/unit-price-calculator/spec.md`): 가격 · 용량으로 단위가격, 상품 A vs B, 품종 시세 비교. 입력값은 저장하지 않는다 | `(price)/unit-price/page.tsx` | `features/price/unit-price/unit-price-view`(서버 틀 · 정적 예시 · 가격표시제 안내 · 시세 자리만 `<Suspense>`), `calculator-client`(단일 흐름 · 모바일 고정 요약), `item-card`, `variety-compare-section`(품종 선택기 · 시세 비교 카드), `ab-summary`, `example-button`, `unit-price-store`(zustand, 저장 안 함) |
 | `/prices` | 페이지 없음. `next.config.ts` `redirects`가 `/`로 보낸다(전체 품종 목록은 페이징 없이 품종 수만큼 길어져 2026-11-06에 뺐다) | — | — |
 | `/prices/[variety]` | P3 품종 상세 (가격 품종 slug) | `(price)/prices/[variety]/page.tsx` | `features/price/variety-detail/detail-view`. 품종 목록은 `getPriceSource()`에서 읽어 `generateStaticParams` · sitemap에 쓴다 |
 | `/products/[product]` | 참가격 상품 상세 (참가격 상품 번호 goodId, 판정 없음, catalog-scale/10) | `(price)/products/[product]/page.tsx` | `features/price/product-detail/product-view`. 상품 목록(`listProducts`)으로 `generateStaticParams` · sitemap |
@@ -360,7 +361,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `schema.ts` | 화면이 읽는 모양의 유일한 정의(zod, ADR 0004): `varietySummarySchema`(목록 행), `calculatorVarietySchema`(단위가격 계산기 행, `CALCULATOR_VARIETY_KEYS`), `varietyDetailSchema`(상세, `judgment_snapshot.payload`), `productDetailSchema`(참가격 상품, `product_snapshot.payload`), `searchIndexSchema`, 목록이 읽는 키 `VARIETY_SUMMARY_KEYS`. 필드 설명 주석도 여기 있다 |
 | `types.ts` | `schema.ts`에서 `z.infer`로 만든 타입(`VarietySummary`, `VarietyDetail`, `Verdict`, `VerdictBand`, `PlaceQuote`, `TrendPoint`, `SearchIndex`, …)을 이름 붙여 내보낸다 |
 | `base-units.ts` | 기준 단위 표의 단일 출처: `BaseUnit`, `BASE_UNITS`, `baseUnitLabel`, `lookupBaseUnit`. `price-ingest` `catalog/types.ts`가 다시 내보낸다. 테스트가 카탈로그 사본의 모든 품종 단위를 확인한다 |
-| `unit-price.ts` | 단위가격 계산기(`/unit-price`)의 계산: 입력 단위 표(`UNITS`, 물리 · 수량 차원), `calcUnitPrice`(반올림 전 단위가격), 표시 반올림 `formatUnitPrice`, 입력칸 읽기, 단위 바꿀 때 용량 환산, 상품 A vs B `compareItems`, 품종별 받는 단위(`1개` 42종 `COUNT_VARIETY_UNITS`), 시세 비교 상태 `compareWithVariety`(`judged` · `no_usual` · `brand_spread` · `unit_mismatch` · `pack_mismatch` · `outlier`) |
+| `unit-price.ts` | 단위가격 계산기(`/unit-price`)의 계산: 입력 단위 표(`UNITS`, 물리 · 수량 차원), `calcUnitPrice`(반올림 전 단위가격), 표시 반올림 `formatUnitPrice`, 입력칸 읽기, 단위 바꿀 때 용량 환산, 상품 A vs B `compareItems`, 선택기 검색 재료 `calculatorSearchIndex`, 용량 표시 `formatAmount`, 품종별 받는 단위(`1개` 42종 `COUNT_VARIETY_UNITS`), 시세 비교 상태 `compareWithVariety`(`judged` · `no_usual` · `brand_spread` · `unit_mismatch` · `pack_mismatch` · `outlier`) |
 | `verdict.ts` | `verdictOf(price, usual, band)`: 평소가 대비 반올림 % 와 싸요 · 보통 · 비싸요. 평소가가 없으면 판정 전. "내가 본 가격"도 이 함수. `verdictOfPct(pct, band)`: 이미 낸 %를 구간에 견줌(판정 배치가 판정 차이로 부름) |
 | `search.ts` | `searchVarieties`: 별칭 → 품목("어떤 호박인가요?") → 카테고리 → 이름 · 초성 · 품목 · 별칭 일부 → 한 글자 오타. `matchRange`(이름 강조) |
 | `list.ts` | 목록 순수 함수: 최근 조사일, id 순서로 고르기, 평소보다 싼 품종(`cheapNow`) |

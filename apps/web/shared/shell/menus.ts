@@ -31,7 +31,7 @@ export const MENUS: readonly MenuItem[] = [
     // 판정 화면 메뉴 이름은 "판정"이 아니라 "시세"다.
     label: "시세",
     href: routes.home,
-    also: [routes.price.search, routes.price.varieties],
+    also: [routes.price.search, routes.price.varieties, routes.price.unitPrice],
     exact: true,
     Icon: ChartLine,
   },

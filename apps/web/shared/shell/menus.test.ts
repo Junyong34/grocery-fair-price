@@ -13,6 +13,7 @@ describe("activeMenuKey", () => {
     ["/", "price"],
     ["/search", "price"],
     ["/prices/cabbage", "price"],
+    ["/unit-price", "price"],
     ["/seasonal", "seasonal"],
     ["/seasonal/months", "seasonal"],
     ["/seasonal/months/11", "seasonal"],

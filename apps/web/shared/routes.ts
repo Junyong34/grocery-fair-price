@@ -25,6 +25,8 @@ export const routes = {
     variety: (id: string) => `/prices/${id}`,
     /** P4 담은 품종 */
     basket: "/basket",
+    /** 단위가격 계산기(.scratch/unit-price-calculator/spec.md). 입력값은 주소에 담지 않는다 */
+    unitPrice: "/unit-price",
     /** 상품 목록: 상품이 있는 카테고리를 고른다 */
     products: "/products",
     /** 상품 카테고리 페이지. slug는 price.category.slug */

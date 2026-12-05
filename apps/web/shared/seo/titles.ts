@@ -121,6 +121,17 @@ export function productSeo(product: Pick<ProductDetail, "name" | "price" | "surv
   }
 }
 
+/**
+ * 단위가격 계산기(/unit-price). 사람들은 "단위가격 계산기", "100g당 가격 계산"으로 찾는다.
+ * 설명은 120자 이내(스펙 Q14): 계산 단위 · 두 상품 비교 · 시세 비교를 한 문장씩.
+ */
+export function unitPriceSeo(): PageSeo {
+  return {
+    title: "단위가격 계산기 · 100g당 가격 비교",
+    description: "가격과 용량만 적으면 100g당·100ml당·1개당 가격을 바로 계산해요. 두 상품 중 어느 쪽이 싼지, 장볼날 시세보다 싼지도 함께 확인하세요.",
+  }
+}
+
 /** 상품 목록(/products). 상품 카테고리를 고르는 입구다. */
 export function productsSeo(): PageSeo {
   return {

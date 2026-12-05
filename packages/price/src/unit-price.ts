@@ -4,7 +4,7 @@
 
 import { lookupBaseUnit } from "./base-units"
 import { comparesMyPrice } from "./detail-picture"
-import type { VarietyDetail, Verdict } from "./types"
+import type { SearchIndex, SearchVariety, VarietyDetail, Verdict } from "./types"
 import { verdictOf } from "./verdict"
 
 export type PhysicalDimension = "weight" | "volume" | "length"
@@ -101,6 +101,13 @@ export function perLabel(per: UnitPrice["per"]): string {
   return `${per.qty}${UNITS[per.unit].label}`
 }
 
+/** "600g", "900ml × 2": 적은 용량과 묶음 수. */
+export function formatAmount(input: Pick<PriceItemInput, "amount" | "unit" | "packCount">): string {
+  const amount = `${AMOUNT.format(input.amount)}${UNITS[input.unit].label}`
+  return input.packCount > 1 ? `${amount} × ${input.packCount}` : amount
+}
+
+const AMOUNT = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3, useGrouping: false })
 const WON = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 })
 const WON_SMALL = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 })
 
@@ -280,4 +287,20 @@ export function compareWithVariety(item: UnitPrice, variety: VarietyComparisonSu
   const usual = variety.usual!
   if (converted <= usual / OUTLIER_RATIO || converted >= usual * OUTLIER_RATIO) return { ...shown, result: "outlier" }
   return { ...shown, result: "judged", verdict: verdictOf(converted, usual, variety.band) }
+}
+
+/**
+ * 계산기 품종 선택기의 검색 재료. 검증된 계산기 품종(rows)만 검색 대상으로 두고, 별칭 · 카테고리도 그 안을 가리키는 것만 남긴다
+ * (스펙 Q11: 검색 결과에 시세 행이 없는 품종이 나오지 않게).
+ */
+export function calculatorSearchIndex(rows: readonly SearchVariety[], extras: Pick<SearchIndex, "aliases" | "categories">): SearchIndex {
+  const varieties = rows.map(({ id, name, item, category }) => ({ id, name, item, category }))
+  const ids = new Set(varieties.map((v) => v.id))
+  const items = new Set(varieties.map((v) => v.item))
+  const categories = new Set(varieties.map((v) => v.category))
+  return {
+    varieties,
+    aliases: extras.aliases.filter((alias) => ("varietyId" in alias ? ids.has(alias.varietyId) : items.has(alias.item))),
+    categories: extras.categories.filter((name) => categories.has(name)),
+  }
 }

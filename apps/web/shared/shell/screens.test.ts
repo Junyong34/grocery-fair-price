@@ -8,6 +8,7 @@ describe("screenOf", () => {
     ["/search", "search", "pinned"],
     ["/prices/cabbage", "sub", "pinned"],
     ["/basket", "root", "pinned"],
+    ["/unit-price", "sub", "pinned"],
     ["/seasonal", "root", "hide-on-scroll"],
     ["/seasonal/months", "root", "hide-on-scroll"],
     ["/seasonal/months/11", "root", "hide-on-scroll"],

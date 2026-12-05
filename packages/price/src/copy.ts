@@ -152,13 +152,18 @@ export const PRICE_COPY = {
     won: "원",
     amount: "용량·수량",
     unit: "단위",
-    packCount: "묶음",
-    packCountHint: "개 묶음",
+    packCount: "묶음 수",
+    packCountSuffix: "묶음",
+    packCountHint: "같은 상품을 여러 개 묶어 샀을 때",
     inputHint: "행사가 적용된 실제 결제 금액과 받은 총량을 적어 주세요.",
     empty: "가격과 용량을 적으면 단위가격이 나와요",
     result: (per: string, price: string) => `${per}당 ${price}원`,
+    per: (per: string) => `${per}당`,
+    resultsLabel: "계산 결과",
     perPack: (price: string) => `1묶음당 ${price}원`,
-    addCompare: "+ 다른 상품과 비교",
+    /** 결과 아래 적은 값 한 줄: "15,800원 · 600g" */
+    paid: (price: string, amount: string) => `${price}원 · ${amount}`,
+    addCompare: "다른 상품과 비교",
     removeCompare: "비교 닫기",
     ab: {
       incomparable: "서로 다른 단위는 직접 비교할 수 없어요",
@@ -177,7 +182,7 @@ export const PRICE_COPY = {
       change: "다른 식재료",
       /** 선택기 행 · 결과 카드: "한우 등심 · 1+등급 · 100g" */
       line: (name: string, spec: string | null, unit: string) => [name, spec, unit].filter((part) => part != null).join(" · "),
-      converted: (unit: string, price: string) => `${unit} 환산 ${price}원`,
+      converted: (unit: string) => `${unit} 환산`,
       perPiece: (price: string) => `1구당 ${price}원`,
       latest: (unit: string, price: string, surveyedOn: string) => `최근 시세 ${unit} ${price}원 · ${monthDay(surveyedOn)} 조사`,
       unitMismatch: (name: string, unit: string) => `${name} 시세는 '${unit}' 기준이에요`,
@@ -193,6 +198,7 @@ export const PRICE_COPY = {
     examples: {
       title: "자주 비교하는 예시",
       apply: "계산기에 넣어보기",
+      formula: (price: string, amount: string) => `${price}원 ÷ ${amount} →`,
       list: [
         { id: "pork", title: "삼겹살 600g 15,800원", items: [{ price: 15800, amount: 600, unit: "g", packCount: 1 }] },
         { id: "milk", title: "우유 900ml × 2팩 4,980원", items: [{ price: 4980, amount: 900, unit: "ml", packCount: 2 }] },
@@ -208,6 +214,7 @@ export const PRICE_COPY = {
     },
     guide: {
       title: "단위가격 표시 기준",
+      columns: { goods: "품목", unit: "표시 단위" },
       lead: "대형마트 가격표의 단위가격은 산업통상자원부 고시 ‘가격표시제 실시요령’ 제8조와 별표 2가 정한 단위로 적어요.",
       rows: [
         { goods: "과일·채소·고기·생선 같은 신선식품, 면류, 두부", unit: "100g당" },

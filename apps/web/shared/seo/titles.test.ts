@@ -25,12 +25,14 @@ import {
   productCategorySeo,
   productSeo,
   productsSeo,
+  unitPriceSeo,
   varietySeo,
 } from "./titles"
 
 const all = [
   homeSeo(),
   productsSeo(),
+  unitPriceSeo(),
   productCategorySeo({ name: "김치·반찬·통조림", count: 120, items: ["즉석밥·죽", "냉동만두", "참치 통조림", "단무지·절임", "김치"] }),
   productCategorySeo({ name: "라면·면", count: 31, items: ["라면", "국수"] }),
   seasonalHomeSeo(),
@@ -58,6 +60,8 @@ describe("페이지 제목·설명", () => {
     expect(seasonSeo("spring").title).toBe("봄 제철 음식")
     expect(festivalSeo("chuseok").title).toBe("추석 음식")
     expect(sashimiSeo(12).title).toBe("12월 제철 회")
+    expect(unitPriceSeo().title).toBe("단위가격 계산기 · 100g당 가격 비교")
+    expect(unitPriceSeo().description.length).toBeLessThanOrEqual(120)
     expect(foodSeo(findFood("snow-crab")!).title).toBe("대게 제철 시기 · 12~5월")
   })
 
