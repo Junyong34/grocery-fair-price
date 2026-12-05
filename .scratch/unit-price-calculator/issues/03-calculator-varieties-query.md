@@ -1,6 +1,6 @@
 # 03. `CalculatorVariety` 스키마와 `listCalculatorVarieties()` DB 쿼리
 
-Status: ready-for-agent (2026-12-06, 코드 커밋됨 · `pnpm db:test`만 남음)
+Status: ready-for-human (2026-12-06, 코드 커밋됨 · `pnpm db:test`만 남음, 로컬 Docker DB 사용 불가)
 Type: task (AFK)
 Blocked by: 01
 
@@ -36,5 +36,6 @@ Blocked by: 01
 - 루트 `typecheck` · `lint` · `test` 통과.
 - 04 화면을 운영 DB로 빌드(`next build`)해 선택기가 이 쿼리의 행으로 삼겹살 · 계란 · 애호박을 찾고 판정까지 내는 것을 봤다.
 
-확인하지 못한 것 (다음 에이전트가 할 일)
+확인하지 못한 것 (사람이 할 일)
 - **`pnpm db:test`를 돌리지 못했다.** Docker Desktop이 꺼져 있어 띄웠는데 Supabase 이미지(그리고 `hello-world`)를 받는 단계에서 40분 넘게 멈췄고, 재시작 뒤에는 `docker info`가 500을 낸다. Docker를 고친 뒤 `pnpm db:start` → `pnpm db:test`를 돌려 위 세 테스트가 통과하면 이 티켓을 `resolved`로 바꾼다.
+- 2026-12-06 사용자: 이제 로컬 Docker DB는 쓸 수 없다. 그래서 `ready-for-human`이다. `pnpm db:test`를 돌릴 수 있는 환경(로컬 Supabase 또는 CI)이 생기면 `queries.db.test.ts`의 `readCalculatorVarieties` 세 테스트를 확인하고 `resolved`로 바꾼다.
