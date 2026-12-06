@@ -20,8 +20,9 @@ const labelLeft = (x: number) => `clamp(2.5rem, ${x}%, calc(100% - 2.5rem))`
  * "내가 본 가격"을 적으면 그 핀. 평소가가 없으면 평소 범위 띠와 눈금을 그리지 않는다.
  */
 export function RangeBar({ detail }: { detail: VarietyDetail }) {
+  // 핀은 "내가 본 가격" 카드와 같은 값(기준 단위 환산가, 반올림 전)이다. 판정이 난 경우만 있다(계란 소포장 · 지나친 차이는 null).
   // 견줄 수 없는 품종(평소가 없음 · 품종 · 브랜드 편차)은 예전에 적어 둔 값이 있어도 핀을 꽂지 않는다(detailPicture가 버린다).
-  const picture = detailPicture(detail, useMyPrice(detail.id))
+  const picture = detailPicture(detail, useMyPrice(detail)?.result.pinPrice ?? null)
   const { band, usualAt, survey, quote, mine } = picture
   const { range, usual } = detail
   const averageOnly = isAverageBasis(detail.basis) && range.min === range.max

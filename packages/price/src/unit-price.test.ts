@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import snapshot from "../../price-ingest/src/catalog/snapshot.json"
 
 import { PRICE_COPY } from "./copy"
+import { detailPicture } from "./detail-picture"
+import type { VarietyDetail } from "./types"
 import type { VarietyComparisonSubject } from "./unit-price"
 import {
   allowedUnitsFor,
@@ -15,6 +17,8 @@ import {
   convertAmountOnUnitChange,
   formatAmount,
   formatUnitPrice,
+  myPriceDefault,
+  myPriceFromInput,
   parseAmount,
   parsePackCount,
   parsePrice,
@@ -266,6 +270,72 @@ describe("compareWithVariety", () => {
 
   it("기준 단위 표에 없는 품종은 견주지 않는다", () => {
     expect(compareWithVariety(calc(1000, 1, "ea"), variety({ baseUnit: "1포기" }))).toMatchObject({ result: "unit_mismatch", suggestedUnit: null })
+  })
+})
+
+describe("myPriceDefault (내가 본 가격 시트의 처음 용량 · 단위)", () => {
+  it("기준 단위의 수량과 단위를 그대로 채운다", () => {
+    expect(myPriceDefault({ id: "pork-belly", baseUnit: "100g" })).toEqual({ amount: 100, unit: "g" })
+    expect(myPriceDefault({ id: "beef", baseUnit: "1kg" })).toEqual({ amount: 1, unit: "kg" })
+    expect(myPriceDefault({ id: "rice", baseUnit: "10kg" })).toEqual({ amount: 10, unit: "kg" })
+    expect(myPriceDefault({ id: "milk", baseUnit: "1L" })).toEqual({ amount: 1, unit: "L" })
+    expect(myPriceDefault({ id: "egg", baseUnit: "30구" })).toEqual({ amount: 30, unit: "gu" })
+  })
+
+  it("1개 품종은 품종의 실제 단위 1개(1포기 · 1마리 · 1장 · 1개)", () => {
+    expect(myPriceDefault({ id: "napa-cabbage", baseUnit: "1개" })).toEqual({ amount: 1, unit: "pogi" })
+    expect(myPriceDefault({ id: "mackerel-kr", baseUnit: "1개" })).toEqual({ amount: 1, unit: "mari" })
+    expect(myPriceDefault({ id: "roasted-laver", baseUnit: "1개" })).toEqual({ amount: 1, unit: "jang" })
+    expect(myPriceDefault({ id: "korean-zucchini", baseUnit: "1개" })).toEqual({ amount: 1, unit: "ea" })
+  })
+
+  it("기준 단위 표에 없으면 null", () => {
+    expect(myPriceDefault({ id: "x", baseUnit: "1포기" })).toBeNull()
+  })
+})
+
+describe("myPriceFromInput (품종 상세 내가 본 가격)", () => {
+  const BAND = { lower: -10, upper: 10 }
+  const pork = { id: "pork-belly", baseUnit: "100g", usual: 2750, band: BAND } satisfies VarietyComparisonSubject
+  const from = (price: number, amount: number, unit: Parameters<typeof calcUnitPrice>[0]["unit"], variety: VarietyComparisonSubject = pork) =>
+    myPriceFromInput(calcUnitPrice(item(price, amount, unit))!, variety)
+
+  it("judged: 핀은 반올림 전 환산가(15,800원 · 600g → 100g 2,633.3…원)", () => {
+    const mine = from(15800, 600, "g")
+    expect(mine.comparison).toMatchObject({ result: "judged", verdict: { kind: "normal", pct: -4 } })
+    expect(mine.pinPrice).toBeCloseTo(2633.333, 3)
+    expect(mine.pinPrice).toBe(mine.comparison.converted)
+  })
+
+  it("배추 2포기 9,000원 → 1포기 4,500원", () => {
+    const cabbage = { id: "napa-cabbage", baseUnit: "1개", usual: 4500, band: BAND } satisfies VarietyComparisonSubject
+    expect(from(9000, 2, "pogi", cabbage)).toMatchObject({ comparison: { result: "judged", converted: 4500 }, pinPrice: 4500 })
+  })
+
+  it("계란 소포장 · 지나친 차이 · 단위 불일치는 핀을 그리지 않는다", () => {
+    const egg = { id: "egg", baseUnit: "30구", usual: 7000, band: BAND } satisfies VarietyComparisonSubject
+    expect(from(4980, 15, "gu", egg)).toMatchObject({ comparison: { result: "pack_mismatch", converted: 9960, perPiece: 332 }, pinPrice: null })
+    expect(from(15800, 600, "kg")).toMatchObject({ comparison: { result: "outlier" }, pinPrice: null })
+    expect(from(15800, 1, "ea")).toMatchObject({ comparison: { result: "unit_mismatch" }, pinPrice: null })
+  })
+
+  it("기준 단위 그대로 적으면 원 하나만 적던 때와 같은 판정 · 같은 핀", () => {
+    const detail = {
+      ...pork,
+      price: 2750,
+      range: { min: 2400, max: 3100, n: 10 },
+      verdict: { kind: "normal", pct: 0 },
+    } as unknown as VarietyDetail
+    for (const price of [2000, 2600, 2750, 3100, 3500]) {
+      const mine = from(price, 100, "g")
+      expect(mine.pinPrice).toBe(price)
+      // 핀(detailPicture)과 카드(comparison)가 같은 판정
+      expect(mine.comparison.verdict).toEqual(detailPicture(detail, price).mine?.verdict)
+      expect(detailPicture(detail, mine.pinPrice).mine?.verdict).toEqual(mine.comparison.verdict)
+    }
+    const cabbage = { id: "napa-cabbage", baseUnit: "1개", usual: 4500, band: BAND } satisfies VarietyComparisonSubject
+    expect(from(5200, 1, "pogi", cabbage).pinPrice).toBe(5200)
+    expect(from(5200, 1, "ea", cabbage).pinPrice).toBe(5200)
   })
 })
 

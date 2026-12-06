@@ -289,6 +289,38 @@ export function compareWithVariety(item: UnitPrice, variety: VarietyComparisonSu
   return { ...shown, result: "judged", verdict: verdictOf(converted, usual, variety.band) }
 }
 
+// ── 품종 상세 "내가 본 가격" ───────────────────────────────────────────
+
+/**
+ * "내가 본 가격" 시트의 처음 용량 · 단위: 품종의 기준 단위 그대로(100g → 100 g, 1L → 1 L, 30구 → 30 구, 1개 → 1 포기 · 마리 · 장 · 개).
+ * 가격만 적고 비교하면 예전의 원 하나 입력과 같은 판정이 난다. 기준 단위 표에 없거나 받는 단위가 없으면 null.
+ */
+export function myPriceDefault(variety: VarietyUnitSubject): { amount: number; unit: InputUnit } | null {
+  const spec = lookupBaseUnit(variety.baseUnit)
+  const allowed = allowedUnitsFor(variety)
+  if (spec == null || allowed.length === 0) return null
+  // 물리 단위는 라벨이 같은 단위(1L → L), 수량 단위는 품종의 기본 단위(1개 → 포기)
+  const unit = (spec.base_unit === "ea" ? undefined : allowed.find((u) => variety.baseUnit.endsWith(UNITS[u].label))) ?? allowed[0]!
+  return { amount: spec.base_unit_qty / UNITS[unit].factor, unit }
+}
+
+export type MyPriceResult = {
+  /** 품종 시세와 견준 결과(카드가 그린다) */
+  comparison: VarietyComparison
+  /** 범위 막대의 "내가 본" 핀 값(기준 단위, 반올림 전). judged일 때만, 아니면 null */
+  pinPrice: number | null
+}
+
+/**
+ * 품종 상세 "내가 본 가격": 적은 가격 · 용량을 기준 단위로 바꿔 판정한다. 판정은 계산기의 시세 비교와 같은 규칙(compareWithVariety)이고,
+ * 판정이 난 경우만 핀을 꽂는다. 계란 소포장 · 지나친 차이 · 단위 불일치는 핀 없이 안내만 한다.
+ * 브랜드 편차 · 평소가 없음은 품종 상세가 섹션을 아예 빼므로(comparesMyPrice) 여기 오지 않는다.
+ */
+export function myPriceFromInput(item: UnitPrice, variety: VarietyComparisonSubject): MyPriceResult {
+  const comparison = compareWithVariety(item, variety)
+  return { comparison, pinPrice: comparison.result === "judged" ? comparison.converted : null }
+}
+
 /**
  * 계산기 품종 선택기의 검색 재료. 검증된 계산기 품종(rows)만 검색 대상으로 두고, 별칭 · 카테고리도 그 안을 가리키는 것만 남긴다
  * (스펙 Q11: 검색 결과에 시세 행이 없는 품종이 나오지 않게).

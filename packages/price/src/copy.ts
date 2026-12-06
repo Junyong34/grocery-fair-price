@@ -496,14 +496,19 @@ export const PRICE_COPY = {
     myPriceBasis: (surveyedOn: string) => `${monthDay(surveyedOn)} 기준 평소가와 비교해요.`,
     myPricePlaceholder: (example: string) => `예: ${example}`,
     myPriceWon: "원",
-    myPriceHint:
-      "기준 단위로 입력해 주세요. 입력한 가격은 이 화면에서만 비교해요.",
+    /** 시트 안내. 가격표 그대로(15,800원 · 600g) 적으면 기준 단위로 바꿔 견준다 */
+    myPriceHint: (unit: string) =>
+      `가격표의 가격과 용량을 그대로 적으면 ${unit} 기준으로 바꿔 비교해요. 이 화면에서만 쓰고 저장하지 않아요.`,
+    /** 섹션 안내 끝, 단위가격 계산기로 가는 링크 */
+    myPriceCalculator: "두 상품은 단위가격 계산기로 견줘 보세요",
     myPriceApply: "비교하기",
     myPriceClose: "닫기",
     myPriceClear: "내가 본 가격 지우기",
     myPriceClearShort: "지우기",
     myPriceEdit: "다시 적기",
     myPriceLabel: (unit: string) => `내가 본 가격 · ${unit}`,
+    /** 카드 머리: 기준 단위가 아닌 용량으로 적었으면 적은 그대로("내가 본 가격 · 15,800원 · 600g") */
+    myPriceEntered: (paid: string) => `내가 본 가격 · ${paid}`,
     myPriceAgainstUsual: (diff: string, usual: string) =>
       `${diff} · 평소가 ${usual}원`,
   },
