@@ -11,6 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@workspace/ui/components/drawer"
+import { cn } from "@workspace/ui/lib/utils"
 
 // cojeev Drawer는 화면 아래에 떠 있는 어두운 트레이다. 와이어프레임의 하단 시트
 // (크림 바탕, 위쪽만 둥근 모서리, 손잡이)로 쓰도록 위치와 색만 덮어쓴다.
@@ -104,6 +105,8 @@ type BottomSheetProps = {
   description?: React.ReactNode
   children?: React.ReactNode
   footer?: React.ReactNode
+  /** 넓은 화면(sm 이상)에서 화면 폭을 다 쓰지 않고 가운데 좁은 패널(36rem)로 띄운다. 입력 몇 칸뿐인 시트용 */
+  narrow?: boolean
 }
 
 export function BottomSheet({
@@ -115,13 +118,14 @@ export function BottomSheet({
   description,
   children,
   footer,
+  narrow,
 }: BottomSheetProps) {
   const { sheetRef, handlers } = useDragToClose(onClose)
   return (
     <Drawer open={open} onOpenChange={(next) => !next && onClose()}>
       <DrawerContent
         ref={sheetRef}
-        className={sheetClass}
+        className={cn(sheetClass, narrow && "sm:[max-width:36rem] sm:[margin-inline:auto]")}
         onCloseAutoFocus={() => onExited?.()}
         // 첫 초점은 시트 자체에 둔다. 첫 버튼(공유 등)에 가면 눌린 것처럼 테두리가 보인다. Tab으로 버튼에 간다.
         onOpenAutoFocus={(event) => {

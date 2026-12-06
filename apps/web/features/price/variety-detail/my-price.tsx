@@ -201,6 +201,8 @@ function openMyPriceSheet(detail: VarietyDetail, initial: PriceItemInput | null)
   const unitLabel = varietyUnitLabel(detail)
   return overlay.openAsync<PriceItemInput | null>(({ isOpen, close, unmount }) => (
     <BottomSheet
+      // 입력 세 칸뿐이라 데스크톱에서는 가운데 좁은 패널로 띄운다
+      narrow
       open={isOpen}
       onClose={() => close(null)}
       onExited={unmount}
@@ -260,8 +262,7 @@ function MyPriceForm({
         event.preventDefault()
         if (item != null) onSubmit(item.input)
       }}
-      // 시트는 데스크톱에서 화면 폭을 다 쓴다. 입력 줄이 늘어지지 않게 폼만 폭을 묶는다(제목 · 안내와 같은 왼쪽 선)
-      className="flex w-full max-w-xl flex-col gap-3 pt-1 pb-3"
+      className="flex flex-col gap-3 pt-1 pb-3"
     >
       <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-2.5 gap-y-1.5">
         <label htmlFor="my-price-price" className={FIELD_LABEL}>
