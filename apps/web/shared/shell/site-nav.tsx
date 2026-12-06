@@ -101,7 +101,7 @@ export function HeaderBar({ children }: { children: React.ReactNode }) {
 
 /** 모바일에서 화면의 헤더 바가 보이는 동안 로고 · 버튼을 감춘다. */
 const BAR_HIDES =
-  "motion-safe:transition-opacity motion-safe:duration-300 max-lg:group-has-[[data-header-bar]]/header:pointer-events-none max-lg:group-has-[[data-header-bar]]/header:opacity-0"
+  "motion-safe:transition-opacity motion-safe:duration-300 max-lg:group-has-[[data-header-bar]]/header:invisible max-lg:group-has-[[data-header-bar]]/header:opacity-0"
 
 /** 화면 맨 위에서 헤더 아래까지의 높이(px). 헤더가 숨으면 0이 된다. 고정 줄(탭 · 구간 줄)이 CSS 변수 --shell-top으로 읽는다. */
 const HEADER_HEIGHT = 56

@@ -5,24 +5,30 @@ import { ArrowUp } from "lucide-react"
 import { PRICE_COPY } from "@workspace/price/copy"
 import type { PriceItemInput } from "@workspace/price/unit-price"
 
-import { CALCULATOR_ID } from "./calculator-client"
+import { RESULTS_ID } from "./ab-summary"
 import { applyExample } from "./unit-price-store"
 
-/** 정적 예시의 "계산기에 넣어보기": 값은 클라이언트 상태에만 넣고(주소 · 기기에 남기지 않음) 계산기로 올라간다. */
-export function ExampleButton({ items }: { items: readonly PriceItemInput[] }) {
+/** 예시로 계산한 결과를 바로 보여 준다. 값은 클라이언트 상태에만 넣는다. */
+export function ExampleButton({
+  items,
+  descriptionId,
+}: {
+  items: readonly PriceItemInput[]
+  descriptionId: string
+}) {
   return (
     <button
       type="button"
+      aria-describedby={descriptionId}
       onClick={() => {
         applyExample(items)
-        document.getElementById(CALCULATOR_ID)?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "auto"
-            : "smooth",
+        requestAnimationFrame(() => {
+          const result = document.getElementById(RESULTS_ID)
+          result?.focus({ preventScroll: true })
+          result?.scrollIntoView({ block: "start" })
         })
       }}
-      className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg pe-2 text-[0.8125rem] leading-[1.4] font-semibold text-ink underline underline-offset-4 hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
+      className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg pe-2 text-sm leading-snug font-semibold whitespace-nowrap text-ink underline decoration-ash underline-offset-4 hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:px-2"
     >
       {PRICE_COPY.unitPrice.examples.apply}
       <ArrowUp aria-hidden size={15} strokeWidth={2} absoluteStrokeWidth />

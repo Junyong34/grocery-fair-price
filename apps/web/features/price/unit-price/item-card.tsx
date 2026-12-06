@@ -1,23 +1,24 @@
 "use client"
 
-import { ChevronDown, X } from "lucide-react"
-import { useId } from "react"
-
-import { cn } from "@workspace/ui/lib/utils"
+import { ChevronDown } from "lucide-react"
+import { useId, useState, type ReactNode } from "react"
 
 import { PRICE_COPY } from "@workspace/price/copy"
 import {
   INPUT_UNITS,
+  parseAmount,
+  parsePackCount,
+  parsePrice,
   sanitizeDecimal,
   sanitizePrice,
   UNITS,
   type InputUnit,
 } from "@workspace/price/unit-price"
+import { cn } from "@workspace/ui/lib/utils"
 
 import {
   amountInputId,
   changeUnit,
-  openCompare,
   priceInputId,
   setField,
   useItemFields,
@@ -47,99 +48,110 @@ const UNIT_GROUPS: readonly { label: string; units: readonly InputUnit[] }[] = [
 ]
 
 const FIELD =
-  "flex h-12 min-w-0 items-center rounded-xl border border-ash bg-pair-light px-3.5 text-pair-light-foreground focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring"
+  "flex h-12 min-w-0 items-center rounded-xl border border-ash bg-surface px-2.5 text-ink focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring lg:px-3.5"
 const CONTROL =
-  "h-full min-w-0 flex-1 bg-transparent font-number text-base leading-[1.5] text-ink tabular-nums outline-none placeholder:font-sans  placeholder:text-caption"
+  "h-full min-w-0 flex-1 scroll-mt-20 bg-transparent font-number text-lg leading-snug text-ink tabular-nums outline-none placeholder:font-sans placeholder:text-base placeholder:text-caption"
+const LABEL = "text-sm leading-snug font-semibold text-stone"
+const ERROR = "text-sm leading-snug break-keep text-verdict-pricey-ink"
 
-/**
- * 상품 하나의 입력: 가격(원) · 용량 · 단위 · 묶음 수. 숫자 자판(inputMode)을 띄우고, 쉼표 · "1." 같은 적는 중인 값을 깨지 않는다.
- * B 카드는 닫기(×)로 단건 비교로 돌아간다.
- */
-export function ItemCard({ which }: { which: ItemKey }) {
+/** 상품 하나의 가격, 용량·수량, 단위, 선택 입력인 묶음 수. */
+export function ItemCard({
+  which,
+  headingAction,
+  footerAction,
+}: {
+  which: ItemKey
+  headingAction?: ReactNode
+  footerAction?: ReactNode
+}) {
   const fields = useItemFields(which)
+  const [packOpen, setPackOpen] = useState(false)
   const id = useId()
-  const title = COPY.item(which)
+  const priceInvalid = fields.price !== "" && parsePrice(fields.price) == null
+  const amountInvalid =
+    fields.amount !== "" &&
+    fields.amount !== "." &&
+    parseAmount(fields.amount) == null
+  const packCount = parsePackCount(fields.packCount)
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex min-w-0 flex-col gap-3 rounded-3xl border border-hairline bg-pair-light p-4 text-pair-light-foreground lg:p-5"
+      className="@container flex min-w-0 flex-col gap-3 rounded-2xl border border-hairline bg-pair-light p-4 text-pair-light-foreground lg:p-6"
     >
-      <div className="flex min-h-8 items-center justify-between gap-2">
+      <div className="flex min-h-9 items-center justify-between gap-2">
         <h2
           id={`${id}-title`}
-          className="font-heading text-[1.375rem] leading-[1.25] font-bold text-ink"
+          className="font-heading text-[1.375rem] leading-tight font-bold text-ink"
         >
-          {title}
+          {COPY.item(which)}
         </h2>
-        {which === "b" && (
-          <button
-            type="button"
-            onClick={() => {
-              openCompare(false)
-              requestAnimationFrame(() => {
-                const target =
-                  document.getElementById("unit-price-compare-toggle") ??
-                  document.getElementById(priceInputId("a"))
-                target?.focus()
-              })
-            }}
-            aria-label={COPY.removeCompare}
-            className="-me-2 grid size-11 place-items-center rounded-full text-stone hover:bg-pair-light hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
-          >
-            <X aria-hidden size={18} strokeWidth={2} absoluteStrokeWidth />
-          </button>
-        )}
+        {headingAction}
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor={priceInputId(which)}
-          className="text-[0.8125rem] leading-[1.4] font-medium text-stone"
-        >
-          {COPY.price}
-        </label>
-        <div className={FIELD}>
-          <input
-            id={priceInputId(which)}
-            type="text"
-            inputMode="numeric"
-            enterKeyHint="next"
-            autoComplete="off"
-            onKeyDown={(event) => {
-              if (
-                event.key === "Enter" &&
-                !event.nativeEvent.isComposing &&
-                event.keyCode !== 229
-              ) {
-                event.preventDefault()
-                document.getElementById(amountInputId(which))?.focus()
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-3 @min-[17.5rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
+        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 @min-[17.5rem]:col-span-1">
+          <label htmlFor={priceInputId(which)} className={LABEL}>
+            {COPY.price}
+          </label>
+          <div
+            className={cn(FIELD, priceInvalid && "border-verdict-pricey-ink")}
+          >
+            <input
+              id={priceInputId(which)}
+              aria-invalid={priceInvalid || undefined}
+              aria-describedby={
+                priceInvalid
+                  ? `${id}-price-error`
+                  : which === "a"
+                    ? `${id}-price-hint`
+                    : undefined
               }
-            }}
-            placeholder="15,800"
-            value={fields.price}
-            onChange={(event) =>
-              setField(which, "price", sanitizePrice(event.target.value))
-            }
-            className={`${CONTROL} scroll-mt-28`}
-          />
-          <span
-            aria-hidden
-            className="ms-2 shrink-0 text-base leading-[1.5] text-stone"
-          >
-            {COPY.won}
-          </span>
+              type="text"
+              inputMode="numeric"
+              enterKeyHint="next"
+              autoComplete="off"
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.nativeEvent.isComposing &&
+                  event.keyCode !== 229
+                ) {
+                  event.preventDefault()
+                  document.getElementById(amountInputId(which))?.focus()
+                }
+              }}
+              placeholder="15,800"
+              value={fields.price}
+              onChange={(event) =>
+                setField(which, "price", sanitizePrice(event.target.value))
+              }
+              className={CONTROL}
+            />
+            <span
+              aria-hidden
+              className="ms-1 shrink-0 text-sm font-medium text-stone"
+            >
+              {COPY.won}
+            </span>
+          </div>
+          {priceInvalid && (
+            <p id={`${id}-price-error`} className={ERROR}>
+              {COPY.priceError}
+            </p>
+          )}
         </div>
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={amountInputId(which)}
-            className="text-[0.8125rem] leading-[1.4] font-medium text-stone"
-          >
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={amountInputId(which)} className={LABEL}>
             {COPY.amount}
           </label>
-          <div className={FIELD}>
+          <div
+            className={cn(FIELD, amountInvalid && "border-verdict-pricey-ink")}
+          >
             <input
               id={amountInputId(which)}
+              aria-invalid={amountInvalid || undefined}
+              aria-describedby={
+                amountInvalid ? `${id}-amount-error` : undefined
+              }
               type="text"
               inputMode="decimal"
               enterKeyHint="done"
@@ -149,27 +161,32 @@ export function ItemCard({ which }: { which: ItemKey }) {
               onChange={(event) =>
                 setField(which, "amount", sanitizeDecimal(event.target.value))
               }
-              className={`${CONTROL} scroll-mt-28`}
+              className={CONTROL}
             />
           </div>
+          {amountInvalid && (
+            <p id={`${id}-amount-error`} className={ERROR}>
+              {COPY.amountError}
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={`${id}-unit`}
-            className="text-[0.8125rem] leading-[1.4] font-medium text-stone"
-          >
+          <label htmlFor={`${id}-unit`} className={LABEL}>
             {COPY.unit}
           </label>
           <div className="relative">
             <select
               id={`${id}-unit`}
               value={fields.unit}
-              onChange={(event) =>
-                changeUnit(which, event.target.value as InputUnit)
-              }
+              onChange={(event) => {
+                const unit = INPUT_UNITS.find(
+                  (unit) => unit === event.target.value
+                )
+                if (unit) changeUnit(which, unit)
+              }}
               className={cn(
                 FIELD,
-                "w-24 cursor-pointer appearance-none pe-8 text-base font-medium text-ink"
+                "w-[4.5rem] cursor-pointer appearance-none pe-7 text-base font-semibold lg:w-[5.25rem] lg:pe-8"
               )}
             >
               {UNIT_GROUPS.map((group) => (
@@ -187,60 +204,84 @@ export function ItemCard({ which }: { which: ItemKey }) {
               size={16}
               strokeWidth={2}
               absoluteStrokeWidth
-              className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-stone"
+              className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-stone lg:end-3"
             />
           </div>
         </div>
       </div>
-      <details className="group">
-        <summary className="flex min-h-11 w-fit cursor-pointer list-none flex-wrap items-center gap-2 rounded-lg pe-2 text-[0.8125rem] leading-[1.4] font-semibold text-stone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-          {COPY.packCount}
-          {fields.packCount && (
-            <span className="tabular-nums">× {fields.packCount}</span>
-          )}
-          <ChevronDown
-            aria-hidden
-            size={16}
-            absoluteStrokeWidth
-            className="group-open:rotate-180"
-          />
-        </summary>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
-          <label htmlFor={`${id}-pack`} className="sr-only">
+      {which === "a" && (
+        <p
+          id={`${id}-price-hint`}
+          className="text-sm leading-snug break-keep text-caption"
+        >
+          {COPY.inputHint}
+        </p>
+      )}
+      <div className="border-t border-hairline pt-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <button
+            type="button"
+            aria-expanded={packOpen}
+            aria-controls={`${id}-pack-fields`}
+            onClick={() => setPackOpen(!packOpen)}
+            className="group flex min-h-11 items-center gap-1.5 rounded-lg pe-2 text-sm leading-snug font-semibold whitespace-nowrap text-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
             {COPY.packCount}
-          </label>
-          <div className="flex items-center gap-2">
-            <span aria-hidden className="text-base leading-[1.5] text-stone">
-              ×
-            </span>
-            <div className={cn(FIELD, "h-11 w-16 px-2.5")}>
-              <input
-                id={`${id}-pack`}
-                type="text"
-                inputMode="numeric"
-                enterKeyHint="done"
-                autoComplete="off"
-                placeholder="1"
-                value={fields.packCount}
-                onChange={(event) =>
-                  setField(
-                    which,
-                    "packCount",
-                    event.target.value.replace(/\D/g, "").slice(0, 3)
-                  )
-                }
-                className={cn(CONTROL, "scroll-mt-28 text-center")}
-              />
-            </div>
-            <span aria-hidden className="text-base leading-[1.5] text-stone">
-              {COPY.packCountSuffix}
-            </span>
-          </div>
-          <p className="text-[0.8125rem] leading-[1.4] break-keep text-caption">
-            {COPY.packCountHint}
-          </p>
+            {packCount > 1 && (
+              <span className="tabular-nums">× {packCount}</span>
+            )}
+            <ChevronDown
+              aria-hidden
+              size={16}
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="group-aria-expanded:rotate-180"
+            />
+          </button>
+          {footerAction}
         </div>
-      </details>
+        <div id={`${id}-pack-fields`} hidden={!packOpen}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-2">
+            <label htmlFor={`${id}-pack`} className="sr-only">
+              {COPY.packCount}
+            </label>
+            <div className="flex items-center gap-2">
+              <span aria-hidden className="text-base leading-snug text-stone">
+                ×
+              </span>
+              <div className={cn(FIELD, "h-11 w-16 px-2.5 lg:px-2.5")}>
+                <input
+                  id={`${id}-pack`}
+                  aria-describedby={`${id}-pack-hint`}
+                  type="text"
+                  inputMode="numeric"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  placeholder="1"
+                  value={fields.packCount}
+                  onChange={(event) =>
+                    setField(
+                      which,
+                      "packCount",
+                      event.target.value.replace(/\D/g, "").slice(0, 3)
+                    )
+                  }
+                  className={cn(CONTROL, "text-center")}
+                />
+              </div>
+              <span aria-hidden className="text-base leading-snug text-stone">
+                {COPY.packCountSuffix}
+              </span>
+            </div>
+            <p
+              id={`${id}-pack-hint`}
+              className="text-sm leading-snug break-keep text-caption"
+            >
+              {COPY.packCountHint}
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

@@ -16,9 +16,8 @@ import {
 
 import { getPriceSource } from "@/features/price/data/price-source"
 import { routes } from "@/shared/routes"
-import { SubHeader } from "@/shared/shell/sub-header"
 
-import { CalculatorClient } from "./calculator-client"
+import { CALCULATOR_TITLE_ID, CalculatorClient } from "./calculator-client"
 import { ExampleButton } from "./example-button"
 import { VarietyPicker, VarietyUnavailable } from "./variety-compare-section"
 
@@ -30,10 +29,12 @@ const COPY = PRICE_COPY.unitPrice
  */
 export function UnitPriceView() {
   return (
-    <div className="price-page flex flex-col gap-5 pt-5 pb-10 lg:gap-6 lg:pt-8">
-      <SubHeader title={COPY.title} fallbackHref={routes.home} />
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-4xl leading-[1.1] font-bold tracking-[-0.015em] text-ink lg:text-[2.5rem]">
+    <div className="price-page flex flex-col gap-4 pt-4 pb-10 lg:gap-6 lg:pt-8">
+      <header className="flex flex-col gap-1.5">
+        <h1
+          id={CALCULATOR_TITLE_ID}
+          className="font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.015em] text-ink lg:text-[2.5rem]"
+        >
           {COPY.title}
         </h1>
         <p className="max-w-prose text-base leading-[1.5] text-pretty break-keep text-stone">
@@ -47,7 +48,7 @@ export function UnitPriceView() {
           </Suspense>
         }
       />
-      <div className="mt-5 flex flex-col gap-8 border-t border-hairline pt-6 lg:mt-8 lg:gap-10 lg:pt-8">
+      <div className="mt-4 flex flex-col gap-8 border-t border-hairline pt-5 lg:mt-6 lg:gap-10 lg:pt-7">
         <Examples />
         <Guide />
         <Suspense fallback={null}>
@@ -83,9 +84,11 @@ async function VarietyPickerLoader() {
 function PickerSkeleton() {
   return (
     <div
-      aria-hidden
-      className="h-[132px] rounded-[29px] border border-hairline bg-pair-muted"
-    />
+      role="status"
+      className="flex min-h-28 items-center rounded-2xl border border-hairline bg-pair-light p-4 text-sm text-stone"
+    >
+      {COPY.variety.loading}
+    </div>
   )
 }
 
@@ -94,7 +97,7 @@ function Examples() {
   return (
     <section
       aria-labelledby="unit-price-examples"
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-2"
     >
       <h2
         id="unit-price-examples"
@@ -102,53 +105,58 @@ function Examples() {
       >
         {COPY.examples.title}
       </h2>
-      <p className="max-w-prose text-[0.8125rem] leading-[1.4] text-pretty break-keep text-caption">
-        {COPY.inputHint}
-      </p>
-      <ul className="grid gap-3 divide-y divide-hairline lg:grid-cols-3 lg:divide-y-0">
+      <ul className="divide-y divide-hairline">
         {COPY.examples.list.map((example) => {
           const results = example.items.map((item) => calcUnitPrice(item)!)
           const [a, b] = results
           const comparison = a && b ? compareItems(a, b) : null
+          const titleId = `unit-price-example-${example.id}`
           return (
             <li
               key={example.id}
-              className="flex flex-col gap-2 pb-3 lg:border-s lg:border-hairline lg:ps-4 lg:pb-0"
+              className="grid items-start gap-x-5 gap-y-1 py-3.5 md:grid-cols-[minmax(9rem,0.7fr)_minmax(0,1.5fr)_auto] md:items-center"
             >
-              <h3 className="font-heading text-lg leading-[1.3] font-bold break-keep text-ink">
+              <h3
+                id={titleId}
+                className="text-base leading-snug font-bold break-keep text-ink"
+              >
                 {example.title}
               </h3>
-              <ul className="flex flex-col gap-1">
-                {results.map((result, i) => (
-                  <li
-                    key={i}
-                    className="text-[0.8125rem] leading-[1.4] break-keep text-stone tabular-nums"
-                  >
-                    {results.length > 1 &&
-                      `${COPY.item(i === 0 ? "a" : "b")}: `}
-                    {COPY.examples.formula(
-                      won(result.input.price),
-                      formatAmount(result.input)
-                    )}{" "}
-                    <strong className="font-semibold text-ink">
-                      {COPY.result(
-                        perLabel(result.per),
-                        formatUnitPrice(result.raw)
-                      )}
-                    </strong>
-                    {result.perPack != null &&
-                      ` (${COPY.perPack(won(result.perPack))})`}
-                  </li>
-                ))}
-              </ul>
-              {comparison?.kind === "cheaper" && (
-                <p className="text-[0.8125rem] leading-[1.4] font-semibold text-gold-deep">
-                  {COPY.ab.cheaper(comparison.cheaper, comparison.savingPct)}
-                </p>
-              )}
-              <div className="mt-auto pt-1">
-                <ExampleButton items={example.items} />
+              <div className="flex flex-col gap-1">
+                <ul className="flex flex-col gap-1">
+                  {results.map((result, i) => {
+                    const amount = formatAmount(result.input)
+                    return (
+                      <li
+                        key={i}
+                        className="text-sm leading-snug break-keep text-stone tabular-nums"
+                      >
+                        {results.length > 1 &&
+                          `${COPY.item(i === 0 ? "a" : "b")}, `}
+                        {COPY.examples.formula(
+                          won(result.input.price),
+                          result.input.packCount > 1 ? `(${amount})` : amount,
+                          result.per.qty
+                        )}{" "}
+                        <strong className="font-semibold text-ink">
+                          {COPY.result(
+                            perLabel(result.per),
+                            formatUnitPrice(result.raw)
+                          )}
+                        </strong>
+                        {result.perPack != null &&
+                          ` (${COPY.perPack(won(result.perPack))})`}
+                      </li>
+                    )
+                  })}
+                </ul>
+                {comparison?.kind === "cheaper" && (
+                  <p className="text-sm leading-snug font-semibold text-gold-deep">
+                    {COPY.ab.cheaper(comparison.cheaper, comparison.savingPct)}
+                  </p>
+                )}
               </div>
+              <ExampleButton items={example.items} descriptionId={titleId} />
             </li>
           )
         })}

@@ -1,20 +1,23 @@
 "use client"
 
-import { Calculator, ChevronDown } from "lucide-react"
+import { ChevronDown, Minus, Plus, RotateCcw, Store } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
-
-import { cn } from "@workspace/ui/lib/utils"
+import { flushSync } from "react-dom"
 
 import { PRICE_COPY } from "@workspace/price/copy"
 import {
+  compareItems,
   compareWithVariety,
   formatUnitPrice,
   perLabel,
+  type ItemComparison,
 } from "@workspace/price/unit-price"
 
 import { track } from "@/shared/analytics/track"
+import { routes } from "@/shared/routes"
+import { SubHeader } from "@/shared/shell/sub-header"
 
-import { UnitPriceResults, useItemComparison } from "./ab-summary"
+import { UnitPriceResults } from "./ab-summary"
 import {
   calcEventsToSend,
   NOTHING_SENT,
@@ -25,6 +28,10 @@ import {
   openCompare,
   openMarket,
   priceInputId,
+  resetCalculation,
+  undoReset,
+  useCanReset,
+  useCanUndoReset,
   useCompareOpen,
   useMarketOpen,
   useSelectedVariety,
@@ -34,188 +41,215 @@ import { VarietyResultCard } from "./variety-compare-section"
 
 const COPY = PRICE_COPY.unitPrice
 
-/** 결과 요약을 보조 기술에 알리기 전 기다리는 시간. 치는 동안 숫자 한 자리마다 읽지 않게 한다(스펙 2.4 접근성). */
+/** 치는 동안 숫자 한 자리마다 읽지 않게 한다(스펙 2.4 접근성). */
 const ANNOUNCE_DELAY_MS = 800
 
-/** 계산기의 고정 앵커. 정적 예시의 "계산기에 넣어보기"가 여기로 스크롤한다. */
-export const CALCULATOR_ID = "unit-price-calculator"
+export const CALCULATOR_TITLE_ID = "unit-price-title"
 
-/** 모바일은 상품 A → 결과 → 추가 비교 순서. 넓은 화면에서는 결과가 오른쪽에서 따라 내려온다. */
+/** 모바일은 입력 바로 다음에 결과를 보여 준다. 넓은 화면에서는 오른쪽에 결과를 고정한다. */
 export function CalculatorClient({
   varietyPicker,
 }: {
   varietyPicker: React.ReactNode
 }) {
   const a = useUnitPrice("a")
-  const comparison = useItemComparison()
+  const b = useUnitPrice("b")
+  const comparison = a && b ? compareItems(a, b) : null
   const variety = useSelectedVariety()
   const compareOpen = useCompareOpen()
   const marketOpen = useMarketOpen()
-  const verdict = a && variety ? compareWithVariety(a, variety).verdict : null
-  const market = verdict ? COPY.variety.shortVerdict[verdict.kind] : null
-  const comparisonText =
-    comparison?.kind === "cheaper"
-      ? COPY.ab.short(comparison.cheaper, comparison.savingPct)
-      : comparison?.kind === "same"
-        ? COPY.ab.same
-        : comparison
-          ? COPY.ab.incomparable
-          : null
-  const shortComparison =
-    comparison?.kind === "same"
-      ? COPY.ab.sameShort
-      : comparison?.kind === "incomparable"
-        ? COPY.ab.incomparableShort
-        : comparisonText
-  const main =
-    shortComparison ??
-    (a ? COPY.result(perLabel(a.per), formatUnitPrice(a.raw)) : null)
-  const line = main && market ? COPY.conclusion(main, market) : main
-  useCalcAnalytics()
+  const marketComparison =
+    marketOpen && a && variety ? compareWithVariety(a, variety) : null
+  const single = a ?? b
+  let main = null
+  if (comparison) {
+    main = comparisonSummary(comparison)
+  } else if (single) {
+    const unitPrice = COPY.result(
+      perLabel(single.per),
+      formatUnitPrice(single.raw)
+    )
+    main = compareOpen ? `${COPY.item(a ? "a" : "b")} ${unitPrice}` : unitPrice
+  }
+  const verdict = marketComparison?.verdict
+  const line =
+    main && verdict
+      ? COPY.conclusion(main, COPY.variety.shortVerdict[verdict.kind])
+      : main
+  useCalcAnalytics({
+    itemCount: a && b ? 2 : single ? 1 : null,
+    variety:
+      variety && marketComparison
+        ? { id: variety.id, result: marketComparison.result }
+        : null,
+  })
 
-  return (
-    <div
-      id={CALCULATOR_ID}
-      className="flex scroll-mt-14 flex-col gap-3 lg:scroll-mt-24"
-    >
-      <SummaryBar line={line} />
-      <div className="grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6">
-        <ItemCard which="a" />
-        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <UnitPriceResults
-            comparison={comparison}
-            comparisonText={comparisonText}
-            market={market}
-          />
-          <VarietyResultCard />
-        </div>
-        {(a || compareOpen || marketOpen || variety) && (
-          <div className="flex min-w-0 flex-col lg:col-start-1">
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <CompareButton
-                expanded={compareOpen}
-                controls="unit-price-compare"
-                onClick={() => {
-                  openCompare(!compareOpen)
-                  if (!compareOpen) {
-                    requestAnimationFrame(() =>
-                      document.getElementById(priceInputId("b"))?.focus()
-                    )
-                  }
-                }}
-              >
-                {COPY.addCompare}
-              </CompareButton>
-              <CompareButton
-                expanded={marketOpen}
-                controls="unit-price-market"
-                onClick={() => {
-                  openMarket(!marketOpen)
-                  if (!marketOpen) {
-                    requestAnimationFrame(() => {
-                      const panel = document.getElementById("unit-price-market")
-                      const control = panel?.querySelector<HTMLElement>(
-                        '[role="combobox"], button'
-                      )
-                      control?.focus()
-                    })
-                  }
-                }}
-              >
-                {COPY.variety.action}
-              </CompareButton>
-            </div>
-            <div id="unit-price-compare" hidden={!compareOpen} className="mt-3">
-              {compareOpen && <ItemCard which="b" />}
-            </div>
-            <div id="unit-price-market" hidden={!marketOpen} className="mt-3">
-              {marketOpen && varietyPicker}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function CompareButton({
-  expanded,
-  controls,
-  onClick,
-  children,
-}: {
-  expanded: boolean
-  controls: string
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-expanded={expanded}
-      aria-controls={controls}
-      id={`${controls}-toggle`}
-      onClick={onClick}
-      className="flex min-h-11 items-center justify-between gap-1 rounded-xl border border-ash bg-pair-light px-3 py-2 text-start text-[0.8125rem] leading-[1.4] font-semibold break-keep text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-mat"
-    >
-      {children}
-      <ChevronDown
-        aria-hidden
-        size={16}
-        absoluteStrokeWidth
-        className={cn("shrink-0", expanded && "rotate-180")}
-      />
-    </button>
-  )
-}
-
-/** 보이는 요약은 즉시, 보조 기술에는 입력이 멈춘 뒤 한 번만 알린다. */
-function SummaryBar({ line }: { line: string | null }) {
-  const announced = useDebounced(line, ANNOUNCE_DELAY_MS)
   return (
     <>
+      <SubHeader
+        title={
+          line ? (
+            <span
+              aria-hidden
+              className="font-sans text-base font-semibold text-gold-deep tabular-nums"
+            >
+              {line}
+            </span>
+          ) : (
+            COPY.title
+          )
+        }
+        fallbackHref={routes.home}
+        revealAfter={line ? undefined : CALCULATOR_TITLE_ID}
+      />
+      <ResultStatus line={line} />
       <div
-        aria-hidden
-        className={cn(
-          "sticky top-14 z-(--z-sticky) -mx-[18px] flex min-h-10 items-center gap-2 border-b border-hairline px-[18px] lg:hidden",
-          line
-            ? "bg-pair-gold text-base leading-[1.5] font-semibold text-pair-gold-foreground tabular-nums"
-            : "bg-canvas text-[0.8125rem] leading-[1.4] text-caption"
-        )}
+        id="unit-price-calculator"
+        className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-5"
       >
-        <Calculator
-          aria-hidden
-          size={16}
-          strokeWidth={line ? 2 : 1.5}
-          absoluteStrokeWidth
-          className="shrink-0"
-        />
-        <span className="truncate">{line ?? COPY.resultsLabel}</span>
-        {!line && <span className="ms-auto">—</span>}
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <ItemCard
+            which="a"
+            headingAction={<ResetButton />}
+            footerAction={<CompareToggle expanded={compareOpen} />}
+          />
+          <div id="unit-price-compare" hidden={!compareOpen}>
+            {compareOpen && <ItemCard which="b" />}
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <UnitPriceResults
+            a={a}
+            b={b}
+            compareOpen={compareOpen}
+            comparison={comparison}
+          />
+          {variety && marketOpen && (
+            <VarietyResultCard
+              variety={variety}
+              item={a}
+              comparison={marketComparison}
+            />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-2.5 lg:col-start-1">
+          <button
+            type="button"
+            aria-expanded={marketOpen}
+            aria-controls="unit-price-market"
+            onClick={() => {
+              openMarket(!marketOpen)
+              if (!marketOpen) {
+                requestAnimationFrame(() => {
+                  const panel = document.getElementById("unit-price-market")
+                  panel
+                    ?.querySelector<HTMLElement>('[role="combobox"], button')
+                    ?.focus()
+                })
+              }
+            }}
+            className="group flex min-h-11 items-center gap-2.5 rounded-xl border border-ash bg-pair-light px-3.5 py-2 text-start text-sm leading-snug font-semibold whitespace-nowrap text-ink hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-mat"
+          >
+            <Store
+              aria-hidden
+              size={17}
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="shrink-0 text-stone"
+            />
+            {marketOpen ? COPY.variety.close : COPY.variety.action}
+            <ChevronDown
+              aria-hidden
+              size={16}
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="ms-auto shrink-0 text-stone group-aria-expanded:rotate-180"
+            />
+          </button>
+          <div id="unit-price-market" hidden={!marketOpen}>
+            {marketOpen && varietyPicker}
+          </div>
+        </div>
       </div>
-      <p role="status" className="sr-only">
-        {announced ?? ""}
-      </p>
     </>
   )
 }
 
-/** 이 페이지에서 마지막으로 보낸 계산기 이벤트. 새로 고치면 처음부터 센다 */
+function comparisonSummary(result: ItemComparison) {
+  switch (result.kind) {
+    case "cheaper":
+      return COPY.ab.short(result.cheaper, result.savingPct)
+    case "same":
+      return COPY.ab.sameShort
+    case "incomparable":
+      return COPY.ab.incomparableShort
+  }
+}
+
+function CompareToggle({ expanded }: { expanded: boolean }) {
+  const Icon = expanded ? Minus : Plus
+  return (
+    <button
+      type="button"
+      aria-controls="unit-price-compare"
+      aria-expanded={expanded}
+      onClick={() => {
+        if (expanded) {
+          openCompare(false)
+          return
+        }
+        // 상품 B를 그린 뒤 같은 클릭에서 가격 입력칸에 포커스를 준다.
+        flushSync(() => openCompare(true))
+        document.getElementById(priceInputId("b"))?.focus()
+      }}
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink bg-pair-ink px-3 py-2 text-sm leading-snug font-semibold whitespace-nowrap text-pair-ink-foreground hover:bg-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:border-ash aria-expanded:bg-pair-light aria-expanded:text-ink aria-expanded:hover:bg-mat"
+    >
+      <Icon aria-hidden size={16} strokeWidth={2} absoluteStrokeWidth />
+      {expanded ? COPY.removeCompare : COPY.addCompare}
+    </button>
+  )
+}
+
+function ResetButton() {
+  const canReset = useCanReset()
+  const canUndo = useCanUndoReset()
+  if (!canReset && !canUndo) return null
+
+  return (
+    <button
+      type="button"
+      onClick={canUndo ? undoReset : resetCalculation}
+      className="-my-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-stone hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <RotateCcw aria-hidden size={15} strokeWidth={2} absoluteStrokeWidth />
+      {canUndo ? COPY.undoReset : COPY.reset}
+    </button>
+  )
+}
+
+/** 모바일 헤더의 요약은 즉시, 보조 기술에는 입력이 멈춘 뒤 한 번만 알린다. */
+function ResultStatus({ line }: { line: string | null }) {
+  const announced = useDebounced(line, ANNOUNCE_DELAY_MS)
+  return (
+    <p role="status" className="sr-only">
+      {announced ?? ""}
+    </p>
+  )
+}
+
+/** 이 페이지에서 마지막으로 보낸 계산기 이벤트. 새로 고치면 처음부터 센다. */
 let sent = NOTHING_SENT
 
 /** 입력이 멈춘 뒤 계산기 이벤트를 보낸다(스펙 2.5). 원시 가격 · 용량은 보내지 않는다. */
-function useCalcAnalytics() {
-  const a = useUnitPrice("a")
-  const b = useUnitPrice("b")
-  const variety = useSelectedVariety()
-  const itemCount = a && b ? 2 : a ? 1 : null
-  const result = a && variety ? compareWithVariety(a, variety).result : null
+function useCalcAnalytics({ itemCount, variety }: CalcSnapshot) {
+  const varietyId = variety?.id
+  const result = variety?.result
   const current = useMemo<CalcSnapshot>(
     () => ({
       itemCount,
-      variety: variety && result ? { id: variety.id, result } : null,
+      variety: varietyId && result ? { id: varietyId, result } : null,
     }),
-    [itemCount, variety, result]
+    [itemCount, varietyId, result]
   )
   const snapshot = useDebounced(current, ANNOUNCE_DELAY_MS)
   useEffect(() => {

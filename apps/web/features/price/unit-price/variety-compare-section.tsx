@@ -11,7 +11,6 @@ import { pickByIds } from "@workspace/price/list"
 import { searchVarieties } from "@workspace/price/search"
 import type { CalculatorVariety, SearchIndex } from "@workspace/price/types"
 import {
-  compareWithVariety,
   formatUnitPrice,
   perLabel,
   UNITS,
@@ -29,7 +28,6 @@ import {
   changeUnit,
   selectVariety,
   useSelectedVariety,
-  useUnitPrice,
 } from "./unit-price-store"
 
 const COPY = PRICE_COPY.unitPrice.variety
@@ -83,7 +81,8 @@ export function VarietyPicker({
       ? pickByIds(varieties, result.ids).slice(0, MAX_OPTIONS)
       : []
   }, [index, query, varieties])
-  const expanded = open && query.trim() !== ""
+  const searching = open && query.trim() !== ""
+  const expanded = searching && options.length > 0
 
   const pick = (variety: CalculatorVariety) => {
     pickedHere.current = true
@@ -111,7 +110,7 @@ export function VarietyPicker({
         pick(option)
       }
     } else if (event.key === "Escape") {
-      if (expanded) setOpen(false)
+      if (searching) setOpen(false)
       else setQuery("")
     }
   }
@@ -119,7 +118,7 @@ export function VarietyPicker({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-2 rounded-3xl border border-hairline bg-pair-light p-4"
+      className="flex flex-col gap-2.5 rounded-2xl border border-hairline bg-pair-light p-4 lg:p-5"
     >
       <div className="flex flex-col gap-0.5">
         <h2
@@ -128,9 +127,11 @@ export function VarietyPicker({
         >
           {COPY.title}
         </h2>
-        <p className="text-[0.8125rem] leading-[1.4] text-caption">
-          {COPY.note}
-        </p>
+        {!selected && (
+          <p className="text-sm leading-snug break-keep text-caption">
+            {COPY.note}
+          </p>
+        )}
       </div>
       {selected ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -150,8 +151,8 @@ export function VarietyPicker({
           </button>
         </div>
       ) : (
-        <div className="relative">
-          <div className="flex h-12 items-center gap-2 rounded-xl border border-ash bg-pair-light px-3.5 focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
+        <div className="flex flex-col gap-2">
+          <div className="flex h-12 items-center gap-2 rounded-xl border border-ash bg-surface px-3.5 focus-within:border-gold focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
             <Search
               aria-hidden
               size={18}
@@ -165,7 +166,7 @@ export function VarietyPicker({
               role="combobox"
               aria-label={COPY.searchLabel}
               aria-expanded={expanded}
-              aria-controls={listId}
+              aria-controls={expanded ? listId : undefined}
               aria-autocomplete="list"
               aria-activedescendant={
                 expanded && options[active]
@@ -184,7 +185,7 @@ export function VarietyPicker({
               onFocus={() => setOpen(true)}
               onBlur={() => setOpen(false)}
               onKeyDown={onKeyDown}
-              className="h-full min-w-0 flex-1 bg-transparent text-base leading-[1.5] text-ink outline-none placeholder:text-caption"
+              className="h-full min-w-0 flex-1 scroll-mt-20 bg-transparent text-base leading-[1.5] text-ink outline-none placeholder:text-caption"
             />
           </div>
           {expanded && (
@@ -192,33 +193,35 @@ export function VarietyPicker({
               id={listId}
               role="listbox"
               aria-label={COPY.searchLabel}
-              className="absolute inset-x-0 top-[calc(100%+6px)] z-(--z-sticky) max-h-80 overflow-y-auto overscroll-contain rounded-[15px] border border-transparent bg-surface p-1.5 shadow-lg ring-1 shadow-ink/10 ring-ink/8"
+              className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface"
             >
-              {options.length === 0 ? (
-                <li className="px-3 py-3 text-base leading-[1.5] text-caption">
-                  {COPY.noResult(query.trim())}
+              {options.map((variety, i) => (
+                <li
+                  key={variety.id}
+                  id={`${listId}-${variety.id}`}
+                  role="option"
+                  aria-selected={i === active}
+                  // 입력칸의 blur보다 먼저 고르게 mousedown에서 기본 동작(포커스 이동)을 막는다
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => pick(variety)}
+                  onMouseEnter={() => setActive(i)}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-base leading-[1.5] break-keep text-ink",
+                    i === active && "bg-mat"
+                  )}
+                >
+                  {lineOf(variety)}
                 </li>
-              ) : (
-                options.map((variety, i) => (
-                  <li
-                    key={variety.id}
-                    id={`${listId}-${variety.id}`}
-                    role="option"
-                    aria-selected={i === active}
-                    // 입력칸의 blur보다 먼저 고르게 mousedown에서 기본 동작(포커스 이동)을 막는다
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => pick(variety)}
-                    onMouseEnter={() => setActive(i)}
-                    className={cn(
-                      "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-base leading-[1.5] break-keep text-ink",
-                      i === active && "bg-mat"
-                    )}
-                  >
-                    {lineOf(variety)}
-                  </li>
-                ))
-              )}
+              ))}
             </ul>
+          )}
+          {searching && !expanded && (
+            <p
+              role="status"
+              className="text-sm leading-snug [overflow-wrap:anywhere] text-caption"
+            >
+              {COPY.noResult(query.trim())}
+            </p>
           )}
         </div>
       )}
@@ -229,7 +232,7 @@ export function VarietyPicker({
 /** 시세를 읽지 못했을 때 선택기 자리. 계산기는 그대로 쓴다(스펙 Q12). */
 export function VarietyUnavailable() {
   return (
-    <section className="flex flex-col gap-2 rounded-3xl border border-hairline bg-pair-light p-4">
+    <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-pair-light p-4 lg:p-5">
       <h2 className="font-heading text-lg leading-[1.3] font-bold text-ink">
         {COPY.title}
       </h2>
@@ -241,21 +244,33 @@ export function VarietyUnavailable() {
 }
 
 /** 고른 품종과 상품 A를 견준 카드. 상태별 노출은 스펙 2.2 표를 따른다. 품종을 고르지 않았으면 그리지 않는다. */
-export function VarietyResultCard() {
-  const variety = useSelectedVariety()
-  const item = useUnitPrice("a")
-  if (!variety) return null
-  const comparison = item ? compareWithVariety(item, variety) : null
+export function VarietyResultCard({
+  variety,
+  item,
+  comparison,
+}: {
+  variety: CalculatorVariety
+  item: UnitPrice | null
+  comparison: VarietyComparison | null
+}) {
   return (
     <section
       id="unit-price-market-result"
-      aria-label={COPY.title}
+      aria-labelledby="unit-price-market-result-title"
       tabIndex={-1}
-      className="flex scroll-mt-28 flex-col gap-3 rounded-3xl border border-hairline bg-pair-light p-4 text-pair-light-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:p-5"
+      className="flex scroll-mt-20 flex-col gap-3 rounded-2xl border border-hairline bg-pair-light p-4 text-pair-light-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:p-6"
     >
-      <h2 className="font-heading text-lg leading-[1.3] font-bold break-keep">
-        {lineOf(variety)}
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2
+          id="unit-price-market-result-title"
+          className="font-heading text-[1.375rem] leading-tight font-bold"
+        >
+          {COPY.resultTitle}
+        </h2>
+        <p className="text-sm leading-snug font-semibold break-keep text-stone">
+          {lineOf(variety)}
+        </p>
+      </div>
       {item && comparison ? (
         <ComparisonBody variety={variety} item={item} comparison={comparison} />
       ) : (
@@ -332,7 +347,7 @@ function ComparisonBody({
             <button
               type="button"
               onClick={() => changeUnit("a", suggested)}
-              className="inline-flex min-h-11 w-fit items-center rounded-full border border-ash bg-pair-light px-4 text-base leading-[1.5] font-semibold text-pair-light-foreground hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-[scale,background-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:enabled:active:scale-[0.96]"
+              className="inline-flex min-h-11 w-fit items-center rounded-xl border border-ash bg-pair-light px-3.5 text-sm leading-snug font-semibold text-ink hover:bg-mat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {COPY.switchUnit(UNITS[suggested].label)}
             </button>

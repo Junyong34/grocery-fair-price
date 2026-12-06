@@ -123,7 +123,11 @@ export function changeUnit(key: ItemKey, unit: InputUnit) {
 }
 
 export function openCompare(open: boolean) {
-  useStore.setState({ compareOpen: open, previous: null })
+  useStore.setState(({ a, b }) => ({
+    b: open && b === EMPTY && a.unit !== b.unit ? { ...b, unit: a.unit } : b,
+    compareOpen: open,
+    previous: null,
+  }))
 }
 
 export function openMarket(open: boolean) {
