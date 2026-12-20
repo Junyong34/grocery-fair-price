@@ -4,7 +4,8 @@
 //   판정 구간: 같은 행의 components.band (비율) → 정수 %
 //   평소가가 없거나, 시세 조사일의 평소가가 아니면 판정 전 (judgment.md 3장)
 //   갱신 지연: 같은 값이 이어진 날 수(stale_days, 축평원만 센다, 6-3)가 기준 이상이거나,
-//     조사일이 모든 품종 중 가장 최근 조사일보다 기준 이상 앞이다 (철이 지나 조사가 멈춘 품종)
+//     조사일이 모든 품종 중 가장 최근 조사일보다 기준 이상 앞이거나 (철이 지나 조사가 멈춘 품종),
+//     조사일이 오늘(서울)보다 기준 이상 앞이다 (출처가 모두 멈추면 가장 최근 조사일도 함께 멈춘다)
 //   판정 전이면 추이의 평소가도 비운다. 판정 구간은 {0, 0}이고 화면은 쓰지 않는다
 //   예상(forecast)은 아직 계산하지 않는다. 빈 배열이면 화면이 그리지 않는다
 import { daysBetween, monthDay } from "@workspace/price/format"
@@ -106,7 +107,8 @@ function shelf(input: JudgmentInput["shelf"]): VarietyDetail["shelf"] {
   return { surveyedOn: input.day, prices: prices.sort((a, b) => a.price - b.price) }
 }
 
-export function buildJudgment(input: JudgmentInput, params: { staleDays: number }): { row: JudgmentRow; payload: VarietyDetail } {
+/** params.today: 배치를 도는 날의 서울 날짜 (YYYY-MM-DD) */
+export function buildJudgment(input: JudgmentInput, params: { staleDays: number; today: string }): { row: JudgmentRow; payload: VarietyDetail } {
   const { variety, quote } = input
   const u = input.usual
   const judged = u !== null && u.asOf === quote.day && u.deviation !== null && u.band !== null ? u : null
@@ -115,7 +117,9 @@ export function buildJudgment(input: JudgmentInput, params: { staleDays: number 
   const price = won(quote.price)
   const usual = judged ? won(judged.value) : null
   const stale =
-    (quote.staleDays !== null && quote.staleDays >= params.staleDays) || daysBetween(quote.day, input.latestDay) >= params.staleDays
+    (quote.staleDays !== null && quote.staleDays >= params.staleDays) ||
+    daysBetween(quote.day, input.latestDay) >= params.staleDays ||
+    daysBetween(quote.day, params.today) >= params.staleDays
   const national = quote.sources.includes("kamis")
 
   const payload: VarietyDetail = {

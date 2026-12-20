@@ -13,6 +13,7 @@ import type { JSONValue } from "postgres"
 
 import { baseUnitLabel } from "../catalog/types.ts"
 import { connectIngest, type Tx } from "../load/db.ts"
+import { seoulToday } from "../load/window.ts"
 import { actionsMaskCommands, describeError, redactorFromEnv, SECRET_ENV } from "../secrets.ts"
 import { buildJudgment, type JudgmentInput } from "./build.ts"
 import { readProducts } from "./product-db.ts"
@@ -173,11 +174,12 @@ export type JudgmentResult = {
   note: string | null
 }
 
-// 트랜잭션 안에서 부른다
+// 트랜잭션 안에서 부른다. 갱신 지연은 지금의 서울 날짜와도 견준다
 export async function writeJudgment(tx: Tx, input: { trigger: string }): Promise<JudgmentResult> {
   await tx`select pg_advisory_xact_lock(hashtext('recompute:judgment'))`
   const staleDays = await readStaleDays(tx)
-  const built = (await readJudgmentInputs(tx)).map(({ key, input: i }) => ({ key, ...buildJudgment(i, { staleDays }) }))
+  const today = seoulToday()
+  const built = (await readJudgmentInputs(tx)).map(({ key, input: i }) => ({ key, ...buildJudgment(i, { staleDays, today }) }))
 
   const [batch] = await tx<{ id: string }[]>`
     insert into price.judgment_batch (started_at, status, trigger) values (now(), 'building', ${input.trigger}) returning id`
