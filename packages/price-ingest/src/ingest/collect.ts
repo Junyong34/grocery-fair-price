@@ -111,7 +111,14 @@ class FileBuilder {
       return rows
     } catch (error) {
       const took = Math.round((now() - started) / 1000)
-      const kind = error instanceof ApiGatewayError ? `${error.name}(코드 ${error.code})` : error instanceof Error ? error.name : "unknown"
+      const kind =
+        error instanceof ApiGatewayError
+          ? `${error.name}(코드 ${error.code})`
+          : error instanceof ApiTransportError
+            ? `${error.name}(${error.reason})`
+            : error instanceof Error
+              ? error.name
+              : "unknown"
       this.ctx.log?.(`호출 실패: ${this.lastTarget()} ${kind} ${took}초, HTTP ${statuses()}`)
       if (error instanceof SourceStopped) {
         this.stop = error.reason

@@ -1,4 +1,4 @@
-import { ApiTransportError, type Source } from "./errors.ts"
+import { ApiTransportError, transportReason, type Source } from "./errors.ts"
 
 // fetch와 같은 모양. 테스트는 가짜 응답을, 실측은 호출 수를 세는 함수를 넣는다.
 export type FetchLike = (url: string, init: { signal: AbortSignal }) => Promise<Response>
@@ -49,8 +49,8 @@ export async function getText(
   try {
     const response = await send(url, { signal: AbortSignal.timeout(call.timeoutMs ?? 30_000) })
     return { status: response.status, text: await response.text() }
-  } catch {
-    throw new ApiTransportError(source)
+  } catch (error) {
+    throw new ApiTransportError(source, transportReason(error))
   }
 }
 

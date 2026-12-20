@@ -43,14 +43,25 @@ export class ApiHttpError extends Error {
   }
 }
 
-// 연결 실패·시간 초과. 원래 오류 메시지는 주소를 담을 수 있어 버린다
+// 연결 실패·시간 초과. 원래 오류 메시지는 주소를 담을 수 있어 버린다.
+// reason은 원인만 남긴다: "시간초과"(우리 제한 시간), 오류 코드(ECONNRESET, UND_ERR_CONNECT_TIMEOUT 등), 그 밖은 "연결실패".
+// 출처가 멈춘 것(시간초과)과 연결을 거부·차단한 것(ECONNRESET 등)을 로그에서 가르려고 둔다
 export class ApiTransportError extends Error {
   source: Source
-  constructor(source: Source) {
-    super(`${LABEL[source]} 네트워크 오류 또는 시간 초과`)
+  reason: string
+  constructor(source: Source, reason = "연결실패") {
+    super(`${LABEL[source]} 네트워크 오류 또는 시간 초과 (${reason})`)
     this.name = "ApiTransportError"
     this.source = source
+    this.reason = reason
   }
+}
+
+// fetch가 던진 오류에서 밖으로 내도 되는 원인만 고른다. 코드는 대문자 · 숫자 · 밑줄 모양만 받는다(주소나 키가 섞이지 않게)
+export function transportReason(error: unknown): string {
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) return "시간초과"
+  const code = error instanceof Error ? (error.cause as { code?: unknown } | undefined)?.code : undefined
+  return typeof code === "string" && /^[A-Z][A-Z0-9_]{1,39}$/.test(code) ? code : "연결실패"
 }
 
 // 응답이 계약 스키마와 다르다. issues에 필드별 사유를 담는다
