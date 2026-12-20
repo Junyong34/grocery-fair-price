@@ -110,12 +110,16 @@ export const PRICE_COPY = {
     clearRecent: "시세 기록 지우기",
     featured: "자주 사는 식재료",
     priceInfo: "시세·판정 안내",
-    /** "평소보다 싼 식재료" 섹션(price-home-cheap-now). % 줄은 이 섹션에서만 쓴다: 다른 목록은 칩에 판정 단어만 둔다 */
+    /** "평소보다 싼 식재료" 섹션(price-home-cheap-now). % 줄은 이 섹션에서 쓴다: 다른 목록은 칩에 판정 단어만 두고, 옆 숫자와 크게 어긋나는 행에만 row.flowNote를 붙인다 */
     cheap: {
       title: "평소보다 싼 식재료",
-      asOf: (iso: string) => {
-        const [, month, day] = iso.split("-")
-        return `${Number(month)}월 ${Number(day)}일 시세 기준`
+      /** 기준일 줄. since(가장 이른 조사일)가 다르면 "12월 17~18일", 달이 다르면 "11월 30일~12월 1일" */
+      asOf: (iso: string, since: string = iso) => {
+        const [, month, day] = iso.split("-").map(Number)
+        const [, sinceMonth, sinceDay] = since.split("-").map(Number)
+        if (since === iso) return `${month}월 ${day}일 시세 기준`
+        if (sinceMonth === month) return `${month}월 ${sinceDay}~${day}일 시세 기준`
+        return `${sinceMonth}월 ${sinceDay}일~${month}월 ${day}일 시세 기준`
       },
       info: [
         "최근 3 조사일 시세를 이맘때 평소 가격과 견줘 싸다고 판정한 식재료예요.",
@@ -297,6 +301,8 @@ export const PRICE_COPY = {
   row: {
     usual: (usual: string) => `평소 ${usual}`,
     noUsual: "평소가 없음",
+    /** 최신 시세 차이와 판정 차이가 벌어진 행에만 붙이는 한 줄(flowGap). 상세의 "최근 시세 흐름"과 같은 이름을 쓴다 */
+    flowNote: (pct: number) => (pct === 0 ? "최근 시세 흐름은 평소와 같아요" : `최근 시세 흐름은 평소보다 ${Math.abs(pct)}% ${pct > 0 ? "높아요" : "낮아요"}`),
     add: (name: string) => `${name} 담기`,
     remove: (name: string) => `${name} 빼기`,
     stale: "오래됨",

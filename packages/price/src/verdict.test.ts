@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DEFAULT_BAND, usualRange, verdictOf, verdictOfPct } from "./verdict"
+import { DEFAULT_BAND, flowGap, usualRange, verdictOf, verdictOfPct } from "./verdict"
 
 describe("verdictOf", () => {
   it("평소가 대비 차이를 반올림한 %로 낸다", () => {
@@ -78,5 +78,25 @@ describe("usualRange", () => {
   it("+10.4%는 보통이고 띠 안에 든다", () => {
     expect(verdictOf(4580, 4150, DEFAULT_BAND)).toEqual({ kind: "normal", pct: 10 })
     expect(usualRange(4150, DEFAULT_BAND)!.high).toBeGreaterThan(4580)
+  })
+})
+
+describe("flowGap", () => {
+  it("최신 시세의 차이와 판정 차이(최근 3 조사일)가 5%p 이상 벌어지면 판정 차이를 낸다", () => {
+    // 고등어: 최신 4,980원 / 평소 4,864원(+2%)인데 판정은 −14% 싸요
+    expect(flowGap(4980, 4864, { kind: "cheap", pct: -14 })).toBe(-14)
+    // 사과: 최신 −12%인데 판정은 보통 −4%
+    expect(flowGap(1930, 2192, { kind: "normal", pct: -4 })).toBe(-4)
+  })
+
+  it("차이가 5%p 미만이면 null. 목록은 판정 단어만으로 충분하다", () => {
+    expect(flowGap(316, 345, { kind: "normal", pct: -6 })).toBeNull()
+    expect(flowGap(1050, 1000, { kind: "normal", pct: 1 })).toBeNull()
+  })
+
+  it("판정 전이거나 평소가가 없으면 null", () => {
+    expect(flowGap(1000, null, { kind: "none", pct: null })).toBeNull()
+    expect(flowGap(1000, 1000, { kind: "none", pct: null })).toBeNull()
+    expect(flowGap(1000, 0, { kind: "normal", pct: 3 })).toBeNull()
   })
 })

@@ -6,7 +6,7 @@ import type { Verdict } from "@workspace/price/types"
 
 import { VERDICT_TONE } from "./verdict-tone"
 
-/** 목록은 판정 단어만 표시한다. 최근 3 조사일의 편차 %는 기준 설명이 있는 상세에서 보여 준다. */
+/** 목록은 판정 단어만 표시한다. 최근 3 조사일의 편차 %는 상세에서 보여 주고, 목록에서는 옆 숫자와 크게 어긋나는 행에만 붙인다(VarietyRow). */
 export function VerdictChip({
   verdict,
   className,

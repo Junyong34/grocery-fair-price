@@ -169,9 +169,18 @@ describe("cheapNow", () => {
     expect(cheapNow(rows, never).asOf).toBe("2026-12-03")
   })
 
+  it("since는 남은 품종 중 가장 이른 조사일이다. 품종마다 조사일이 달라도 기준일 줄이 날짜를 뭉뚱그리지 않게 한다", () => {
+    const rows = [
+      summary("a", "가", { surveyedOn: "2026-12-17" }),
+      summary("b", "나", { surveyedOn: "2026-12-18" }),
+      summary("c", "다", { surveyedOn: "2026-12-10", stale: true }),
+    ]
+    expect(cheapNow(rows, never)).toMatchObject({ since: "2026-12-17", asOf: "2026-12-18" })
+  })
+
   it("남은 품종이 없으면 asOf null, rows 빈 배열", () => {
-    expect(cheapNow([summary("a", "가", { stale: true })], never)).toEqual({ asOf: null, rows: [] })
-    expect(cheapNow([], never)).toEqual({ asOf: null, rows: [] })
+    expect(cheapNow([summary("a", "가", { stale: true })], never)).toEqual({ asOf: null, since: null, rows: [] })
+    expect(cheapNow([], never)).toEqual({ asOf: null, since: null, rows: [] })
   })
 
   it("기준일의 달로 제철을 묻고, 제철 묶음 먼저 · 묶음 안은 pct 오름차순 · 같으면 이름순", () => {

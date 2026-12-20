@@ -22,6 +22,20 @@ export function verdictOfPct(pct: number, band: VerdictBand): Verdict {
   return { kind, pct }
 }
 
+/** 목록 행의 최신 시세 차이와 판정 차이가 이만큼(%p) 벌어지면 판정 기준을 한 줄로 밝힌다. */
+export const FLOW_GAP = 5
+
+/**
+ * 목록 행은 최신 시세와 평소가를 나란히 보이지만 판정은 최근 3 조사일 편차의 중앙값이다(judgment.md 2장).
+ * 두 차이가 FLOW_GAP 이상 벌어지면("+2%인데 싸요") 판정 차이(%)를 내고, 아니면 null.
+ * 판정 전이거나 평소가가 없으면(또는 0 이하면) null.
+ */
+export function flowGap(price: number, usual: number | null, verdict: Verdict): number | null {
+  if (verdict.pct == null || usual == null || usual <= 0) return null
+  const latest = verdictOf(price, usual, DEFAULT_BAND).pct!
+  return Math.abs(latest - verdict.pct) >= FLOW_GAP ? verdict.pct : null
+}
+
 /**
  * 평소 범위: 판정이 "보통"인 가격의 띠(low 이상 high 미만). 화면의 띠는 모두 이 값으로 그린다.
  * verdictOf가 반올림한 %로 비교하므로 경계는 구간 끝에서 0.5%p 바깥이다(+10.4%도 보통).

@@ -85,6 +85,8 @@ export function varietiesWithoutProductCategory<T extends { category: string }>(
 export type CheapNow = {
   /** 섹션 기준일. 고른 품종이 없으면 null */
   asOf: string | null
+  /** 고른 품종 중 가장 이른 조사일. 품종마다 조사일이 다르면 기준일 줄을 기간으로 쓴다. 고른 품종이 없으면 null */
+  since: string | null
   rows: { variety: VarietySummary; inSeason: boolean }[]
 }
 
@@ -99,11 +101,13 @@ export function cheapNow(
 ): CheapNow {
   const cheap = rows.filter((row) => row.verdict.kind === "cheap" && !row.stale && row.meetsMinN !== false)
   const asOf = latestSurveyedOn(cheap)
-  if (asOf == null) return { asOf: null, rows: [] }
+  if (asOf == null) return { asOf: null, since: null, rows: [] }
+  const since = cheap.reduce((min, row) => (row.surveyedOn < min ? row.surveyedOn : min), asOf)
   const month = Number(asOf.slice(5, 7))
   const pct = (row: VarietySummary) => row.verdict.pct ?? Number.POSITIVE_INFINITY
   return {
     asOf,
+    since,
     rows: cheap
       .map((variety) => ({ variety, inSeason: isInSeason(variety.id, month) }))
       .sort(

@@ -114,6 +114,14 @@ describe("목록의 짧은 출처", () => {
   })
 })
 
+describe("최근 시세 흐름 한 줄", () => {
+  it("판정 차이를 최근 시세 흐름으로 밝힌다", () => {
+    expect(PRICE_COPY.row.flowNote(-14)).toBe("최근 시세 흐름은 평소보다 14% 낮아요")
+    expect(PRICE_COPY.row.flowNote(5)).toBe("최근 시세 흐름은 평소보다 5% 높아요")
+    expect(PRICE_COPY.row.flowNote(0)).toBe("최근 시세 흐름은 평소와 같아요")
+  })
+})
+
 describe("검색 문구", () => {
   it("결과가 없으면 판정이 아니라 찾는 품종 목록에 없다고 말한다", () => {
     expect(PRICE_COPY.search.noResult("트러플")).toBe(
@@ -137,6 +145,12 @@ describe("시세 홈 평소보다 싼 식재료", () => {
   it("기준일 줄은 월 · 일을 앞 0 없이 쓴다", () => {
     expect(cheap.asOf("2026-12-03")).toBe("12월 3일 시세 기준")
     expect(cheap.asOf("2027-01-15")).toBe("1월 15일 시세 기준")
+    expect(cheap.asOf("2026-12-18", "2026-12-18")).toBe("12월 18일 시세 기준")
+  })
+
+  it("품종마다 조사일이 다르면 기간으로 쓴다", () => {
+    expect(cheap.asOf("2026-12-18", "2026-12-17")).toBe("12월 17~18일 시세 기준")
+    expect(cheap.asOf("2026-12-01", "2026-11-30")).toBe("11월 30일~12월 1일 시세 기준")
   })
 
   it("% 줄은 절댓값으로 쓴다", () => {

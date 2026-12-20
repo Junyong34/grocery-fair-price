@@ -52,7 +52,7 @@ export function CheapSection({
 }: {
   varieties: readonly VarietySummary[]
 }) {
-  const { asOf, rows } = cheapNow(varieties, isInSeason)
+  const { asOf, since, rows } = cheapNow(varieties, isInSeason)
   const month = asOf == null ? null : Number(asOf.slice(5, 7))
   const tiles = rows.map(({ variety, inSeason }, index) => (
     <CheapTile
@@ -102,7 +102,7 @@ export function CheapSection({
         ) : (
           <>
             <p className="-mt-2 mb-1 text-[13px] leading-relaxed text-caption">
-              {COPY.asOf(asOf)} · {COPY.legend}
+              {COPY.asOf(asOf, since ?? asOf)} · {COPY.legend}
             </p>
             <CheapGrid
               head={tiles.slice(0, FIRST)}
