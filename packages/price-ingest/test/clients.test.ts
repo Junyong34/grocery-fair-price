@@ -74,6 +74,20 @@ describe("KAMIS 클라이언트", () => {
     expect(error).toBeInstanceOf(ApiTransportError)
     expect(String((error as Error).message)).not.toContain(FAKE_KEY)
   })
+
+  it("네트워크 오류는 원인(시간 초과 · 오류 코드)만 남기고, 코드 모양이 아닌 글자는 버린다", async () => {
+    const reasonOf = async (thrown: unknown) => {
+      const failing: FetchLike = async () => {
+        throw thrown
+      }
+      return ((await errorOf(fetchKamisPerDay(callWith(failing), KAMIS_QUERY))) as ApiTransportError).reason
+    }
+    expect(await reasonOf(new DOMException("aborted", "TimeoutError"))).toBe("시간초과")
+    expect(await reasonOf(Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } }))).toBe("ECONNRESET")
+    expect(await reasonOf(Object.assign(new TypeError("fetch failed"), { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } }))).toBe("UND_ERR_CONNECT_TIMEOUT")
+    expect(await reasonOf(Object.assign(new TypeError("fetch failed"), { cause: { code: `https://x/?serviceKey=${FAKE_KEY}` } }))).toBe("연결실패")
+    expect(await reasonOf(new Error(`연결 실패: ${FAKE_KEY}`))).toBe("연결실패")
+  })
 })
 
 describe("축평원 클라이언트", () => {
