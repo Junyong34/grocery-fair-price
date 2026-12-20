@@ -19,10 +19,8 @@
 @import "./cojeev/toggle-group.css";
 @import "./cojeev/animated-number.css";
 @import "./cojeev/checkbox.css";
-@import "./cojeev/progress.css";
 @import "./cojeev/toast.css";
 @import "./cojeev/pattern-background.css";
-@import "./cojeev/pigment-field.css";
 @import "./cojeev/scroll-area.css";
 @import "./cojeev/shape.css";
 @import "./cojeev/animated-icon.css";
@@ -33,7 +31,6 @@
 @import "./cojeev/tooltip.css";
 @import "./cojeev/hero-button.css";
 @import "./cojeev/text-reveal.css";
-@import "./cojeev/article-headings.css";
 @import "./cojeev/input.css";
 @import "./cojeev/badge.css";
 @import "./cojeev/native-select.css";

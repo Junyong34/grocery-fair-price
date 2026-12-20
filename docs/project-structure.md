@@ -192,7 +192,7 @@ import 경로:
 | `my-table/` | 1h | `my-table-view`(시기 × 카테고리 × 검색), `category-filter`(단일 선택 하단 시트), `scope-summary`(시기 기준 요약), `food-row`, `typed-label` |
 | `food-detail/` | 1i | `food-detail`, `food-content`(조사 원고 본문과 출처), `eat-toggle`, `festival-link` |
 | `search/` | 전역 검색 | `food-search`(헤더 버튼), `food-search-dialog`(cojeev command, 초성 검색) |
-| `components/` | 공통 | `seasonal-shell`(공통 셸에 제철 메뉴 · 검색 · ⚙를 넣는다), `sub-tabs`, `food-image`(그림 없으면 이름 카드), `detail-sheet`(품종 · 에디션 상세 시트), `scatter-field`(흩어진 배치)·`calendar-fit`(모바일 판 달력 폭 맞춤), `month-calendar`, `month-days-card`(달력 아래 "이달의 절기·명절". 2b는 `ThisYearMonthDaysCard`가 해마다 그려 두고 올해 것만 켬), `season-tag`, `season-months-bar`, `eaten-badge`, `eaten-name`(먹은 품종 이름 밑줄), `eaten-count`, `holiday-name`, `screen-stub`, `pill`(고르기 알약 `PillLink`·`PillButton`) |
+| `components/` | 공통 | `seasonal-shell`(공통 셸에 제철 메뉴 · 검색 · ⚙를 넣는다), `sub-tabs`, `food-image`(그림 없으면 이름 카드), `detail-sheet`(품종 · 에디션 상세 시트), `scatter-field`(흩어진 배치)·`calendar-fit`(모바일 판 달력 폭 맞춤), `month-calendar`, `month-days-card`(달력 아래 "이달의 절기·명절". 2b는 `ThisYearMonthDaysCard`가 해마다 그려 두고 올해 것만 켬), `season-tag`, `season-months-bar`, `eaten-badge`, `eaten-name`(먹은 품종 이름 밑줄), `eaten-count`, `holiday-name`, `pill`(고르기 알약 `PillLink`·`PillButton`) |
 | `downloads/` | PDF 내려받기(.scratch/calendar-download) | `downloads-view`(목록: 종류별 가로 줄 `EditionShelf`), `year-filter`(연도 필터), `edition-detail`(상세: 시트 · 페이지 공용), `edition-download-link`(A4 내려받기 주소) |
 | `settings/` | 설정 화면 항목 | `display-settings`(화면 표시 섹션, 먹음 기록 지우기) |
 | `stores/` | 공통 | `settings-store`(표시 설정), `a3-request-store`("A3도 원해요"를 누른 에디션) |
@@ -348,7 +348,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `data/infant-art.json`, `infant-art.ts`, `art-meta.ts` | 이유식 화면이 쓰는 그림 ID 목록, 그림 메타(`prototypes/`의 `art.json`, 그림 검수 상태) 형식 |
 | `data/eaten-stats.ts`, `food-familiarity.ts`, `renamed-foods.ts` | 1h 범위별 품종 수 · 먹은 수, 품종 친숙도(1~5, 인쇄물 칸 고르기와 제철 회 추천), 바뀐 품종 id(옛 먹음 기록 옮기기) |
 | `calendar/static-years.ts`, `year-month.ts` | 2a를 미리 그릴 해(`STATIC_YEARS`), `2026-11` 같은 (연, 월) 경로 값 |
-| `layout/gesture.ts`, `geometry/` | 흩어진 판의 끌기 제스처 판단(상태 → 효과), 도형 배치(`lloyd`, `relax-shapes`) |
+| `geometry/` | 도형 배치(`lloyd`, `relax-shapes`) |
 
 테스트는 `*.test.ts`가 옆에 있다(vitest, 39개 파일, 2026-11-12). 배치 알고리즘 비교와 명절 전통 음식 조사는 `packages/seasonal/docs/`에 있다. `packages/seasonal/README.md`도 참고한다.
 

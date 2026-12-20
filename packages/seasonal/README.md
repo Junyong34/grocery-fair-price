@@ -7,7 +7,7 @@
 |---|---|
 | `src/data/` | 품종(`foods`), 월·계절·명절, 화면 문구(`copy`) |
 | `src/calendar/` | 달력 칸·공휴일(`month-calendar`), 서울 기준 오늘(`today`) |
-| `src/layout/` | 흩어진 이미지 배치(`scatter`, 시드 고정이라 같은 입력이면 같은 결과), 끌어 옮기기(`gesture`, `arrangement`) |
+| `src/layout/` | 흩어진 이미지 배치(`scatter`, 시드 고정이라 같은 입력이면 같은 결과), 끌어 옮기기(`arrangement`) |
 | `src/geometry/` | 배치가 쓰는 기하 계산(Lloyd 이완 `lloyd`, 겹침 풀기 `relax-shapes`) |
 | `src/search/` | 초성 검색(`match-foods`) |
 | `src/print/` | 인쇄 에디션: 스펙 · 구성(`layouts`) · 기간 차트 · 원형 달력 |
