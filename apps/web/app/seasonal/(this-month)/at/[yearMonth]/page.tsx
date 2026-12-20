@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { STATIC_YEARS } from "@workspace/seasonal/calendar/static-years"
 import {
@@ -32,20 +31,9 @@ export function generateStaticParams() {
   )
 }
 
-// params는 <Suspense> 안에서 읽는다. 목록의 params는 빌드 때 풀려 본문 전체가 정적 셸에 들어간다.
-export default function Page(props: PageProps<"/seasonal/at/[yearMonth]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <ThisMonth params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function ThisMonth({
-  params,
-}: {
-  params: PageProps<"/seasonal/at/[yearMonth]">["params"]
-}) {
+export default async function Page({ params }: PageProps<"/seasonal/at/[yearMonth]">) {
   const parsed = parseYearMonth((await params).yearMonth)
   if (!parsed || !STATIC_YEARS.includes(parsed.year)) notFound()
   return <ThisMonthView year={parsed.year} month={parsed.month as Month} />

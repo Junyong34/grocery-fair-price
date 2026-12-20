@@ -21,7 +21,7 @@ Screen spec: `prototypes/seasonal-food/wireframes/WIREFRAME-SPEC.md`; where it a
 - Route groups `(this-month)` and `(season)` both render the one 제철달력 tab row (이달 · 월별 · 계절 · 명절, `SeasonalTabs`) without changing the URL. `(this-month)/months/(detail)` adds the 2b timeline only to `/seasonal/months/[month]`.
 - `/seasonal/festivals` has no page: `proxy.ts` redirects to the upcoming festival by Seoul date.
 - `@sheet/(.)foods/[food]` intercepts `/seasonal/foods/[food]` (and `@sheet/(.)downloads/[edition]` intercepts `/seasonal/downloads/[edition]`) as a bottom sheet; a direct load renders the full page. `@sheet/[...catchAll]` and `@sheet/page.tsx` render null so the sheet closes on other navigation; new `/seasonal` routes need nothing in `@sheet`.
-- Cache Components is on, so `dynamicParams` is a build error. List params with `generateStaticParams` (at least one entry), validate with `notFound()`, read `params` inside `<Suspense>`.
+- Cache Components is on, so `dynamicParams` is a build error. List params with `generateStaticParams` (at least one entry), validate with `notFound()`, and `await params` at the top of the page with `export const instant = false`. Don't wrap the page in `<Suspense>`: the prerendered body then ships outside `<main>` as a hidden chunk.
 - Metadata: return `createMetadata({ title, description, path, ogImage })` from `apps/web/shared/meta.ts`.
 - Register every new page in `apps/web/shared/seo/pages.ts` (indexed, noindex, or redirect); `pnpm test` fails otherwise. Checklist and go-live: `apps/web/docs/seo.md`.
 </important>

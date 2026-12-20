@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { findPairing, isPairingPageIndexable, PAIRINGS } from "@workspace/seasonal/data/infant-pairings"
 
@@ -30,15 +29,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   })
 }
 
-export default function Page(props: Props) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Ingredient params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Ingredient({ params }: { params: Props["params"] }) {
+export default async function Page({ params }: Props) {
   const row = findPairing((await params).ingredient)
   if (!row) notFound()
   return (

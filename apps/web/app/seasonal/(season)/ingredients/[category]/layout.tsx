@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { MONTHLY_INGREDIENT_CATEGORIES } from "@workspace/seasonal/data/ingredient-calendar"
 import { MONTHS } from "@workspace/seasonal/data/months"
@@ -10,7 +9,9 @@ import { routes } from "@/shared/routes"
 
 type Props = LayoutProps<"/seasonal/ingredients/[category]">
 
-async function IngredientCategory({ children, params }: Props) {
+export const instant = false
+
+export default async function IngredientCategoryLayout({ children, params }: Props) {
   const { category } = await params
   const group = MONTHLY_INGREDIENT_CATEGORIES.find(
     ({ slug }) => slug === category
@@ -35,13 +36,5 @@ async function IngredientCategory({ children, params }: Props) {
         {children}
       </article>
     </>
-  )
-}
-
-export default function IngredientCategoryLayout({ children, params }: Props) {
-  return (
-    <Suspense>
-      <IngredientCategory params={params}>{children}</IngredientCategory>
-    </Suspense>
   )
 }

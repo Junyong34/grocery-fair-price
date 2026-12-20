@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { productCategories, relatedInCategory } from "@workspace/price/list"
 
@@ -10,8 +9,6 @@ import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { varietySeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/prices/[variety]">["params"]
 
 /** 상세 아래 "다른 품종"에 보이는 수 */
 const RELATED_COUNT = 6
@@ -34,15 +31,9 @@ export async function generateMetadata(props: PageProps<"/prices/[variety]">): P
 }
 
 // P3 품종 상세. 본문은 정적이다. "오늘"(서울)은 데이터가 오래됐을 때의 "N주 전" 배지만 요청 때 채운다(VerdictCard).
-export default function Page(props: PageProps<"/prices/[variety]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Variety params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Variety({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/prices/[variety]">) {
   const source = getPriceSource()
   const id = (await params).variety
   // 목록은 sitemap과 같은 캐시 읽기라 상세마다 DB를 다시 읽지 않는다.

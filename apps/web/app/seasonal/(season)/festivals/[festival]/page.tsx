@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { dishNames } from "@workspace/seasonal/data/dishes"
 import { festivalOf, FESTIVALS, isFestival } from "@workspace/seasonal/data/festivals"
@@ -11,8 +10,6 @@ import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { festivalSeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/seasonal/festivals/[festival]">["params"]
 
 export function generateStaticParams() {
   return FESTIVALS.map(({ slug }) => ({ festival: slug }))
@@ -36,17 +33,9 @@ export async function generateMetadata(
   })
 }
 
-export default function Page(
-  props: PageProps<"/seasonal/festivals/[festival]">
-) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Festival params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Festival({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/seasonal/festivals/[festival]">) {
   const { festival } = await params
   if (!isFestival(festival)) notFound()
   return (

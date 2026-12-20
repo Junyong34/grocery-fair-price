@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { FOODS, findFood, isDrawn } from "@workspace/seasonal/data/foods"
 import { formatSeasonMonths } from "@workspace/seasonal/data/months"
@@ -15,8 +14,6 @@ import { SubHeader } from "@/shared/shell/sub-header"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd, webPageWithPrimaryImage } from "@/shared/seo/json-ld"
 import { foodSeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/seasonal/foods/[food]">["params"]
 
 // 모든 품종을 빌드 때 만든다. 목록 밖 id는 notFound()로 막는다(Cache Components에서는 dynamicParams를 쓸 수 없다).
 export function generateStaticParams() {
@@ -38,15 +35,9 @@ export async function generateMetadata(
 }
 
 // 주소로 직접 열거나 새로고침했을 때 보이는 전체 페이지. 제철 화면 안에서 누르면 @sheet가 가로챈다.
-export default function Page(props: PageProps<"/seasonal/foods/[food]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Food params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Food({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/seasonal/foods/[food]">) {
   const food = findFood((await params).food)
   if (!food) notFound()
   return (

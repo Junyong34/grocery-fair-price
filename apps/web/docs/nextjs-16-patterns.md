@@ -7,7 +7,7 @@
 - **기본은 Server Component.** `'use client'`는 상호작용이 있는 말단에만 붙이고, 정적 내용은 `children`으로 넘긴다.
 - **`cacheComponents: true`, `partialPrefetching: true`** (`apps/web/next.config.ts`). 시간 의존 코드를 빌드가 드러내 주고, `<Activity>`로 탭을 오갈 때 상태가 남는다. → 3절
 - **"오늘"(Asia/Seoul)은 요청 때 서버에서 한 번 계산한다** (`shared/today.ts`). → 5.2
-- **라우트 param은 `generateStaticParams`(최소 1개)로 만들고 `<Suspense>` 안에서 읽는다.** `dynamicParams`는 Cache Components와 함께 쓰면 빌드 오류다.
+- **라우트 param은 `generateStaticParams`(최소 1개)로 만들고 페이지 맨 위에서 `await`한다. `export const instant = false`를 함께 둔다.** 페이지를 `<Suspense>`로 감싸면 미리 그린 본문이 `<main>` 밖 숨은 조각으로 나가 스크립트가 돌아야 보인다. `dynamicParams`는 Cache Components와 함께 쓰면 빌드 오류다.
 - **흩어진 이미지 배치는 시드 고정 순수 함수**(`packages/seasonal/src/layout/scatter.ts`의 LCG)라 서버와 클라이언트가 같은 결과를 낸다. `Math.random()`을 쓰지 않는다.
 - **기기 저장 상태는 `deviceStore`** (`shared/device-store.ts`). 서버 HTML과 첫 렌더는 기본값을 쓰고, 마운트 뒤 `Providers`가 한 번 불러온다.
 - **가격 화면 캐시**: 목록 `cacheLife("hours")`, 검색 재료 `hours`(안의 별칭 · 카테고리만 `days`), 상세는 캐시 없이 React `cache()`로 요청 안에서만 한 번 (`features/price/data/db-source.ts`, 근거 `.scratch/price-db-read/spec.md` 2장). → 3절 "중첩 캐시"

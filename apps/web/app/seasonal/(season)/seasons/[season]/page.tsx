@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { SEASON_COPY } from "@workspace/seasonal/data/copy"
 import { isSeason, SEASONS } from "@workspace/seasonal/data/seasons"
@@ -10,8 +9,6 @@ import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { seasonSeo, seasonsIndexSeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/seasonal/seasons/[season]">["params"]
 
 export function generateStaticParams() {
   return SEASONS.map((season) => ({ season }))
@@ -35,15 +32,9 @@ export async function generateMetadata(
   })
 }
 
-export default function Page(props: PageProps<"/seasonal/seasons/[season]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Season params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Season({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/seasonal/seasons/[season]">) {
   const { season } = await params
   if (!isSeason(season)) notFound()
   return (

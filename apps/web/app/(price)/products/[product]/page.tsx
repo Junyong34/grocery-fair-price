@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { productCategories } from "@workspace/price/list"
 
@@ -11,8 +10,6 @@ import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { productCategorySeo, productSeo, productsSeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/products/[product]">["params"]
 
 /** 상세 아래 "다른 ○○ 판매가"에 보이는 수 */
 const RELATED_COUNT = 6
@@ -34,15 +31,9 @@ export async function generateMetadata(props: PageProps<"/products/[product]">):
 }
 
 // 참가격 상품 상세 (catalog-scale/10). 본문은 정적이다.
-export default function Page(props: PageProps<"/products/[product]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Product params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Product({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/products/[product]">) {
   const source = getPriceSource()
   const id = (await params).product
   // 두 목록은 generateStaticParams · 검색과 같은 캐시 읽기라 상세마다 DB를 다시 읽지 않는다.

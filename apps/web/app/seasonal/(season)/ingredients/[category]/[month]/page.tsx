@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { MONTHLY_INGREDIENT_CATEGORIES } from "@workspace/seasonal/data/ingredient-calendar"
 import { MONTHS } from "@workspace/seasonal/data/months"
@@ -31,7 +30,9 @@ export async function generateMetadata({ params }: Props) {
   })
 }
 
-async function MonthlyIngredients({ params }: Pick<Props, "params">) {
+export const instant = false
+
+export default async function Page({ params }: Props) {
   const { category, month } = await params
   const group = MONTHLY_INGREDIENT_CATEGORIES.find(
     ({ slug }) => slug === category
@@ -40,12 +41,4 @@ async function MonthlyIngredients({ params }: Pick<Props, "params">) {
   if (!group || !value) notFound()
 
   return <IngredientMonthView category={group} month={value} />
-}
-
-export default function Page({ params }: Props) {
-  return (
-    <Suspense>
-      <MonthlyIngredients params={params} />
-    </Suspense>
-  )
 }

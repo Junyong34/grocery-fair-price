@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { productCategories } from "@workspace/price/list"
 
@@ -10,8 +9,6 @@ import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { productCategorySeo, productsSeo } from "@/shared/seo/titles"
-
-type Params = PageProps<"/products/categories/[category]">["params"]
 
 /** 상품이 있는 카테고리 목록. 두 읽기 모두 캐시라 generateStaticParams · 메타데이터 · 본문이 DB를 다시 읽지 않는다. */
 async function listProductCategories() {
@@ -38,15 +35,9 @@ export async function generateMetadata(props: PageProps<"/products/categories/[c
 }
 
 // 상품 카테고리 페이지. 본문은 정적이다.
-export default function Page(props: PageProps<"/products/categories/[category]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Category params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Category({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/products/categories/[category]">) {
   const slug = (await params).category
   const [{ products, categories }, varieties] = await Promise.all([listProductCategories(), getPriceSource().listVarieties()])
   const category = categories.find((c) => c.slug === slug)

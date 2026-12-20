@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
 
 import { DOWNLOADS_COPY } from "@workspace/seasonal/data/copy"
 import { editionName } from "@workspace/seasonal/print/listing"
@@ -15,8 +14,6 @@ import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
 import { editionSeoTitle } from "@/shared/seo/titles"
 import { SubHeader } from "@/shared/shell/sub-header"
-
-type Params = PageProps<"/seasonal/downloads/[edition]">["params"]
 
 /** 게시된 에디션이 없을 때 넣는 자리. Cache Components는 빈 목록을 빌드 오류로 막는다. 에디션 id는 "종류-번호"라 겹치지 않는다. */
 const NO_EDITION = "none"
@@ -43,15 +40,9 @@ export async function generateMetadata(props: PageProps<"/seasonal/downloads/[ed
 }
 
 // 주소로 직접 열거나 공유받은 링크로 들어오면 보이는 전체 페이지(3-P). 목록에서 누르면 @sheet가 가로챈다.
-export default function Page(props: PageProps<"/seasonal/downloads/[edition]">) {
-  return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy />}>
-      <Edition params={props.params} />
-    </Suspense>
-  )
-}
+export const instant = false
 
-async function Edition({ params }: { params: Params }) {
+export default async function Page({ params }: PageProps<"/seasonal/downloads/[edition]">) {
   const id = (await params).edition
   const withdrawn = findWithdrawn(id)
   if (withdrawn) return <WithdrawnNotice edition={withdrawn} />
