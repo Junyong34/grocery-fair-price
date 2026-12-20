@@ -120,6 +120,12 @@ describe("최근 시세 흐름 한 줄", () => {
     expect(PRICE_COPY.row.flowNote(5)).toBe("최근 시세 흐름은 평소보다 5% 높아요")
     expect(PRICE_COPY.row.flowNote(0)).toBe("최근 시세 흐름은 평소와 같아요")
   })
+
+  it("좁은 화면용은 한 줄에 들어가게 줄인다", () => {
+    expect(PRICE_COPY.row.flowNoteShort(-14)).toBe("최근 흐름 14% 낮아요")
+    expect(PRICE_COPY.row.flowNoteShort(5)).toBe("최근 흐름 5% 높아요")
+    expect(PRICE_COPY.row.flowNoteShort(0)).toBe("최근 흐름 평소 수준")
+  })
 })
 
 describe("검색 문구", () => {

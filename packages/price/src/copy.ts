@@ -303,6 +303,8 @@ export const PRICE_COPY = {
     noUsual: "평소가 없음",
     /** 최신 시세 차이와 판정 차이가 벌어진 행에만 붙이는 한 줄(flowGap). 상세의 "최근 시세 흐름"과 같은 이름을 쓴다 */
     flowNote: (pct: number) => (pct === 0 ? "최근 시세 흐름은 평소와 같아요" : `최근 시세 흐름은 평소보다 ${Math.abs(pct)}% ${pct > 0 ? "높아요" : "낮아요"}`),
+    /** flowNote의 좁은 화면(375)용: 이름 칸 한 줄에 들어가게 줄인다 */
+    flowNoteShort: (pct: number) => (pct === 0 ? "최근 흐름 평소 수준" : `최근 흐름 ${Math.abs(pct)}% ${pct > 0 ? "높아요" : "낮아요"}`),
     add: (name: string) => `${name} 담기`,
     remove: (name: string) => `${name} 빼기`,
     stale: "오래됨",

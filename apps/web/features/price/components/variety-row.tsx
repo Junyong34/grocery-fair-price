@@ -91,7 +91,8 @@ export function VarietyRow({
           </span>
           {gap != null && (
             <span className="text-xs leading-snug break-keep text-stone">
-              {PRICE_COPY.row.flowNote(gap)}
+              <span className="sm:hidden">{PRICE_COPY.row.flowNoteShort(gap)}</span>
+              <span className="hidden sm:inline">{PRICE_COPY.row.flowNote(gap)}</span>
             </span>
           )}
         </span>
