@@ -31,7 +31,7 @@ function input(over: Partial<JudgmentInput> = {}): JudgmentInput {
   }
 }
 
-const PARAMS = { staleDays: 7 }
+const PARAMS = { staleDays: 7, today: DAY }
 
 describe("buildJudgment", () => {
   it("판정 차이는 평소가 행의 deviation, 구간은 band를 %로 바꿔 견준다", () => {
@@ -93,6 +93,15 @@ describe("buildJudgment", () => {
     expect(stale({ staleDays: 7 })).toBe(true)
     expect(stale({ day: "2026-10-23" })).toBe(false)
     expect(stale({ day: "2026-10-22" })).toBe(true)
+  })
+
+  it("갱신 지연: 조사일이 오늘(서울)보다 7일 이상 앞이면 다른 품종도 함께 멈췄어도 갱신 지연이다", () => {
+    // 모든 출처가 멈추면 가장 최근 조사일도 함께 멈춰서, 그것과만 견주면 아무 품종도 갱신 지연이 되지 않는다
+    const stale = (today: string) => buildJudgment(input(), { staleDays: 7, today }).payload.stale
+    expect(stale("2026-11-04")).toBe(false)
+    expect(stale("2026-11-05")).toBe(true)
+    // 시세가 오늘보다 늦은 날짜여도(테스트 데이터 등) 갱신 지연이 아니다
+    expect(stale("2026-10-20")).toBe(false)
   })
 
   it("장소: 대형마트는 체인 기호로 묶고, 전통시장은 시장 하나가 한 행이다", () => {
