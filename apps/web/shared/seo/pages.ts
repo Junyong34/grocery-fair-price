@@ -74,8 +74,6 @@ export const SEO_PAGES: Readonly<Record<string, () => readonly SitemapEntry[]>> 
 export const DATA_SEO_PAGES: readonly string[] = [
   // P3 품종 상세
   "/prices/[variety]",
-  // 참가격 상품 상세 (catalog-scale/10)
-  "/products/[product]",
   // 상품 카테고리 페이지(상품이 있는 카테고리)
   "/products/categories/[category]",
 ]
@@ -96,7 +94,6 @@ export const SITEMAP_SECTION_OF: Readonly<Record<string, SitemapSection>> = {
   "/prices/[variety]": "prices",
   "/products": "products",
   "/products/categories/[category]": "products",
-  "/products/[product]": "products",
   "/baby-food/pairings": "baby-food",
   "/baby-food/pairings/[ingredient]": "baby-food",
   "/baby-food/fruits": "baby-food",
@@ -187,8 +184,12 @@ export const NOINDEX_ROUTES: readonly string[] = [
   "/admin",
 ]
 
-/** 자식 주소가 색인 대상인 경우, 이 주소 자체에만 noindex를 적용한다. */
-export const NOINDEX_PAGES: readonly string[] = [routes.babyFood.root]
+/** 형제 · 자식 주소가 색인 대상이라 접두 경로로 묶을 수 없는 경우, 이 라우트 패턴 자체에만 noindex를 적용한다. */
+export const NOINDEX_PAGES: readonly string[] = [
+  routes.babyFood.root,
+  // 참가격 상품 상세 454개(2026-12-21). 판정이 없고 본문이 서로 비슷해, 색인은 카테고리 페이지와 품종 상세에 모은다. 페이지와 내부 링크는 그대로 둔다.
+  "/products/[product]",
+]
 
 /** 다른 페이지로 보내기만 하는 라우트. sitemap에 넣지 않는다. */
 // 지금은 없다. "/"는 2026-10-27부터 P1 시세 메인이다.

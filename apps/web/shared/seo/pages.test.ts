@@ -56,6 +56,14 @@ describe("SEO 레지스트리 가드", () => {
   })
 })
 
+describe("상품 색인", () => {
+  it("상품 상세는 noindex, 상품 목록과 카테고리 페이지는 색인한다", () => {
+    expect(seoPolicyOf("/products/[product]")).toBe("noindex")
+    expect(seoPolicyOf("/products")).toBe("index")
+    expect(seoPolicyOf("/products/categories/[category]")).toBe("index")
+  })
+})
+
 describe("SEO_PAGES", () => {
   const paths = Object.values(SEO_PAGES).flatMap((entries) => entries().map((entry) => entry.path))
 

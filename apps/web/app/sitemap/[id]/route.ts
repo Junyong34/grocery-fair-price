@@ -27,10 +27,8 @@ async function dataEntriesOf(section: SitemapSection): Promise<SitemapEntry[]> {
   if (section === "products") {
     const source = getPriceSource()
     const [products, categories] = await Promise.all([source.listProducts(), source.listCategories()])
-    return [
-      ...productCategories(categories, products).map(({ slug }) => ({ path: routes.price.productCategory(slug) })),
-      ...products.map((product) => ({ path: routes.price.product(product.id) })),
-    ]
+    // 상품 상세는 noindex라 넣지 않는다(shared/seo/pages.ts NOINDEX_PAGES).
+    return productCategories(categories, products).map(({ slug }) => ({ path: routes.price.productCategory(slug) }))
   }
   return []
 }

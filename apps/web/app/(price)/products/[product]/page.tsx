@@ -27,10 +27,11 @@ export async function generateMetadata(props: PageProps<"/products/[product]">):
     ...productSeo(product),
     path: routes.price.product(product.id),
     ogImage: { title: product.name, subtitle: "판매처별 가격 비교", badge: "가격" },
+    noIndex: true,
   })
 }
 
-// 참가격 상품 상세 (catalog-scale/10). 본문은 정적이다.
+// 참가격 상품 상세 (catalog-scale/10). 본문은 정적이고 색인하지 않는다(shared/seo/pages.ts NOINDEX_PAGES).
 export const instant = false
 
 export default async function Page({ params }: PageProps<"/products/[product]">) {
