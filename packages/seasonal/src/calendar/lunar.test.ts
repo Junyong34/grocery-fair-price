@@ -10,6 +10,12 @@ describe("lunarToSolar", () => {
     expect(lunarToSolar(2027, 8, 15)).toEqual({ year: 2027, month: 9, day: 15 })
   })
 
+  it("중국 음력과 하루 다른 해도 한국 음력으로 구한다", () => {
+    // 삭이 한국 시각 자정을 막 넘긴 해다. 중국 음력으로는 2028-01-26, 2030-02-02다.
+    expect(lunarToSolar(2028, 1, 1)).toEqual({ year: 2028, month: 1, day: 27 })
+    expect(lunarToSolar(2030, 1, 1)).toEqual({ year: 2030, month: 2, day: 3 })
+  })
+
   it("정월대보름·단오도 구한다", () => {
     expect(lunarToSolar(2026, 1, 15)).toEqual({ year: 2026, month: 3, day: 3 })
     expect(lunarToSolar(2027, 1, 15)).toEqual({ year: 2027, month: 2, day: 21 })

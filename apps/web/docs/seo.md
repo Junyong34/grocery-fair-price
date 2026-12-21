@@ -71,4 +71,4 @@
 - `manifest`.
 - 2a(`/seasonal`) 본문이 `connection()` 뒤에서 스트리밍되는 문제. 색인에는 문제없지만 LCP에 불리하다.
 - 품종 페이지 본문 보강(`.scratch/seo/issues/08`).
-- 없는 상세 주소(`/seasonal/foods/nope`, `/seasonal/months/13` 등)가 404가 아니라 **200 + `noindex`**로 응답한다(soft 404). 제철 레이아웃의 정적 셸이 먼저 나가 상태 코드가 200으로 정해진 뒤 `notFound()`가 불리기 때문이다(Next `02-guides/streaming.md` "Status codes"). params 검사를 페이지의 Suspense 밖으로 옮겨도 그대로임을 2026-10-16에 확인했다. `noindex`가 붙어 색인되지는 않는다. Search Console에 soft 404가 많이 잡히면 `proxy.ts`에서 렌더 전에 목록 밖 값을 404로 막는다. 경로 자체가 없는 주소(`/seasonal/nope`)는 이미 404다.
+- 없는 상세 주소(`/seasonal/foods/nope`, `/prices/nope`, `/products/nope` 등)는 첫 요청부터 404다(2026-12-21 라이브 확인). 상세 페이지가 `instant = false`로 두고 Suspense 밖에서 params를 검사하기 때문이다. Suspense 안에서 `notFound()`를 부르면 정적 셸이 먼저 나가 200(soft 404)이 된다.

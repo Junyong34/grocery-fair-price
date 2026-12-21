@@ -1,9 +1,9 @@
 import type { CalendarDate } from "./month-calendar"
 import { seoulDateOf } from "./date-utils"
 
-// 명절 날짜를 해마다 손으로 넣지 않으려고 계산한다. 음력은 Intl 중국력(한국 음력과 같은 규칙), 동지는 천문 계산이다.
+// 명절 날짜를 해마다 손으로 넣지 않으려고 계산한다. 음력은 Intl 단기력(dangi, 한국 음력. 중국력은 2028년 설날처럼 하루 다른 해가 있다), 동지는 천문 계산이다.
 
-const chineseDate = new Intl.DateTimeFormat("en-u-ca-chinese", {
+const koreanLunarDate = new Intl.DateTimeFormat("en-u-ca-dangi", {
   timeZone: "UTC",
   month: "numeric",
   day: "numeric",
@@ -23,7 +23,7 @@ export function lunarToSolar(
     new Date(time).getUTCFullYear() === year;
     time += 86_400_000
   ) {
-    const parts = chineseDate.formatToParts(time)
+    const parts = koreanLunarDate.formatToParts(time)
     // 윤달은 month가 "6bis"처럼 나와 숫자로 바뀌지 않으므로 건너뛴다.
     const month = Number(parts.find((part) => part.type === "month")?.value)
     const day = Number(parts.find((part) => part.type === "day")?.value)
