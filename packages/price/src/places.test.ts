@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { placesByType, sameEverywhere } from "./places"
+import { placesByType, placesShown, sameEverywhere } from "./places"
 import type { PlaceQuote } from "./types"
 
 const place = (name: string, type: PlaceQuote["type"], price: number, samples = [price]): PlaceQuote => ({
@@ -25,5 +25,19 @@ describe("sameEverywhere", () => {
     expect(sameEverywhere(place("C", "large_retail", 3480, [3480, 3480, 3480]))).toBe(true)
     expect(sameEverywhere(place("B", "large_retail", 3900, [3100, 3900]))).toBe(false)
     expect(sameEverywhere(place("신정", "traditional", 4160))).toBe(false)
+  })
+})
+
+describe("placesShown", () => {
+  const shelf = { surveyedOn: "2026-12-11", prices: [{ seller: "이마트", price: 2790, promo: null }] }
+
+  it("조사 시장별 시세가 있으면 그것을 보여 준다", () => {
+    expect(placesShown({ places: [place("C", "large_retail", 3480)], marketTypes: [], shelf })).toBe("markets")
+    expect(placesShown({ places: [], marketTypes: [{ type: "traditional", median: 3000, n: 4 }], shelf: null })).toBe("markets")
+  })
+
+  it("전국 평균뿐인 품종은 판매가가 대신하고, 판매가도 없으면 섹션을 뺀다", () => {
+    expect(placesShown({ places: [], marketTypes: [], shelf })).toBe("shelf")
+    expect(placesShown({ places: [], marketTypes: [], shelf: null })).toBeNull()
   })
 })

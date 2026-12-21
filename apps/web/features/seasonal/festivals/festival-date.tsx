@@ -1,56 +1,44 @@
 import Link from "next/link"
 import { WEEKDAY_NAMES, weekdayOf } from "@workspace/seasonal/calendar/date-utils"
 import { STATIC_YEARS } from "@workspace/seasonal/calendar/static-years"
-import { festivalDate, festivalOf, type Festival } from "@workspace/seasonal/data/festivals"
+import { festivalOf, nextFestivalDates, type Festival } from "@workspace/seasonal/data/festivals"
 import { Button } from "@workspace/ui/components/button"
 
 import { routes } from "@/shared/routes"
-import { TodayHide, TodayShow, todayKey } from "@/shared/today-mark"
+import { TodayHide, TodayShow } from "@/shared/today-mark"
 
 /**
- * 올해(서울) 양력 날짜. 하루로 정할 수 없는 명절(삼복)이면 시기만 보인다.
- * 미리 그리는 해마다 날짜를 숨겨 두고 브라우저가 올해 것을 켠다(shared/today-mark).
+ * 다가오는 양력 날짜(서울). 명절이 지나면 다음 해 날짜로 바뀐다. 하루로 정할 수 없는 명절(삼복)이면 시기만 보인다.
+ * 날짜마다 숨겨 두고 브라우저가 오늘 맞는 것 하나를 켠다(shared/today-mark).
  */
 export function FestivalPeriod({ slug }: { slug: Festival }) {
-  const festival = festivalOf(slug)
   return (
     <p className="text-sm text-stone">
-      시기 {festival.period}
-      {STATIC_YEARS.map((year) => (
-        <TodayShow key={year} when={todayKey.year(year)}>
-          <YearDate slug={slug} year={year} />
+      시기 {festivalOf(slug).period}
+      {nextFestivalDates(slug, STATIC_YEARS).map(({ date, keys }) => (
+        <TodayShow key={date.year} when={keys}>
+          {" · "}
+          <strong className="font-semibold text-ink">
+            {date.year}. {date.month}. {date.day} ({WEEKDAY_NAMES[weekdayOf(date)]})
+          </strong>
         </TodayShow>
       ))}
     </p>
   )
 }
 
-function YearDate({ slug, year }: { slug: Festival; year: number }) {
-  const date = festivalDate(slug, year)
-  if (!date) return null
-  const weekday = WEEKDAY_NAMES[weekdayOf(date)]
-  return (
-    <>
-      {" · "}
-      <strong className="font-semibold text-ink">
-        {date.year}. {date.month}. {date.day} ({weekday})
-      </strong>
-    </>
-  )
-}
-
-/** "{m}월 달력에서 보기". 올해 날짜가 든 달로 간다(정월대보름은 해마다 2월이거나 3월). 날짜가 없으면 대표 달. */
+/** "{m}월 달력에서 보기". 다가오는 날짜가 든 달로 간다(정월대보름은 해마다 2월이거나 3월). 날짜가 없으면 대표 달. */
 export function CalendarLink({ slug }: { slug: Festival }) {
-  const fallback = festivalOf(slug).month
+  const dates = nextFestivalDates(slug, STATIC_YEARS)
   return (
     <>
-      {STATIC_YEARS.map((year) => (
-        <TodayShow key={year} when={todayKey.year(year)}>
-          <CalendarButton month={festivalDate(slug, year)?.month ?? fallback} />
+      {dates.map(({ date, keys }) => (
+        <TodayShow key={date.year} when={keys}>
+          <CalendarButton month={date.month} />
         </TodayShow>
       ))}
-      <TodayHide when={STATIC_YEARS.map(todayKey.year)}>
-        <CalendarButton month={fallback} />
+      <TodayHide when={dates.flatMap(({ keys }) => keys)}>
+        <CalendarButton month={festivalOf(slug).month} />
       </TodayHide>
     </>
   )

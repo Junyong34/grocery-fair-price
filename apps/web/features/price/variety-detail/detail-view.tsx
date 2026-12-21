@@ -3,9 +3,11 @@ import Link from "next/link"
 import { PRICE_COPY } from "@workspace/price/copy"
 import type { ProductSummary, VarietyDetail, VarietySummary } from "@workspace/price/types"
 import { comparesMyPrice } from "@workspace/price/detail-picture"
+import { placesShown } from "@workspace/price/places"
 import { explainVerdict } from "@workspace/price/verdict-copy"
 import { findFood } from "@workspace/seasonal/data/foods"
 import { formatSeasonMonths } from "@workspace/seasonal/data/months"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { PromoSlot } from "@/shared/promotions/promo-slot"
 import { routes } from "@/shared/routes"
@@ -46,10 +48,11 @@ export function DetailView({
   // 제철달력에 같은 id 품종이 있으면 제철 시기로 잇는다.
   const food = findFood(detail.id)
   const hasSpecQuotes = specQuotes.length > 1
+  const places = placesShown(detail)
   const sections = [
     { id: P3_SECTIONS.price, label: "시세" },
     ...(hasSpecQuotes ? [{ id: P3_SECTIONS.specs, label: "규격별" }] : []),
-    { id: P3_SECTIONS.places, label: "어디서" },
+    ...(places ? [{ id: P3_SECTIONS.places, label: "어디서" }] : []),
     { id: P3_SECTIONS.why, label: "추이" },
   ]
   return (
@@ -72,14 +75,26 @@ export function DetailView({
           <RangeBar detail={detail} />
           {hasSpecQuotes && <SpecQuotesSection quotes={specQuotes} unit={detail.baseUnit} />}
         </div>
-        <div id={P3_SECTIONS.places} className="min-w-0 scroll-mt-28">
-          <PlacesSection detail={detail} />
-        </div>
+        {places && (
+          <div id={P3_SECTIONS.places} className="min-w-0 scroll-mt-28">
+            {places === "markets" ? (
+              <PlacesSection detail={detail} />
+            ) : (
+              <section aria-labelledby="places-title" className="flex flex-col gap-3">
+                <h2 id="places-title" className="text-[17px] font-semibold text-ink">
+                  {PRICE_COPY.detail.placesTitle}
+                </h2>
+                <DotsCompare detail={detail} />
+              </section>
+            )}
+          </div>
+        )}
+        {/* "어디서"가 없는 품종은 빈 오른쪽 칸을 추이가 채운다. */}
         <div
           id={P3_SECTIONS.why}
-          className="min-w-0 scroll-mt-28 lg:col-span-2"
+          className={cn("min-w-0 scroll-mt-28", places && "lg:col-span-2")}
         >
-          <WhySection detail={detail} dots={<DotsCompare detail={detail} />} />
+          <WhySection detail={detail} dots={places === "markets" ? <DotsCompare detail={detail} /> : null} />
         </div>
       </div>
       {food && (

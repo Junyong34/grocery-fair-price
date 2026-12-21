@@ -1,5 +1,7 @@
+import { daysInMonth } from "../calendar/date-utils"
 import { lunarToSolar, winterSolstice } from "../calendar/lunar"
 import type { CalendarDate } from "../calendar/month-calendar"
+import { todayKey } from "../calendar/today-marks"
 import type { DishId } from "./dishes"
 import type { FoodId } from "./foods"
 
@@ -108,6 +110,37 @@ export function festivalDate(slug: Festival, year: number): CalendarDate | null 
   const rule = (festival as { date?: FestivalDateRule }).date
   if (!rule) return null
   return rule === "solstice" ? winterSolstice(year) : lunarToSolar(year, rule.lunar[0], rule.lunar[1])
+}
+
+/**
+ * 명절의 다가오는 날짜들과, 각 날짜를 켤 오늘 표시 키(today-marks). 명절 당일까지는 그해 날짜, 다음 날부터는 다음 해 날짜가 켜진다.
+ * years는 미리 그리는 해(오름차순)다. 마지막 해의 명절이 지난 뒤에도 비지 않게 그다음 해 날짜까지 준다. 삼복이면 빈 배열이다.
+ */
+export function nextFestivalDates(slug: Festival, years: readonly number[]): { date: CalendarDate; keys: string[] }[] {
+  const last = years.at(-1)
+  if (last === undefined) return []
+  return [...years, last + 1].flatMap((year) => {
+    const date = festivalDate(slug, year)
+    const previous = festivalDate(slug, year - 1)
+    return date && previous ? [{ date, keys: keysBetween(previous, date) }] : []
+  })
+}
+
+/** after 다음 날부터 until까지를 켜는 키. 통째로 든 달은 연-월 키 하나, 걸친 달은 날짜 키로 적는다. */
+function keysBetween(after: CalendarDate, until: CalendarDate): string[] {
+  const keys: string[] = []
+  let { year, month } = after
+  let day = after.day + 1
+  while (year < until.year || (year === until.year && month <= until.month)) {
+    const lastDay = daysInMonth(year, month)
+    const end = year === until.year && month === until.month ? until.day : lastDay
+    if (day === 1 && end === lastDay) keys.push(todayKey.yearMonth(year, month))
+    else for (; day <= end; day++) keys.push(todayKey.day({ year, month, day }))
+    day = 1
+    month = month === 12 ? 1 : month + 1
+    if (month === 1) year += 1
+  }
+  return keys
 }
 
 /** 그 무렵 제철 품종으로 그 품종을 꼽은 명절(품종 상세의 관련 명절). */

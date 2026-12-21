@@ -25,6 +25,7 @@ type InstallPromptEvent = Event & {
 const preferences = deviceStore<InstallPreferences>("price:install-prompt", {
   installed: false,
   dismissedUntil: 0,
+  firstVisitAt: null,
 })
 
 /** 휴대폰 전용 플로팅 설치 안내. 설치창 준비 여부와 무관하게 버튼·카드 모양을 유지한다. */
@@ -33,6 +34,7 @@ export function InstallPrompt() {
   const preferencesHydrated = preferences.useHydrated()
   const installedRecord = preferences.use((state) => state.installed)
   const dismissedUntil = preferences.use((state) => state.dismissedUntil)
+  const firstVisitAt = preferences.use((state) => state.firstVisitAt)
   const [standalone, setStandalone] = useState<boolean | null>(null)
   const [eligible, setEligible] = useState(false)
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(
@@ -77,12 +79,20 @@ export function InstallPrompt() {
   }, [])
 
   useEffect(
+    function recordFirstVisit() {
+      if (preferencesHydrated && firstVisitAt === null)
+        preferences.set({ firstVisitAt: Date.now() })
+    },
+    [preferencesHydrated, firstVisitAt]
+  )
+
+  useEffect(
     function scheduleSnoozeExpiry() {
       if (!preferencesHydrated) return
       function refreshEligibility() {
         setEligible(
           canShowInstallPrompt(
-            { installed: installedRecord, dismissedUntil },
+            { installed: installedRecord, dismissedUntil, firstVisitAt },
             Date.now()
           )
         )
@@ -102,7 +112,7 @@ export function InstallPrompt() {
         document.removeEventListener("visibilitychange", refreshEligibility)
       }
     },
-    [preferencesHydrated, installedRecord, dismissedUntil]
+    [preferencesHydrated, installedRecord, dismissedUntil, firstVisitAt]
   )
 
   function snooze() {

@@ -18,10 +18,10 @@ const median = (values: readonly number[]) => {
 
 /**
  * "왜 이 판정일까?" 안의 점 비교. 판매가가 있는 품종은 업태별 시세와 판매처별 판매가(참가격)를,
- * 없는 품종은 조사 시장별 시세 점을 평소 범위 띠 위에 놓는다. 점은 판정 색을 쓰지 않는다(장소 비교, judgment.md 0장 ①).
+ * 없는 품종은 조사 시장별 시세 점을 평소 범위 띠 위에 놓는다. 시세가 전국 평균뿐이면 판매가만 남고, 그때는 "어디서" 자리에 놓인다(placesShown). 점은 판정 색을 쓰지 않는다(장소 비교, judgment.md 0장 ①).
  */
 export function DotsCompare({ detail }: { detail: VarietyDetail }) {
-  const groups: DotGroup[] = detail.shelf
+  const groups: DotGroup[] = (detail.shelf
     ? [
         {
           title: COPY.shelfGroupQuote(detail.surveyedOn),
@@ -44,8 +44,9 @@ export function DotsCompare({ detail }: { detail: VarietyDetail }) {
         return [
           { title: COPY.martsTitle, rows: large_retail.map((p) => row(p.name, p.name, p.samples)) },
           { title: COPY.marketsTitle, rows: traditional.length ? [row("traditional", COPY.marketsTitle, traditional.map((p) => p.price))] : [] },
-        ].filter((group) => group.rows.length)
+        ]
       })()
+  ).filter((group) => group.rows.length > 0)
 
   const usual = detail.usual
   const { axis, band, usualAt } = dotsPicture(detail, groups.flatMap((g) => g.rows.flatMap((r) => r.values)))
@@ -99,10 +100,12 @@ export function DotsCompare({ detail }: { detail: VarietyDetail }) {
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone">
-        <li className="inline-flex items-center gap-1.5">
-          <i aria-hidden className="block size-2.5 rounded-full bg-ink/70" />
-          {detail.shelf ? COPY.dotLegend.quote : COPY.dotLegend.market}
-        </li>
+        {groups.some((group) => group.rows.some((row) => !row.shelf)) && (
+          <li className="inline-flex items-center gap-1.5">
+            <i aria-hidden className="block size-2.5 rounded-full bg-ink/70" />
+            {detail.shelf ? COPY.dotLegend.quote : COPY.dotLegend.market}
+          </li>
+        )}
         {detail.shelf && (
           <li className="inline-flex items-center gap-1.5">
             <i aria-hidden className="block size-2.5 rounded-[3px] border-2 border-ink bg-surface" />
