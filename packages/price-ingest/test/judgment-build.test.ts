@@ -34,22 +34,26 @@ function input(over: Partial<JudgmentInput> = {}): JudgmentInput {
 const PARAMS = { staleDays: 7, today: DAY }
 
 describe("buildJudgment", () => {
-  it("판정 차이는 평소가 행의 deviation, 구간은 band를 %로 바꿔 견준다", () => {
+  it("판정 차이는 최신 시세와 평소가의 차이, 구간은 band를 %로 바꿔 견준다", () => {
     const { row, payload } = buildJudgment(input(), PARAMS)
-    // 8.4% → 8, 구간 끝(8)은 보통이다
+    // 4500 ÷ 4150 − 1 = 8.4% → 8, 구간 끝(8)은 보통이다
     expect(payload.verdict).toEqual({ kind: "normal", pct: 8 })
     expect(payload.band).toEqual({ lower: -12, upper: 8 })
     expect(payload.price).toBe(4500)
     expect(payload.usual).toBe(4150)
-    // 화면 %는 그날 시세로 다시 낸 값(4500 ÷ 4150 − 1 = 8%)이 아니라 deviation이다
-    const other = buildJudgment(input({ usual: { asOf: DAY, value: 4150, deviation: -0.2, band: { low: -0.12, high: 0.08 } } }), PARAMS)
-    expect(other.payload.verdict).toEqual({ kind: "cheap", pct: -20 })
-    expect(other.row).toMatchObject({ verdict: "cheap", diffPct: -20 })
+  })
+
+  it("최근 3 조사일 편차(deviation)는 판정을 바꾸지 않고 흐름(flowPct)으로만 옮긴다", () => {
+    const { row, payload } = buildJudgment(input({ usual: { asOf: DAY, value: 4150, deviation: -0.2, band: { low: -0.12, high: 0.08 } } }), PARAMS)
+    expect(payload.verdict).toEqual({ kind: "normal", pct: 8 })
+    expect(payload.flowPct).toBe(-20)
+    expect(row).toMatchObject({ verdict: "normal", diffPct: 8 })
+    expect(buildJudgment(input({ usual: null }), PARAMS).payload).not.toHaveProperty("flowPct")
   })
 
   it("DB 판정 이름: pricey는 expensive, 판정 전은 null", () => {
     const pricey = buildJudgment(input({ usual: { asOf: DAY, value: 4000, deviation: 0.3, band: { low: -0.1, high: 0.1 } } }), PARAMS)
-    expect(pricey.row).toMatchObject({ asOf: DAY, todayPrice: 4500, usual: 4000, verdict: "expensive", diffPct: 30 })
+    expect(pricey.row).toMatchObject({ asOf: DAY, todayPrice: 4500, usual: 4000, verdict: "expensive", diffPct: 13 })
     const none = buildJudgment(input({ usual: null }), PARAMS)
     expect(none.row).toMatchObject({ usual: null, verdict: null, diffPct: null })
   })
@@ -65,7 +69,7 @@ describe("buildJudgment", () => {
     }
   })
 
-  it("판정 차이나 구간이 없는 평소가 행이면 판정 전", () => {
+  it("구간이 없는 평소가 행이면 판정 전", () => {
     const { payload } = buildJudgment(input({ usual: { asOf: DAY, value: 4100, deviation: null, band: null } }), PARAMS)
     expect(payload.verdict.kind).toBe("none")
   })

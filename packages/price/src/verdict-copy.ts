@@ -5,18 +5,19 @@
 import { isAverageBasis, PRICE_COPY, VERDICT_WORD, verdictDiff, withJosa } from "./copy"
 import { agoLabel, daysBetween, monthDay, won } from "./format"
 import type { VarietyDetail, VerdictKind } from "./types"
+import { flowGap } from "./verdict"
 
 const COPY = PRICE_COPY.detail
 
 /** 판정 풀이에 필요한 판정 묶음의 필드. 품종 상세(VarietyDetail)를 그대로 넘기면 된다. */
 export type VerdictSubject = Pick<
   VarietyDetail,
-  "name" | "baseUnit" | "price" | "usual" | "verdict" | "surveyedOn" | "sampleSize" | "stale" | "meetsMinN" | "basis" | "priceSpread"
+  "name" | "baseUnit" | "price" | "usual" | "verdict" | "surveyedOn" | "sampleSize" | "stale" | "meetsMinN" | "basis" | "priceSpread" | "flowPct"
 >
 
 /** 판정을 읽을 때 주의할 점. 판정 카드가 이 순서대로 제목 + 설명 상자로 놓는다. */
 export type VerdictNotice = {
-  kind: "stale" | "fewSamples" | "brandSpread"
+  kind: "stale" | "fewSamples" | "flow" | "brandSpread"
   title: string
   body: string
 }
@@ -24,7 +25,7 @@ export type VerdictNotice = {
 export type VerdictExplanation = {
   /** 큰 판정 낱말: "비싸요" */
   word: string
-  /** 판정 낱말 아래 차이 한 줄: "최근 조사 결과를 보면 평소보다 9% 높아요". 판정 전이면 평소가가 없다는 말. */
+  /** 판정 낱말 아래 차이 한 줄: "최신 시세는 평소보다 9% 높아요". 판정 전이면 평소가가 없다는 말. */
   diffLine: string
   /** 판정 근거 한 줄. 판정 전이면 null. */
   basisLine: string | null
@@ -44,7 +45,7 @@ export function explainVerdict(subject: VerdictSubject, today: string | null): V
   const judged = verdict.kind !== "none" && verdict.pct != null && subject.usual != null
   return {
     word: VERDICT_WORD[verdict.kind],
-    diffLine: verdict.pct == null ? COPY.noUsual : `최근 조사 결과를 보면 ${verdictDiff(verdict.pct)}`,
+    diffLine: verdict.pct == null ? COPY.noUsual : `최신 시세는 ${verdictDiff(verdict.pct)}`,
     basisLine: verdict.kind === "none" ? null : COPY.verdictBasis,
     notices: notices(subject, today),
     summary: summary(subject, judged),
@@ -63,6 +64,9 @@ function notices(subject: VerdictSubject, today: string | null): VerdictNotice[]
   if (subject.meetsMinN === false) {
     list.push({ kind: "fewSamples", title: COPY.fewSamples(subject.sampleSize), body: COPY.fewSamplesNote(subject.verdict.kind !== "none") })
   }
+  // 흐름 다름: 최근 3 조사일로 보면 이번 판정과 꽤 다르다.
+  const flow = flowGap(subject.verdict, subject.flowPct)
+  if (flow != null) list.push({ kind: "flow", title: COPY.flow(flow), body: COPY.flowNote })
   // 품종 · 브랜드마다 값이 크게 다른 품종(쌀 등, judgment.md 5-3): 판정은 그대로 두고, 가격 하나로 싸다 · 비싸다를 정할 필요는 없다고 알린다.
   if (subject.priceSpread === "brand") {
     list.push({
@@ -84,7 +88,6 @@ function diffClause(pct: number): string {
 
 /**
  * 단위는 괄호 밖에 쓴다("고등어(국산) 1개"). 이름에 괄호가 있으면 "고등어(국산)(1개)"처럼 겹친다.
- * 판정 차이는 최근 조사 편차의 중간값이라 두 금액의 단순 차이와 다를 수 있어 "최근 조사 결과를 보면"을 붙인다.
  */
 function summary(subject: VerdictSubject, judged: boolean): string {
   const { basis } = subject
@@ -92,14 +95,14 @@ function summary(subject: VerdictSubject, judged: boolean): string {
   const head = `${longDate(subject.surveyedOn)} ${basis.source} ${scope} 기준, ${subject.name} ${subject.baseUnit} 시세는 ${won(subject.price)}원이에요.`
   if (!judged) return `${head} 평소가가 아직 쌓이지 않아 판정 전이에요.`
   const kind = subject.verdict.kind as Exclude<VerdictKind, "none">
-  return `${head} 평소가는 ${won(subject.usual!)}원이에요. 최근 조사 결과를 보면 ${diffClause(subject.verdict.pct!)} ${VERDICT_END[kind]}`
+  return `${head} 평소가는 ${won(subject.usual!)}원이에요. ${diffClause(subject.verdict.pct!)} ${VERDICT_END[kind]}`
 }
 
-/** 최신 조사 시세와 여러 조사일을 비교한 판정을 각각 설명한다. */
+/** 최신 조사 시세와 그 판정. 검색 결과에서 바로 답이 보이게 한다. */
 function seoDescription(subject: VerdictSubject, judged: boolean): string {
   const quote = `${subject.name}(${subject.baseUnit}) 시세 ${won(subject.price)}원(${monthDay(subject.surveyedOn)} ${subject.basis.source} 조사).`
   if (!judged) return `${quote} 평소가는 아직 쌓이는 중이에요.`
-  return `${quote} 최근 최대 3개 조사일 기준 ${diffClause(subject.verdict.pct!)} ${VERDICT_WORD[subject.verdict.kind]}.`
+  return `${quote} ${diffClause(subject.verdict.pct!)} ${VERDICT_WORD[subject.verdict.kind]}.`
 }
 
 /** "2026-11-03" → "2026년 11월 3일" */

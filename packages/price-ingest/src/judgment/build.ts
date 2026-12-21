@@ -1,6 +1,7 @@
 // 판정 한 행 만들기 (ingest-foundation/11, pipeline.md 4-3). DB를 모르는 순수 함수다. DB 읽기·쓰기는 cli.ts.
 // payload는 화면이 읽는 VarietyDetail 그대로다 (pipeline.md 4-1). 숫자는 다시 계산하지 않고 모아서 옮긴다:
-//   판정 차이: 평소가 행의 components.deviation (최근 3 조사일 편차의 중앙값, judgment.md 2장). 그날 하루 시세로 다시 내지 않는다
+//   판정 차이: 화면에 나가는 시세와 평소가의 차이 (judgment.md 2장). 화면의 두 금액과 판정이 늘 맞는다
+//   흐름(flowPct): 평소가 행의 components.deviation (최근 3 조사일 편차의 중앙값). 판정을 바꾸지 않는다
 //   판정 구간: 같은 행의 components.band (비율) → 정수 %
 //   평소가가 없거나, 시세 조사일의 평소가가 아니면 판정 전 (judgment.md 3장)
 //   갱신 지연: 같은 값이 이어진 날 수(stale_days, 축평원만 센다, 6-3)가 기준 이상이거나,
@@ -10,7 +11,7 @@
 //   예상(forecast)은 아직 계산하지 않는다. 빈 배열이면 화면이 그리지 않는다
 import { daysBetween, monthDay } from "@workspace/price/format"
 import type { MarketType, PlaceQuote, ShelfPrice, VarietyDetail } from "@workspace/price/types"
-import { verdictOfPct } from "@workspace/price/verdict"
+import { verdictOf } from "@workspace/price/verdict"
 
 import { KAMIS_SGG_NAMES } from "../load/kamis-market-codes.ts"
 
@@ -111,11 +112,11 @@ function shelf(input: JudgmentInput["shelf"]): VarietyDetail["shelf"] {
 export function buildJudgment(input: JudgmentInput, params: { staleDays: number; today: string }): { row: JudgmentRow; payload: VarietyDetail } {
   const { variety, quote } = input
   const u = input.usual
-  const judged = u !== null && u.asOf === quote.day && u.deviation !== null && u.band !== null ? u : null
+  const judged = u !== null && u.asOf === quote.day && u.band !== null ? u : null
   const band = judged ? { lower: Math.round(judged.band!.low * 100), upper: Math.round(judged.band!.high * 100) } : { lower: 0, upper: 0 }
-  const verdict = judged ? verdictOfPct(Math.round(judged.deviation! * 100) || 0, band) : { kind: "none" as const, pct: null }
   const price = won(quote.price)
   const usual = judged ? won(judged.value) : null
+  const verdict = verdictOf(price, usual, band)
   const stale =
     (quote.staleDays !== null && quote.staleDays >= params.staleDays) ||
     daysBetween(quote.day, input.latestDay) >= params.staleDays ||
@@ -137,6 +138,7 @@ export function buildJudgment(input: JudgmentInput, params: { staleDays: number;
     stale,
     meetsMinN: quote.meetsMinN,
     band,
+    ...(judged && judged.deviation !== null ? { flowPct: Math.round(judged.deviation * 100) || 0 } : {}),
     ...(variety.spread ? { priceSpread: variety.spread } : {}),
     range: { min: won(quote.min ?? quote.price), max: won(quote.max ?? quote.price), n: quote.n },
     marketTypes: input.marketTypes

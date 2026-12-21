@@ -82,21 +82,19 @@ describe("usualRange", () => {
 })
 
 describe("flowGap", () => {
-  it("최신 시세의 차이와 판정 차이(최근 3 조사일)가 5%p 이상 벌어지면 판정 차이를 낸다", () => {
-    // 고등어: 최신 4,980원 / 평소 4,864원(+2%)인데 판정은 −14% 싸요
-    expect(flowGap(4980, 4864, { kind: "cheap", pct: -14 })).toBe(-14)
-    // 사과: 최신 −12%인데 판정은 보통 −4%
-    expect(flowGap(1930, 2192, { kind: "normal", pct: -4 })).toBe(-4)
+  it("최근 3 조사일 흐름이 판정 차이와 5%p 이상 벌어지면 흐름을 낸다", () => {
+    // 고등어: 최신 시세는 +2% 보통인데 최근 3 조사일은 −14%
+    expect(flowGap({ kind: "normal", pct: 2 }, -14)).toBe(-14)
+    expect(flowGap({ kind: "cheap", pct: -12 }, -7)).toBe(-7)
   })
 
-  it("차이가 5%p 미만이면 null. 목록은 판정 단어만으로 충분하다", () => {
-    expect(flowGap(316, 345, { kind: "normal", pct: -6 })).toBeNull()
-    expect(flowGap(1050, 1000, { kind: "normal", pct: 1 })).toBeNull()
+  it("차이가 5%p 미만이면 null", () => {
+    expect(flowGap({ kind: "normal", pct: -8 }, -6)).toBeNull()
+    expect(flowGap({ kind: "normal", pct: 5 }, 1)).toBeNull()
   })
 
-  it("판정 전이거나 평소가가 없으면 null", () => {
-    expect(flowGap(1000, null, { kind: "none", pct: null })).toBeNull()
-    expect(flowGap(1000, 1000, { kind: "none", pct: null })).toBeNull()
-    expect(flowGap(1000, 0, { kind: "normal", pct: 3 })).toBeNull()
+  it("판정 전이거나 흐름을 모르면 null", () => {
+    expect(flowGap({ kind: "none", pct: null }, -14)).toBeNull()
+    expect(flowGap({ kind: "normal", pct: 2 }, undefined)).toBeNull()
   })
 })

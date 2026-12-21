@@ -1,4 +1,4 @@
-import { CalendarClock, Info, Tags } from "lucide-react"
+import { CalendarClock, Info, Tags, TrendingUpDown } from "lucide-react"
 import { Suspense } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -15,9 +15,9 @@ import { VERDICT_TONE } from "../components/verdict-tone"
 const COPY = PRICE_COPY.detail
 
 /**
- * 최근 시세 흐름 카드: 여러 조사일 기준 판정과 최신 조사 시세 · 평소가를 함께 보여 준다.
+ * 판정 카드: 최신 조사 시세의 판정과 그 시세 · 평소가를 함께 보여 준다.
  * 판정 전이면 회색 "판정 전"과 평소가 "자료 없음".
- * 문장은 모두 판정 풀이(explainVerdict)에서 온다. 판정 주의(오래됨 · 표본 적음 · 품종 · 브랜드 편차)는 판정 바로 아래 Notice로 모은다. 기호("?")·점선만으로는 뜻이 전해지지 않아 제목 + 설명 글로 쓴다.
+ * 문장은 모두 판정 풀이(explainVerdict)에서 온다. 판정 주의(오래됨 · 표본 적음 · 흐름 다름 · 품종 · 브랜드 편차)는 판정 바로 아래 Notice로 모은다. 기호("?")·점선만으로는 뜻이 전해지지 않아 제목 + 설명 글로 쓴다.
  * 오래됐어도 판정은 흐리게 하지 않는다. 조사일과 "지금과 다를 수 있어요"는 판정 주의(stale)가 알린다.
  *
  * 글씨는 세 층이다. 판정(44 · 17 · 13px, 판정 색) / 주의(13px semibold ink · 12px caption) / 금액 칸(12 · 22 · 12px).
@@ -31,14 +31,14 @@ export function VerdictCard({ detail }: { detail: VarietyDetail }) {
   const explained = explainVerdict(detail, null)
   return (
     <section
-      aria-labelledby="recent-price-flow"
+      aria-labelledby="latest-verdict"
       className={cn(
         "flex flex-col gap-4 rounded-[24px] px-5 pt-5 pb-4",
         tone.wash
       )}
     >
-      <h2 id="recent-price-flow" className={cn("text-sm font-semibold", tone.ink)}>
-        {COPY.recentFlow}
+      <h2 id="latest-verdict" className={cn("text-sm font-semibold", tone.ink)}>
+        {COPY.verdictTitle}
       </h2>
       <div className="flex flex-col gap-1">
         <p
@@ -111,6 +111,7 @@ export function VerdictCard({ detail }: { detail: VarietyDetail }) {
 const NOTICE_ICON: Record<VerdictNotice["kind"], React.ReactNode> = {
   stale: <CalendarClock aria-hidden size={16} />,
   fewSamples: <Info aria-hidden size={16} />,
+  flow: <TrendingUpDown aria-hidden size={16} />,
   brandSpread: <Tags aria-hidden size={16} />,
 }
 

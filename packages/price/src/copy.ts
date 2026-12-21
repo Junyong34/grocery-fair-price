@@ -110,7 +110,7 @@ export const PRICE_COPY = {
     clearRecent: "시세 기록 지우기",
     featured: "자주 사는 식재료",
     priceInfo: "시세·판정 안내",
-    /** "평소보다 싼 식재료" 섹션(price-home-cheap-now). % 줄은 이 섹션에서 쓴다: 다른 목록은 칩에 판정 단어만 두고, 옆 숫자와 크게 어긋나는 행에만 row.flowNote를 붙인다 */
+    /** "평소보다 싼 식재료" 섹션(price-home-cheap-now). % 줄은 이 섹션에서만 쓴다: 다른 목록은 칩에 판정 단어만 둔다 */
     cheap: {
       title: "평소보다 싼 식재료",
       /** 기준일 줄. since(가장 이른 조사일)가 다르면 "12월 17~18일", 달이 다르면 "11월 30일~12월 1일" */
@@ -122,7 +122,7 @@ export const PRICE_COPY = {
         return `${sinceMonth}월 ${sinceDay}일~${month}월 ${day}일 시세 기준`
       },
       info: [
-        "최근 3 조사일 시세를 이맘때 평소 가격과 견줘 싸다고 판정한 식재료예요.",
+        "최신 조사 시세를 이맘때 평소 가격과 견줘 싸다고 판정한 식재료예요.",
         "조사가 오래 끊겼거나 조사한 곳이 적은 식재료는 뺐어요.",
         "이달 제철인 식재료를 먼저 보여 드려요.",
         "색이 진할수록 평소보다 더 싸요(30% 이상 · 20% 이상 · 그 아래).",
@@ -297,14 +297,10 @@ export const PRICE_COPY = {
     { term: "시세", text: "최근 조사 가격" },
     { term: "평소가", text: "이맘때 보통 가격" },
   ],
-  judgmentHint: "최근 조사 가격을 최대 세 건까지 평소가와 비교해요. 평소가가 없으면 판정하지 않아요.",
+  judgmentHint: "시세를 평소가와 비교해 판정해요. 평소가가 없으면 판정하지 않아요.",
   row: {
     usual: (usual: string) => `평소 ${usual}`,
     noUsual: "평소가 없음",
-    /** 최신 시세 차이와 판정 차이가 벌어진 행에만 붙이는 한 줄(flowGap). 상세의 "최근 시세 흐름"과 같은 이름을 쓴다 */
-    flowNote: (pct: number) => (pct === 0 ? "최근 시세 흐름은 평소와 같아요" : `최근 시세 흐름은 평소보다 ${Math.abs(pct)}% ${pct > 0 ? "높아요" : "낮아요"}`),
-    /** flowNote의 좁은 화면(375)용: 이름 칸 한 줄에 들어가게 줄인다 */
-    flowNoteShort: (pct: number) => (pct === 0 ? "최근 흐름 평소 수준" : `최근 흐름 ${Math.abs(pct)}% ${pct > 0 ? "높아요" : "낮아요"}`),
     add: (name: string) => `${name} 담기`,
     remove: (name: string) => `${name} 빼기`,
     stale: "오래됨",
@@ -406,7 +402,7 @@ export const PRICE_COPY = {
     sourcesLink: "데이터 출처",
     add: "+ 담기",
     added: "✓ 담음",
-    recentFlow: "최근 시세 흐름",
+    verdictTitle: "최신 시세 판정",
     latestQuote: "최신 조사 시세",
     specQuotes: {
       title: "규격별 시세",
@@ -421,8 +417,7 @@ export const PRICE_COPY = {
     usual: "평소가",
     usualNote: "이맘때 보통 이 정도예요",
     noUsual: "평소가가 없어 시세만 보여드려요",
-    verdictBasis:
-      "최근 최대 3개 조사일의 시세를 각각 그날의 평소가와 비교해요. 그 차이의 중간값으로 판정해요.",
+    verdictBasis: "가장 최근에 조사한 시세를 이맘때 평소가와 비교했어요.",
     usualPending: "자료 없음",
     usualPendingNote: "조사된 시세와 가격 흐름은 볼 수 있어요",
     stale: (surveyedOn: string, ago: string) =>
@@ -434,6 +429,9 @@ export const PRICE_COPY = {
     fewSamples: (n: number) => `평소보다 적은 ${n}곳 조사`,
     /** 판정 전이면 판정 이야기를 빼고 시세만 말한다. */
     fewSamplesNote: (judged: boolean) => (judged ? "실제 시세와 다를 수 있어 판정은 참고로만 봐 주세요" : "실제 시세와 다를 수 있어요"),
+    /** 흐름 다름: 최근 3 조사일로 본 차이가 최신 시세의 판정과 크게 다를 때 */
+    flow: (pct: number) => `최근 3번 조사로 보면 ${verdictDiff(pct)}`,
+    flowNote: "이번 조사에서만 값이 크게 움직였을 수 있어요",
     rangeTitle: (surveyedOn: string, n: number, basis: QuoteBasis) =>
       isAverageBasis(basis)
         ? `${monthDay(surveyedOn)} 조사한 ${basis.scope} 가격`
@@ -527,7 +525,7 @@ export const PRICE_COPY = {
     changed: (n: number, names: string) =>
       `담은 뒤 판정이 바뀐 식재료 ${n}개 · ${names}`,
     changedRow: (date: string, before: string, now: string) =>
-      `${monthDay(date)}에 담을 때 ${before} → 최근 시세 흐름 ${now}`,
+      `${monthDay(date)}에 담을 때 ${before} → 지금 ${now}`,
     columns: ["식재료", "판정", "시세 · 평소"],
     addMore: "+ 더 담기",
     emptyTitle: "장바구니가 비어 있어요",

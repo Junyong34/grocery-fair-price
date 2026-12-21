@@ -5,7 +5,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import { PRICE_COPY } from "@workspace/price/copy"
 import { monthDay, won } from "@workspace/price/format"
 import type { VarietySummary } from "@workspace/price/types"
-import { flowGap } from "@workspace/price/verdict"
 
 import { routes } from "@/shared/routes"
 
@@ -63,8 +62,6 @@ export function VarietyRow({
   footer?: React.ReactNode
   className?: string
 }) {
-  // 칩(최근 3 조사일)과 옆의 최신 시세 · 평소가가 다른 말을 하는 것처럼 보이면 칩의 기준을 한 줄로 밝힌다
-  const gap = flowGap(variety.price, variety.usual, variety.verdict)
   return (
     <li
       className={cn(
@@ -89,12 +86,6 @@ export function VarietyRow({
           <span className="text-[13px] leading-snug [overflow-wrap:anywhere] break-keep text-caption">
             {varietySub(variety)}
           </span>
-          {gap != null && (
-            <span className="text-xs leading-snug break-keep text-stone">
-              <span className="sm:hidden">{PRICE_COPY.row.flowNoteShort(gap)}</span>
-              <span className="hidden sm:inline">{PRICE_COPY.row.flowNote(gap)}</span>
-            </span>
-          )}
         </span>
         <span className="hidden justify-self-start sm:inline-flex">
           <VerdictChip verdict={variety.verdict} />
@@ -120,7 +111,7 @@ export function VarietyRow({
   )
 }
 
-/** 최근 시세·평소가·판정이 서로 다른 기준이라는 안내. */
+/** 시세 · 평소가 · 판정이 무엇인지 알리는 안내. */
 export function PriceHint({ className }: { className?: string }) {
   return (
     <div

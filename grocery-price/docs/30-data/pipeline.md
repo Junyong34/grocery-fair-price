@@ -707,7 +707,8 @@ on conflict (source_item_id, obs_date, place_id) do update
 |---|---|
 | `price`, `surveyedOn`, `sampleSize`, `meetsMinN`, `range` | 대표 규격의 가장 최근 `daily_quote` 소매 `national` (`value`, `obs_date`, `n`, `meets_min_n`, `min`·`max`) |
 | `usual` | 같은 날의 `usual_price.value`. 그날 행이 없으면 판정 전 |
-| `verdict.pct`, `band` | 같은 행 `components.deviation`(최근 3 조사일 편차의 중앙값)과 `components.band`를 정수 %로. 판정은 `verdictOfPct` (judgment.md 2장) |
+| `verdict.pct`, `band` | 판정 차이는 화면의 `price`와 `usual`의 차이, 구간은 같은 행 `components.band`를 정수 %로. 판정은 `verdictOf` (judgment.md 2장) |
+| `flowPct` | 같은 행 `components.deviation`(최근 3 조사일 편차의 중앙값)을 정수 %로. 판정에는 쓰지 않고, 판정 차이와 5%p 이상 다르면 상세가 주의로 알린다 |
 | `stale` | `stale_days` ≥ `ekape.carried_over_days`, 또는 조사일이 전체에서 가장 최근 조사일보다 그만큼 앞 (judgment.md 6-3) |
 | `marketTypes` | 그날 `daily_quote` `market_type:*` |
 | `places` | 그날 KAMIS 시장 표본(`observation`, 대표 출처 · 매핑된 행, 이상치 제외). 대형마트는 체인 기호(`C-유통` → "대형마트 C")로 묶고, 지역은 KAMIS 시군구 코드 이름 |

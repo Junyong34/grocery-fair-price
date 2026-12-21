@@ -15,25 +15,23 @@ export function verdictOf(price: number, usual: number | null, band: VerdictBand
 }
 
 /**
- * 이미 낸 차이(반올림한 정수 %)를 구간에 견준 판정. 판정 배치가 최근 3 조사일 편차의 중앙값(judgment.md 2장)으로 부른다.
+ * 이미 낸 차이(반올림한 정수 %)를 구간에 견준 판정.
  */
 export function verdictOfPct(pct: number, band: VerdictBand): Verdict {
   const kind = pct < band.lower ? "cheap" : pct > band.upper ? "pricey" : "normal"
   return { kind, pct }
 }
 
-/** 목록 행의 최신 시세 차이와 판정 차이가 이만큼(%p) 벌어지면 판정 기준을 한 줄로 밝힌다. */
+/** 최근 3 조사일 흐름이 판정 차이와 이만큼(%p) 벌어지면 판정 주의로 알린다. */
 export const FLOW_GAP = 5
 
 /**
- * 목록 행은 최신 시세와 평소가를 나란히 보이지만 판정은 최근 3 조사일 편차의 중앙값이다(judgment.md 2장).
- * 두 차이가 FLOW_GAP 이상 벌어지면("+2%인데 싸요") 판정 차이(%)를 내고, 아니면 null.
- * 판정 전이거나 평소가가 없으면(또는 0 이하면) null.
+ * 판정은 최신 시세 하나로 낸다(judgment.md 2장). 최근 3 조사일 편차의 중앙값(flowPct)이 판정 차이와
+ * FLOW_GAP 이상 벌어지면 이번 조사만 튀었을 수 있으므로 그 흐름(%)을 내고, 아니면 null. 판정 전이면 null.
  */
-export function flowGap(price: number, usual: number | null, verdict: Verdict): number | null {
-  if (verdict.pct == null || usual == null || usual <= 0) return null
-  const latest = verdictOf(price, usual, DEFAULT_BAND).pct!
-  return Math.abs(latest - verdict.pct) >= FLOW_GAP ? verdict.pct : null
+export function flowGap(verdict: Verdict, flowPct: number | undefined): number | null {
+  if (verdict.pct == null || flowPct === undefined) return null
+  return Math.abs(flowPct - verdict.pct) >= FLOW_GAP ? flowPct : null
 }
 
 /**

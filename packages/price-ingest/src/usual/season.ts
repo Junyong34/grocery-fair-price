@@ -25,7 +25,7 @@ export const SEASON_DEFAULTS = {
   bandPercentile: 0.2, // 판정 구간: 시세 ÷ 평소가의 하위·상위 20%
   bandFloor: 0.05, // 구간 바닥 ±5%
   bandCeiling: 0.25, // 구간 천장 ±25%
-  verdictDays: 3, // 판정 차이 = 최근 이만큼의 시세 있는 날 편차의 중앙값 (판정이 바뀌는 횟수 1년 37 → 26번, 6장)
+  verdictDays: 3, // 최근 흐름 = 최근 이만큼의 시세 있는 날 편차의 중앙값. 판정에는 쓰지 않는다 (judgment.md 2장). 이름은 calc_param 키 usual.verdict_days와 묶여 있어 그대로 둔다
 } as const
 
 export type SeasonParams = { -readonly [K in keyof typeof SEASON_DEFAULTS]: number }
@@ -169,9 +169,9 @@ export function usualPrice(
   }
 }
 
-// 판정에 쓰는 차이: 최근 verdictDays개 (시세 ÷ 평소가 − 1)의 중앙값. deviations는 날짜 순, 마지막이 그날이다.
-// 하루만 튀는 시세에 판정이 뒤집히지 않게 한다. 편차가 없으면 null
-export function verdictDeviation(deviations: readonly number[], params: SeasonParams = SEASON_DEFAULTS): number | null {
+// 최근 흐름: 최근 verdictDays개 (시세 ÷ 평소가 − 1)의 중앙값. deviations는 날짜 순, 마지막이 그날이다.
+// 판정(최신 시세)과 크게 다르면 화면이 주의로 알린다. 편차가 없으면 null
+export function flowDeviation(deviations: readonly number[], params: SeasonParams = SEASON_DEFAULTS): number | null {
   return median(deviations.slice(-params.verdictDays))
 }
 

@@ -111,7 +111,7 @@ import 경로:
 | `/unit-price` | 단위가격 계산기 (`.scratch/unit-price-calculator/spec.md`): 가격 · 용량으로 단위가격, 상품 A vs B, 품종 시세 비교. 입력값은 저장하지 않는다 | `(price)/unit-price/page.tsx` | `features/price/unit-price/unit-price-view`(서버 틀 · 정적 예시 · 가격표시제 안내 · 시세 자리만 `<Suspense>`), `calculator-client`(단일 흐름 · 모바일 고정 요약), `item-card`, `variety-compare-section`(품종 선택기 · 시세 비교 카드), `ab-summary`, `example-button`, `unit-price-store`(zustand, 저장 안 함), `calc-events`(분석 이벤트 보내기 규칙) |
 | `/prices` | 페이지 없음. `next.config.ts` `redirects`가 `/`로 보낸다(전체 품종 목록은 페이징 없이 품종 수만큼 길어져 2026-11-06에 뺐다) | — | — |
 | `/prices/[variety]` | P3 품종 상세 (가격 품종 slug) | `(price)/prices/[variety]/page.tsx` | `features/price/variety-detail/detail-view`. 품종 목록은 `getPriceSource()`에서 읽어 `generateStaticParams` · sitemap에 쓴다 |
-| `/products/[product]` | 참가격 상품 상세 (참가격 상품 번호 goodId, 판정 없음, catalog-scale/10) | `(price)/products/[product]/page.tsx` | `features/price/product-detail/product-view`. 상품 목록(`listProducts`)으로 `generateStaticParams` · sitemap |
+| `/products/[product]` | 참가격 상품 상세 (참가격 상품 번호 goodId, 판정 없음, noindex, catalog-scale/10) | `(price)/products/[product]/page.tsx` | `features/price/product-detail/product-view`. 상품 목록(`listProducts`)으로 `generateStaticParams` · sitemap |
 | `/products` | 상품 목록: 상품이 있는 카테고리 카드. 검색 없이 링크만 따라 상품 상세에 닿는 입구(2026-11-10) | `(price)/products/page.tsx` | `features/price/product-catalog/catalog-view` |
 | `/products/categories/[category]` | 상품 카테고리 페이지 (`price.category.slug`): 그 카테고리의 식재료 시세와 모든 상품을 품목별로, 접지 않고 보인다 | `(price)/products/categories/[category]/page.tsx` | `features/price/product-catalog/category-view`. 카테고리(`listCategories`)와 상품 목록으로 `generateStaticParams` · sitemap(`productCategories`) |
 | `/seasonal` | 2a 이달 · 12개월 스크롤 | `proxy.ts`가 아래 `at/[yearMonth]`로 rewrite. `seasonal/(this-month)/page.tsx`는 proxy가 돌지 않을 때의 대비책(요청 시점 렌더, `@sheet/page.tsx`와 짝) | `this-month/this-month-view` |
@@ -322,7 +322,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `data/drawn-dishes.generated.ts` | 생성 파일. 그림이 있는 전통 음식 id |
 | `data/ingredient-calendar.ts` | 제철 식재료 카테고리와 연간 목록 순서 |
 | `data/sashimi.ts` | 제철 회 달별 품종(`SASHIMI_MONTHS`, `ADDED_SASHIMI`, `sashimiInMonth`) |
-| `data/festivals.ts` | `FESTIVALS`(전통 음식 id 포함), `festivalOf`(slug로 찾기), 연도별 날짜, `upcomingFestival`, `festivalsWithFood` |
+| `data/festivals.ts` | `FESTIVALS`(전통 음식 id 포함), `festivalOf`(slug로 찾기), 연도별 날짜, `nextFestivalDates`(다가오는 날짜와 그것을 켤 오늘 표시 키), `upcomingFestival`, `festivalsWithFood` |
 | `data/month-days.ts` | 달력 아래 "이달의 절기·명절": 명절 + 이름난 절기 + 세시(복날·한식·단오·칠석)를 달별·날짜 순으로(`monthDays`, 빈 달의 `nextMonthDay`). 설명 문구는 `copy.ts` `MONTH_DAY_NOTES` |
 | `data/copy.ts` · `copy.test.ts` | 화면 문구: 달별 문구, 계절 설명, 명절 배경, UI 문구, 먹음 라벨. `MY_TABLE_COPY`는 목록 결과 수·조건별 빈 결과 안내 |
 | `calendar/today.ts` | `TIME_ZONE`(Asia/Seoul), `seoulNow`, `seoulToday`, `currentMonth` |
@@ -362,12 +362,12 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `types.ts` | `schema.ts`에서 `z.infer`로 만든 타입(`VarietySummary`, `VarietyDetail`, `Verdict`, `VerdictBand`, `PlaceQuote`, `TrendPoint`, `SearchIndex`, …)을 이름 붙여 내보낸다 |
 | `base-units.ts` | 기준 단위 표의 단일 출처: `BaseUnit`, `BASE_UNITS`, `baseUnitLabel`, `lookupBaseUnit`. `price-ingest` `catalog/types.ts`가 다시 내보낸다. 테스트가 카탈로그 사본의 모든 품종 단위를 확인한다 |
 | `unit-price.ts` | 단위가격 계산기(`/unit-price`)의 계산: 입력 단위 표(`UNITS`, 물리 · 수량 차원), `calcUnitPrice`(반올림 전 단위가격), 표시 반올림 `formatUnitPrice`, 입력칸 읽기, 단위 바꿀 때 용량 환산, 상품 A vs B `compareItems`, 선택기 검색 재료 `calculatorSearchIndex`, 용량 표시 `formatAmount`, 품종별 받는 단위(`1개` 42종 `COUNT_VARIETY_UNITS`), 시세 비교 상태 `compareWithVariety`(`judged` · `no_usual` · `brand_spread` · `unit_mismatch` · `pack_mismatch` · `outlier`), 품종 상세 "내가 본 가격"의 처음 용량 · 단위 `myPriceDefault`와 판정 · 핀 값 `myPriceFromInput`(핀은 `judged`일 때만) |
-| `verdict.ts` | `verdictOf(price, usual, band)`: 평소가 대비 반올림 % 와 싸요 · 보통 · 비싸요. 평소가가 없으면 판정 전. "내가 본 가격"도 이 함수. `verdictOfPct(pct, band)`: 이미 낸 %를 구간에 견줌(판정 배치가 판정 차이로 부름) |
+| `verdict.ts` | `verdictOf(price, usual, band)`: 평소가 대비 반올림 % 와 싸요 · 보통 · 비싸요. 평소가가 없으면 판정 전. 판정 배치와 "내가 본 가격"이 모두 이 함수. `verdictOfPct(pct, band)`: 이미 낸 %를 구간에 견줌. `flowGap`: 최근 3 조사일 흐름이 판정과 5%p 이상 다른지 |
 | `search.ts` | `searchVarieties`: 별칭 → 품목("어떤 호박인가요?") → 카테고리 → 이름 · 초성 · 품목 · 별칭 일부 → 한 글자 오타. `matchRange`(이름 강조) |
 | `list.ts` | 목록 순수 함수: 최근 조사일, id 순서로 고르기, 평소보다 싼 품종(`cheapNow`) |
 | `trend.ts` | 추이 기간 자르기(`trendWindow`), 급등 · 급락 점(`spikesOf`) |
 | `basket.ts` | 담은 품종 묶음 · 개수 · 판정이 바뀐 품종(`basketView`) |
-| `places.ts` | 장소를 업태별 · 싼 순으로(`placesByType`), 전국 같은 값(`sameEverywhere`) |
+| `places.ts` | 장소를 업태별 · 싼 순으로(`placesByType`), 전국 같은 값(`sameEverywhere`), "어디서"에 보일 것(`placesShown`: 조사 시장 · 판매가 · 없음) |
 | `format.ts` | 원 표시, 날짜 문자열("YYYY-MM-DD") 계산, "2주 전" |
 | `copy.ts` | 화면 문구, 판정 칩 · 차이 문구, 받침에 맞는 조사(`withJosa`) |
 | `verdict-copy.ts` | 판정 풀이 `explainVerdict`: 판정 카드 · 요약 문장 · 검색 설명의 판정 문장을 한 곳에서 |

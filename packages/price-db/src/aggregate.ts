@@ -104,8 +104,8 @@ async function aggregateUsualPrice(tx: Sql): Promise<void> {
     on conflict do nothing`
 }
 
-// 판정 묶음: 운영과 같은 판정 배치(수집 패키지 judgment)를 쓴다. 간이 평소가에는 판정 차이 · 구간이 없으므로
-// 가장 최근 행에 그날 편차와 ±10% 구간을 넣는다 (운영은 usual 명령이 최근 3 조사일 편차의 중앙값과 품종별 구간을 낸다)
+// 판정 묶음: 운영과 같은 판정 배치(수집 패키지 judgment)를 쓴다. 간이 평소가에는 최근 흐름 · 구간이 없으므로
+// 가장 최근 행에 그날 편차와 ±10% 구간을 넣는다 (운영은 usual 명령이 최근 3 조사일 편차의 중앙값(최근 흐름)과 품종별 구간을 낸다)
 async function buildJudgmentBatch(tx: postgres.TransactionSql): Promise<void> {
   await tx`
     update price.usual_price u

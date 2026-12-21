@@ -115,6 +115,8 @@ export const shelfPriceSchema = z.object({
 /** 품종 상세 하나(P3). judgment_snapshot.payload 한 행 그대로다. */
 export const varietyDetailSchema = varietySummarySchema.extend({
   band: verdictBandSchema,
+  /** 최근 3 조사일 편차의 중앙값(정수 %). 판정에는 쓰지 않고, 판정 차이와 크게 다를 때 주의로 알린다. 판정 전이면 없다 */
+  flowPct: z.number().optional(),
   /** brand: 같은 품종 안에서도 품종 · 브랜드마다 값이 크게 달라 판정 아래 안내 한 줄을 붙인다(쌀 등). 없으면 붙이지 않는다 */
   priceSpread: z.literal("brand").optional(),
   /** 조사일의 시세 범위 */

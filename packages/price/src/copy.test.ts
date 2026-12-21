@@ -114,20 +114,6 @@ describe("목록의 짧은 출처", () => {
   })
 })
 
-describe("최근 시세 흐름 한 줄", () => {
-  it("판정 차이를 최근 시세 흐름으로 밝힌다", () => {
-    expect(PRICE_COPY.row.flowNote(-14)).toBe("최근 시세 흐름은 평소보다 14% 낮아요")
-    expect(PRICE_COPY.row.flowNote(5)).toBe("최근 시세 흐름은 평소보다 5% 높아요")
-    expect(PRICE_COPY.row.flowNote(0)).toBe("최근 시세 흐름은 평소와 같아요")
-  })
-
-  it("좁은 화면용은 한 줄에 들어가게 줄인다", () => {
-    expect(PRICE_COPY.row.flowNoteShort(-14)).toBe("최근 흐름 14% 낮아요")
-    expect(PRICE_COPY.row.flowNoteShort(5)).toBe("최근 흐름 5% 높아요")
-    expect(PRICE_COPY.row.flowNoteShort(0)).toBe("최근 흐름 평소 수준")
-  })
-})
-
 describe("검색 문구", () => {
   it("결과가 없으면 판정이 아니라 찾는 품종 목록에 없다고 말한다", () => {
     expect(PRICE_COPY.search.noResult("트러플")).toBe(

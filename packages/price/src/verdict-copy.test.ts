@@ -23,17 +23,17 @@ const PRICEY: VerdictSubject = {
 const NONE: VerdictSubject = { ...PRICEY, usual: null, verdict: { kind: "none", pct: null } }
 
 describe("explainVerdict: 판정 카드", () => {
-  it("판정 낱말, 최근 조사 기준 차이, 판정 근거를 쓴다", () => {
+  it("판정 낱말, 최신 시세의 차이, 판정 근거를 쓴다", () => {
     const v = explainVerdict(PRICEY, null)
     expect(v.word).toBe("비싸요")
-    expect(v.diffLine).toBe("최근 조사 결과를 보면 평소보다 9% 높아요")
-    expect(v.basisLine).toBe("최근 최대 3개 조사일의 시세를 각각 그날의 평소가와 비교해요. 그 차이의 중간값으로 판정해요.")
+    expect(v.diffLine).toBe("최신 시세는 평소보다 9% 높아요")
+    expect(v.basisLine).toBe("가장 최근에 조사한 시세를 이맘때 평소가와 비교했어요.")
     expect(v.notices).toEqual([])
   })
 
   it("싸요 · 평소와 같음", () => {
-    expect(explainVerdict({ ...PRICEY, verdict: { kind: "cheap", pct: -12 } }, null).diffLine).toBe("최근 조사 결과를 보면 평소보다 12% 낮아요")
-    expect(explainVerdict({ ...PRICEY, verdict: { kind: "normal", pct: 0 } }, null).diffLine).toBe("최근 조사 결과를 보면 평소와 같아요")
+    expect(explainVerdict({ ...PRICEY, verdict: { kind: "cheap", pct: -12 } }, null).diffLine).toBe("최신 시세는 평소보다 12% 낮아요")
+    expect(explainVerdict({ ...PRICEY, verdict: { kind: "normal", pct: 0 } }, null).diffLine).toBe("최신 시세는 평소와 같아요")
   })
 
   it("판정 전이면 평소가가 없다고 쓰고 판정 근거는 뺀다", () => {
@@ -70,16 +70,25 @@ describe("explainVerdict: 판정 주의", () => {
     ])
   })
 
-  it("여럿이면 오래됨 · 표본 적음 · 품종 · 브랜드 편차 순서로 놓는다", () => {
-    const all = { ...PRICEY, name: "쌀", stale: true, meetsMinN: false, priceSpread: "brand" as const }
-    expect(explainVerdict(all, null).notices.map((n) => n.kind)).toEqual(["stale", "fewSamples", "brandSpread"])
+  it("흐름 다름: 최근 3 조사일 흐름이 판정과 5%p 이상 다르면 알린다", () => {
+    expect(explainVerdict({ ...PRICEY, flowPct: -14 }, null).notices).toEqual([
+      { kind: "flow", title: "최근 3번 조사로 보면 평소보다 14% 낮아요", body: "이번 조사에서만 값이 크게 움직였을 수 있어요" },
+    ])
+    expect(explainVerdict({ ...PRICEY, flowPct: 0 }, null).notices[0]!.title).toBe("최근 3번 조사로 보면 평소와 같아요")
+    expect(explainVerdict({ ...PRICEY, flowPct: 6 }, null).notices).toEqual([])
+    expect(explainVerdict({ ...NONE, flowPct: -14 }, null).notices).toEqual([])
+  })
+
+  it("여럿이면 오래됨 · 표본 적음 · 흐름 다름 · 품종 · 브랜드 편차 순서로 놓는다", () => {
+    const all = { ...PRICEY, name: "쌀", stale: true, meetsMinN: false, flowPct: 0, priceSpread: "brand" as const }
+    expect(explainVerdict(all, null).notices.map((n) => n.kind)).toEqual(["stale", "fewSamples", "flow", "brandSpread"])
   })
 })
 
 describe("explainVerdict: 요약 문장", () => {
   it("날짜(연도 포함)·출처·표본·시세·평소가·판정을 한 문장으로 쓴다", () => {
     expect(explainVerdict(PRICEY, null).summary).toBe(
-      "2026년 11월 3일 KAMIS 전국 조사 시장 40곳 중간값 기준, 녹두 100g 시세는 2,700원이에요. 평소가는 2,480원이에요. 최근 조사 결과를 보면 평소보다 9% 높아 비싸요."
+      "2026년 11월 3일 KAMIS 전국 조사 시장 40곳 중간값 기준, 녹두 100g 시세는 2,700원이에요. 평소가는 2,480원이에요. 평소보다 9% 높아 비싸요."
     )
   })
 
@@ -108,7 +117,7 @@ describe("explainVerdict: 요약 문장", () => {
 describe("explainVerdict: 검색 설명", () => {
   it("그날 시세와 판정을 넣어 검색 결과에서 바로 답이 보이게 한다", () => {
     expect(explainVerdict(PRICEY, null).seoDescription).toBe(
-      "녹두(100g) 시세 2,700원(11/3 KAMIS 조사). 최근 최대 3개 조사일 기준 평소보다 9% 높아 비싸요."
+      "녹두(100g) 시세 2,700원(11/3 KAMIS 조사). 평소보다 9% 높아 비싸요."
     )
   })
 

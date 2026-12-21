@@ -27,7 +27,7 @@ import { VerdictCard } from "./verdict-card"
 import { WhySection } from "./why-section"
 
 /**
- * 품종 상세는 내가 본 가격의 평소가 비교, 최근 시세 흐름, 조사 범위 순으로 보여 준다.
+ * 품종 상세는 내가 본 가격의 평소가 비교, 최신 시세 판정, 조사 범위 순으로 보여 준다.
  * 비교할 평소가가 없거나 브랜드 편차가 큰 품종에서는 시세와 그 사유를 먼저 보여 준다.
  */
 export function DetailView({
