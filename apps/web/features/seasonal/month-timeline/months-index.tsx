@@ -4,6 +4,7 @@ import { PatternBackground } from "@workspace/ui/components/pattern-background"
 import { foodsInMonth } from "@workspace/seasonal/data/foods"
 import { MONTHS, type Month } from "@workspace/seasonal/data/months"
 
+import { DownloadsCard } from "@/shared/downloads/downloads-card"
 import { routes } from "@/shared/routes"
 
 import { FoodImage } from "../components/food-image"
@@ -29,6 +30,7 @@ export function MonthsIndex() {
       />
       <div className="mx-auto max-w-[1080px] px-[18px] pt-2 pb-8 lg:px-6 lg:pt-6">
         <h1 className="sr-only">열두 달 제철</h1>
+        <DownloadsCard placement="months-index" className="mb-4 lg:mb-5 lg:max-w-[460px]" />
         {/* items-start: 펼친 카드만 길어지고 같은 줄 카드는 늘어나지 않게 */}
         <ul className="grid grid-cols-2 items-start gap-2.5 lg:grid-cols-3 lg:gap-4">
           {MONTHS.map((month) => (

@@ -28,10 +28,26 @@ export function yearChoices(years: readonly number[], currentYear?: number): num
 
 const NEXT_YEAR_PREVIEW_MONTH = 11
 
-/** 서울 기준 11월부터 다음 해 달력이 게시되어 있으면 먼저 보여 준다. */
+/** 서울 기준 11월부터 다음 해 달력이 게시되어 있으면 먼저 보여 주고, 올해가 없으면 가장 최신 게시 연도로 폴백한다. */
 export function defaultDownloadYear(today: CalendarDate, publishedYears: readonly number[]): number {
   const nextYear = today.year + 1
-  return today.month >= NEXT_YEAR_PREVIEW_MONTH && publishedYears.includes(nextYear) ? nextYear : today.year
+  if (today.month >= NEXT_YEAR_PREVIEW_MONTH && publishedYears.includes(nextYear)) return nextYear
+  if (publishedYears.includes(today.year)) return today.year
+  if (publishedYears.length > 0) return Math.max(...publishedYears)
+  return today.year
+}
+
+export type CalendarYearSummary = { year: number; monthlyCount: number; yearSheetCount: number; totalCount: number }
+
+/** 최신 게시 연도의 달력 종류별 개수. 연도가 있는 게시 에디션이 없으면 undefined다. */
+export function latestCalendarSummary(editions: readonly ManifestEntry[]): CalendarYearSummary | undefined {
+  const [year] = editionYears(editions)
+  if (year === undefined) return undefined
+
+  const yearEditions = editions.filter((edition) => edition.year === year)
+  const monthlyCount = yearEditions.filter((edition) => edition.kind === "monthly").length
+  const yearSheetCount = yearEditions.filter((edition) => edition.kind === "year-sheet").length
+  return { year, monthlyCount, yearSheetCount, totalCount: monthlyCount + yearSheetCount }
 }
 
 /** 연도가 없는 에디션(포스터). 어느 연도를 골라도 보인다. */
@@ -54,6 +70,20 @@ export function editionName({ kind, title }: Pick<ManifestEntry, "kind" | "title
   const words = title.split(" ")
   while (words.length > 0 && labelWords.has(words.at(-1)!)) words.pop()
   return [...words, label].join(" ")
+}
+
+const PRINT_KIND_KEYWORDS: Record<PrintKind, string> = {
+  monthly: "달력",
+  "year-sheet": "달력",
+  "season-poster": "포스터",
+  "month-poster": "포스터",
+  "baby-food-pairings": "궁합표",
+  "baby-food-fruits": "도감",
+}
+
+/** 화면에 표시할 이름. 제목이 이미 종류 핵심 단어를 담으면 그대로 쓰고, 짧으면 editionName으로 보완한다. */
+export function editionDisplayTitle(edition: Pick<ManifestEntry, "kind" | "title">): string {
+  return edition.title.includes(PRINT_KIND_KEYWORDS[edition.kind]) ? edition.title : editionName(edition)
 }
 
 export const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)}MB`
@@ -99,6 +129,15 @@ export function featuredEdition(editions: readonly ManifestEntry[]): ManifestEnt
   return shelvesOf(editions)[0]?.editions[0]
 }
 
+export type PrimaryThumbnail = { thumbnail: Thumbnail; index: number }
+
+/** 목록·상세의 대표 미리보기. 월간 달력에 두 번째 이미지가 있으면 표지 대신 본문 쪽을 고른다. */
+export function primaryThumbnail(edition: Pick<ManifestEntry, "kind" | "thumbnails">): PrimaryThumbnail | undefined {
+  const index = edition.kind === "monthly" && edition.thumbnails[1] ? 1 : 0
+  const thumbnail = edition.thumbnails[index]
+  return thumbnail ? { thumbnail, index } : undefined
+}
+
 export type CalendarPreview = { edition: ManifestEntry; thumbnail: Thumbnail; index: number }
 
 /** 다운로드 목록에서는 최신 게시 연도의 연간 달력, 월간 달력 순으로 실제 쪽을 보여 준다. */
@@ -111,8 +150,21 @@ export function calendarPreview(editions: readonly ManifestEntry[]): CalendarPre
     ?? shelves.find(({ kind }) => kind === "monthly")?.editions[0]
   if (!edition) return undefined
 
-  // 월간 달력에 두 번째 이미지가 있으면 표지 대신 본문 쪽을 보여 준다.
-  const index = edition.kind === "monthly" && edition.thumbnails[1] ? 1 : 0
-  const thumbnail = edition.thumbnails[index]
-  if (thumbnail) return { edition, thumbnail, index }
+  const primary = primaryThumbnail(edition)
+  return primary ? { edition, ...primary } : undefined
+}
+
+/** 현재 에디션을 제외한 관련 인쇄물. 같은 연도·종류 관련도 순으로 정렬하고 같은 순위는 shelvesOf 순서를 유지한다. */
+export function relatedEditions(current: ManifestEntry, editions: readonly ManifestEntry[]): ManifestEntry[] {
+  const candidates = shelvesOf(editions.filter((edition) => edition.id !== current.id)).flatMap((shelf) => shelf.editions)
+  const rank = (edition: ManifestEntry): number => {
+    const sameKind = edition.kind === current.kind
+    if (current.year === undefined) return sameKind ? 0 : 1
+    const sameYear = edition.year === current.year
+    if (sameYear && sameKind) return 0
+    if (sameYear) return 1
+    if (sameKind) return 2
+    return 3
+  }
+  return candidates.sort((a, b) => rank(a) - rank(b))
 }

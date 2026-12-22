@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react"
 import type { ManifestEntry } from "@workspace/seasonal/print/edition"
 import type { PrintKind } from "@workspace/seasonal/print/spec"
 import { DOWNLOADS_COPY } from "@workspace/seasonal/data/copy"
-import { editionName, featuredEdition, replacementFor } from "@workspace/seasonal/print/listing"
+import { editionName, featuredEdition, latestCalendarSummary, replacementFor } from "@workspace/seasonal/print/listing"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { AnalyticsEvents } from "@/shared/analytics/events"
@@ -18,11 +18,13 @@ type Placement = AnalyticsEvents["print_entry_click"]["placement"]
 export function DownloadsCard({ placement, className }: { placement: Placement; className?: string }) {
   const featured = featuredEdition(DOWNLOADS.editions)
   if (!featured) return null
+  const summary = latestCalendarSummary(DOWNLOADS.editions)
   return (
     <EntryCard
       href={routes.seasonal.downloads}
       edition={featured}
-      title={DOWNLOADS_COPY.entry.title}
+      title={summary ? DOWNLOADS_COPY.entry.calendarTitle(summary.year) : DOWNLOADS_COPY.entry.title}
+      hint={summary ? DOWNLOADS_COPY.entry.calendarHint : DOWNLOADS_COPY.entry.hint}
       placement={placement}
       className={className}
     />
@@ -44,7 +46,7 @@ export function EditionCard({ kind, placement, className }: { kind: PrintKind; p
   )
 }
 
-function EntryCard({ href, edition, title, placement, className }: { href: string; edition: ManifestEntry; title: string; placement: Placement; className?: string }) {
+function EntryCard({ href, edition, title, hint = DOWNLOADS_COPY.entry.hint, placement, className }: { href: string; edition: ManifestEntry; title: string; hint?: string; placement: Placement; className?: string }) {
   return (
     <TrackedLink
       href={href}
@@ -60,7 +62,7 @@ function EntryCard({ href, edition, title, placement, className }: { href: strin
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{title}</span>
-        <span className="text-[13px] text-stone">{DOWNLOADS_COPY.entry.hint}</span>
+        <span className="text-[13px] text-stone">{hint}</span>
       </span>
       <ChevronRight aria-hidden size={18} className="shrink-0 text-caption" />
     </TrackedLink>

@@ -96,6 +96,9 @@ export function createMetadata(options: CreateMetadataOptions = {}): Metadata {
       images: [image],
     },
     // 색인 스위치가 꺼져 있으면(배포 전·프리뷰) 페이지 설정과 상관없이 모두 막는다.
-    robots: options.noIndex || !isIndexable() ? { index: false, follow: false } : undefined,
+    robots:
+      options.noIndex || !isIndexable()
+        ? { index: false, follow: false }
+        : { index: true, follow: true, "max-image-preview": "large" },
   }
 }

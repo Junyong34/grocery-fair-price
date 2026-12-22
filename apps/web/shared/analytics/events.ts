@@ -16,7 +16,7 @@ export type AnalyticsEvents = {
   /** 인쇄물 상세의 "공유", 받은 뒤 "링크 복사" · "공유하기" */
   print_share: { edition_id: string; method: "copy" | "share" }
   /** 2a · 2b · P1 시세 메인의 "제철 달력 · 포스터 PDF 받기" 카드 */
-  print_entry_click: { placement: "this-month" | "month-timeline" | "price-home" | "baby-food-pairings" | "baby-food-fruits" }
+  print_entry_click: { placement: "this-month" | "months-index" | "month-timeline" | "price-home" | "baby-food-pairings" | "baby-food-fruits" }
   /** 품종 상세 광고(카드 · 한 줄 배너)가 화면에 처음 들어올 때. 페이지(자리)당 한 번 */
   promo_view: { promo_id: string; placement: PromoPlacement }
   /** 광고의 주문 링크(카드 · 가격표 시트). "전단 크게 보기"는 세지 않는다 */

@@ -36,6 +36,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     stageInfo.monthRange,
     stageInfo.subTitle,
     fruits.map((f) => f.name),
+    stageInfo.id,
   )
 
   return createMetadata({

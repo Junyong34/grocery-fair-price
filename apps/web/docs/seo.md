@@ -58,9 +58,14 @@
 
 ## 인쇄 자료 무료 다운로드 검색
 
-- 대표 페이지는 `/seasonal/downloads`다. 제목과 본문에서 제철 달력, 포스터, 이유식 자료를 안내한다. 본문 제목·소개·인쇄 안내는 `packages/seasonal/src/data/copy.ts`에서 관리한다.
-- 개별 인쇄물은 이름·연도·종류를 유지한 제목에 `PDF 무료 다운로드`를 붙인다. 목록과 상세 모두 탐색경로 JSON-LD를 제공한다. 내려간 인쇄물은 기존대로 noindex다.
-- 목록과 게시된 상세는 이미 사이트맵에 포함된다. 배포 후 Search Console에서 목록 주소와 상세 하나의 실제 HTML·canonical·색인 허용 여부를 검사하고 색인 생성을 요청한다. 네이버 서치어드바이저에서도 목록 URL의 수집을 요청한다.
+2026년 12월 22일 [운영 점검](../../../.scratch/seo-discovery/report.md)과 [2027년 제철달력 개선 계획](../../../.scratch/seo-discovery/spec.md)을 반영한 현재 동작이다.
+
+- 대표 페이지는 `/seasonal/downloads`다. 최신 게시 연도 기준(예: 2027년) 제목·H1·소개 문구·OG 이미지를 보여 주며, 본문 상단에 존재하는 섹션(`#calendars`, `#posters`, `#baby-food`, `#download-guide`) 바로가기 링크를 둔다. 문구는 `packages/seasonal/src/data/copy.ts`에서 관리한다.
+- SSR 첫 HTML과 하이드레이션 전 렌더에 모든 연도의 달력 패널과 링크를 그대로 노출하고, 연도가 2개 이상이면 상단 점프 링크를 제공한다. 하이드레이션 후에는 기본 연도를 선택해 `Segmented`로 전환하고, 비선택 연도는 `<details>`로 접어 DOM에 유지한다. 최신 연도가 아닌 연도를 고른 경우 최신 연도 이동 안내를 보여 준다.
+- 연도 패널 안에서는 대표 미리보기 카드와 같은 에디션을 카드 목록에서 중복 제거하고, 최신 게시 연도의 대표 미리보기 썸네일만 eager로 불러오며 나머지 썸네일은 lazy 로딩한다.
+- 개별 인쇄물은 `editionSeo()`로 연도·종류·설명을 담은 제목과 설명을 만들고, 목록과 상세 모두 탐색경로 JSON-LD와 `webPageWithPrimaryImage()` 대표 이미지 JSON-LD를 제공한다. 내려간 인쇄물은 기존대로 noindex다.
+- 목록과 게시된 상세는 이미지 사이트맵과 함께 노출하고 `max-image-preview:large`를 허용한다. 월별 전체(`/seasonal/months`) 화면에도 `DownloadsCard`(`placement="months-index"`) 입구 카드를 둔다.
+- 배포 후 Search Console에서 목록 주소와 상세 하나의 실제 HTML·canonical·색인 허용 여부를 검사하고 색인 생성을 요청한다. 네이버 서치어드바이저에서도 목록 URL의 수집을 요청한다.
 - 운영의 `SITE_INDEXABLE=true` 및 공개 도메인 설정은 위 운영 전환 절차대로 확인한다. 로컬 검증만으로 운영 색인 상태나 검색 순위를 확인할 수는 없다.
 
 ## 나중에 할 것

@@ -1,5 +1,5 @@
 import { DOWNLOADS_COPY } from "@workspace/seasonal/data/copy"
-import { calendarPreview } from "@workspace/seasonal/print/listing"
+import { calendarPreview, latestCalendarSummary } from "@workspace/seasonal/print/listing"
 
 import { DownloadsView } from "@/features/seasonal/downloads/downloads-view"
 import { DOWNLOADS } from "@/shared/downloads-manifest"
@@ -8,10 +8,16 @@ import { routes } from "@/shared/routes"
 import { breadcrumb, JsonLd, webPageWithPrimaryImage } from "@/shared/seo/json-ld"
 import { downloadsSeo } from "@/shared/seo/titles"
 
+const summary = latestCalendarSummary(DOWNLOADS.editions)
+
 export const metadata = createMetadata({
-  ...downloadsSeo(),
+  ...downloadsSeo(DOWNLOADS.editions),
   path: routes.seasonal.downloads,
-  ogImage: { title: DOWNLOADS_COPY.title, subtitle: DOWNLOADS_COPY.format, badge: "PDF" },
+  ogImage: {
+    title: summary ? DOWNLOADS_COPY.yearTitle(summary.year) : DOWNLOADS_COPY.title,
+    subtitle: summary ? DOWNLOADS_COPY.entry.calendarHint : DOWNLOADS_COPY.format,
+    badge: "PDF",
+  },
 })
 
 export default function Page() {

@@ -36,7 +36,7 @@
 | `print_download` | 인쇄물 상세의 "PDF 내려받기" · "다시 내려받기" | `edition_id`, `edition_kind`, `paper`, `placement`(sheet · page) | `features/seasonal/downloads/edition-actions.tsx` |
 | `print_a3_request` | "A3도 원해요"를 이 기기에서 처음 누를 때 | `edition_id`, `edition_kind` | 같은 파일 `A3Request` |
 | `print_share` | 상세의 "공유", 받은 뒤 "링크 복사" · "공유하기". 공유 창을 닫기만 하면 세지 않는다 | `edition_id`, `method`(copy · share) | 같은 파일, `ShareButton`의 `onShared` |
-| `print_entry_click` | 2a · 2b · P1 시세 메인의 "제철 달력 · 포스터 PDF 받기" 카드 | `placement`(this-month · month-timeline · price-home) | `shared/downloads/downloads-card.tsx` |
+| `print_entry_click` | 2a · 2b(월별 전체·타임라인) · P1 시세 메인 · 이유식 궁합표·과일 도감의 인쇄 자료 입구 카드 | `placement`(this-month · months-index · month-timeline · price-home · baby-food-pairings · baby-food-fruits) | `shared/downloads/downloads-card.tsx` |
 | `promo_view` | 품종 상세 광고(카드 · 1i 바텀시트 한 줄 배너)가 화면에 절반 이상 처음 들어올 때, 자리당 한 번. 기간 밖이라 숨은 광고는 세지 않는다 | `promo_id`, `placement`(seasonal-food · seasonal-sheet · price-variety) | `shared/promotions/promo-details.tsx` `PromoSeen` |
 | `promo_click` | 광고의 주문 링크(카드, 가격표 · 전단 시트). "전단 크게 보기"는 세지 않는다 | `promo_id`, `placement` | 같은 파일 `PromoCta` |
 | `price_cheap_view` | P1 시세 메인 "평소보다 싼 식재료" 섹션이 화면에 4분의 1 이상 처음 들어올 때, 페이지당 한 번. 빈 상태도 보낸다 | `item_count`(섹션 품종 수, 0 포함) | `features/price/home/cheap-grid.tsx` `CheapSeen` |

@@ -1,7 +1,7 @@
 {
   "id": "month-poster-3",
-  "title": "과일·채소 월별 제출 포스터",
-  "description": "과일,채소 제철",
+  "title": "과일·채소 월별 제철 포스터",
+  "description": "달마다 제철인 과일과 채소를 한 장에 모았어요.",
   "status": "published",
   "spec": {
     "version": 1,

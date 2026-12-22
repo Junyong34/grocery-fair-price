@@ -6,6 +6,7 @@ import { FESTIVALS } from "@workspace/seasonal/data/festivals"
 import { FOODS, isDrawn } from "@workspace/seasonal/data/foods"
 import { BABY_FRUIT_STAGES } from "@workspace/seasonal/data/infant-fruits"
 import { INDEXABLE_PAIRINGS } from "@workspace/seasonal/data/infant-pairings"
+import { calendarPreview } from "@workspace/seasonal/print/listing"
 
 import { DOWNLOADS } from "@/shared/downloads-manifest"
 
@@ -13,6 +14,7 @@ import {
   buildSitemapIndexXml,
   buildSitemapXml,
   DATA_SEO_PAGES,
+  downloadsSitemapEntry,
   isSitemapSection,
   NOINDEX_PAGES,
   NOINDEX_ROUTES,
@@ -85,6 +87,37 @@ describe("SEO_PAGES", () => {
     const pairings = SEO_PAGES["/baby-food/pairings/[ingredient]"]!().map((entry) => entry.path)
     expect(pairings).toContain("/baby-food/pairings/beef")
     expect(pairings).not.toContain("/baby-food/pairings/napa-cabbage")
+  })
+
+  it("다운로드 허브는 최신 게시 연도 대표 달력 미리보기가 있을 때만 이미지로 알린다", () => {
+    const [entry] = SEO_PAGES["/seasonal/downloads"]!()
+    const preview = calendarPreview(DOWNLOADS.editions)
+    expect(entry).toEqual({
+      path: "/seasonal/downloads",
+      ...(preview && { images: [preview.thumbnail.path] }),
+    })
+
+    expect(downloadsSitemapEntry([])).toEqual({ path: "/seasonal/downloads" })
+
+    const yearlessOnly = DOWNLOADS.editions.filter((edition) => edition.year === undefined)
+    expect(downloadsSitemapEntry(yearlessOnly)).toEqual({ path: "/seasonal/downloads" })
+
+    const withoutThumbnails = DOWNLOADS.editions.map((edition) => ({ ...edition, thumbnails: [] }))
+    expect(downloadsSitemapEntry(withoutThumbnails)).toEqual({ path: "/seasonal/downloads" })
+  })
+
+  it("정적 사이트맵에 noindex 경로나 PDF 파일 경로가 섞이지 않는다", () => {
+    for (const forbidden of [
+      "/products/1786",
+      "/search",
+      "/basket",
+      "/settings",
+      "/seasonal/my-table",
+      "/baby-food",
+    ]) {
+      expect(paths).not.toContain(forbidden)
+    }
+    expect(paths.some((path) => path.endsWith("/a4"))).toBe(false)
   })
 
   it("정적 생성되는 상세 페이지를 모두 담는다", () => {

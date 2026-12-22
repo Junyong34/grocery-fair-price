@@ -9,8 +9,20 @@ import { MONTHLY_INGREDIENT_CATEGORIES } from "@workspace/seasonal/data/ingredie
 import { MONTHS } from "@workspace/seasonal/data/months"
 import { SEASONS } from "@workspace/seasonal/data/seasons"
 
+import type { ManifestEntry } from "@workspace/seasonal/print/edition"
+import { calendarPreview } from "@workspace/seasonal/print/listing"
+
 import { DOWNLOADS } from "@/shared/downloads-manifest"
 import { routes } from "@/shared/routes"
+
+/** 다운로드 목록의 사이트맵 항목. 최신 게시 연도 달력 미리보기가 있으면 이미지로 알린다. */
+export function downloadsSitemapEntry(editions: readonly ManifestEntry[]): SitemapEntry {
+  const preview = calendarPreview(editions)
+  return {
+    path: routes.seasonal.downloads,
+    ...(preview && { images: [preview.thumbnail.path] }),
+  }
+}
 
 /** sitemap의 한 줄. 경로는 routes로 만든 상대 경로이고, sitemap.ts가 절대 주소로 바꾼다. */
 export type SitemapEntry = {
@@ -35,7 +47,7 @@ export const SEO_PAGES: Readonly<Record<string, () => readonly SitemapEntry[]>> 
   "/seasonal/months": () => [{ path: routes.seasonal.months }],
   "/seasonal/months/[month]": () => MONTHS.map((month) => ({ path: routes.seasonal.month(month) })),
   "/seasonal/seasons": () => [{ path: routes.seasonal.seasons }],
-  "/seasonal/downloads": () => [{ path: routes.seasonal.downloads }],
+  "/seasonal/downloads": () => [downloadsSitemapEntry(DOWNLOADS.editions)],
   "/baby-food/pairings": () => [{ path: routes.babyFood.pairings }],
   // 재료별 궁합. 관계가 적은 재료는 페이지만 두고 noindex라 펼치지 않는다(isPairingPageIndexable).
   "/baby-food/pairings/[ingredient]": () => INDEXABLE_PAIRINGS.map(({ id }) => ({ path: routes.babyFood.ingredient(id) })),

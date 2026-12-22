@@ -81,9 +81,11 @@ export function FruitsDashboard({
       <section className="fruits-grid-section" aria-labelledby="fruits-grid-title">
         <div className="fruits-grid-heading">
           <h2 id="fruits-grid-title">
-            {currentStageInfo
-              ? `${currentStageInfo.name}에 줄 수 있는 과일`
-              : "모든 과일"}
+            {currentStageInfo?.id === "4-5-months"
+              ? "시작 전 먼저 살펴보는 과일"
+              : currentStageInfo
+                ? `${currentStageInfo.name}에 줄 수 있는 과일`
+                : "모든 과일"}
           </h2>
           <span>{fruits.length}가지</span>
         </div>

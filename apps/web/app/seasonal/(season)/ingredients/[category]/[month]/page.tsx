@@ -6,6 +6,8 @@ import { MONTHS } from "@workspace/seasonal/data/months"
 import { IngredientMonthView } from "@/features/seasonal/ingredients/ingredient-month-view"
 import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
+import { breadcrumb, JsonLd } from "@/shared/seo/json-ld"
+import { ingredientMonthSeo } from "@/shared/seo/titles"
 
 type Props = PageProps<"/seasonal/ingredients/[category]/[month]">
 
@@ -24,8 +26,7 @@ export async function generateMetadata({ params }: Props) {
   if (!group || !value) notFound()
 
   return createMetadata({
-    title: `${value}월 ${group.title}`,
-    description: `${value}월에 제철인 ${group.label === "수산" ? "수산물" : group.label}과 각 식재료의 제철 기간을 확인하세요.`,
+    ...ingredientMonthSeo(group, value),
     path: routes.seasonal.ingredientMonth(group.slug, value),
   })
 }
@@ -40,5 +41,19 @@ export default async function Page({ params }: Props) {
   const value = MONTHS.find((candidate) => String(candidate) === month)
   if (!group || !value) notFound()
 
-  return <IngredientMonthView category={group} month={value} />
+  return (
+    <>
+      <JsonLd
+        data={breadcrumb([
+          { name: "제철 음식 달력", path: routes.seasonal.root },
+          { name: "제철 식재료", path: routes.seasonal.ingredients },
+          {
+            name: `${value}월 ${group.title}`,
+            path: routes.seasonal.ingredientMonth(group.slug, value),
+          },
+        ])}
+      />
+      <IngredientMonthView category={group} month={value} />
+    </>
+  )
 }

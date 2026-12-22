@@ -2,7 +2,27 @@ import { describe, expect, it } from "vitest"
 
 import { DOWNLOADS_COPY } from "../data/copy"
 import type { ManifestEntry } from "./edition"
-import { attachmentDisposition, calendarPreview, defaultDownloadYear, downloadFileName, editionMeta, editionName, editionsOfYear, editionYears, featuredEdition, megabytes, replacementFor, resolveDownload, shelvesOf, yearChoices, yearlessEditions } from "./listing"
+import {
+  attachmentDisposition,
+  calendarPreview,
+  defaultDownloadYear,
+  downloadFileName,
+  editionDisplayTitle,
+  editionMeta,
+  editionName,
+  editionsOfYear,
+  editionYears,
+  featuredEdition,
+  latestCalendarSummary,
+  megabytes,
+  primaryThumbnail,
+  relatedEditions,
+  replacementFor,
+  resolveDownload,
+  shelvesOf,
+  yearChoices,
+  yearlessEditions,
+} from "./listing"
 
 const entry = (id: string, kind: ManifestEntry["kind"], extra: Partial<ManifestEntry> = {}): ManifestEntry => ({
   id,
@@ -71,6 +91,15 @@ describe("defaultDownloadYear", () => {
   it("11월이 되어도 다음 해 달력이 아직 게시되지 않았으면 올해를 고른다", () => {
     expect(defaultDownloadYear({ year: 2026, month: 11, day: 1 }, [2028, 2026])).toBe(2026)
   })
+
+  it("올해가 게시 목록에 없으면 가장 최신 게시 연도로 폴백한다", () => {
+    expect(defaultDownloadYear({ year: 2026, month: 5, day: 1 }, [2027])).toBe(2027)
+    expect(defaultDownloadYear({ year: 2026, month: 5, day: 1 }, [2025, 2024])).toBe(2025)
+  })
+
+  it("게시 연도가 하나도 없으면 오늘 연도를 돌려준다", () => {
+    expect(defaultDownloadYear({ year: 2026, month: 5, day: 1 }, [])).toBe(2026)
+  })
 })
 
 describe("editionsOfYear", () => {
@@ -109,6 +138,118 @@ describe("editionName", () => {
 
   it("제목이 모두 종류 이름과 겹쳐도 종류 이름은 남는다", () => {
     expect(editionName({ kind: "monthly", title: "월간 달력" })).toBe("월간 달력")
+  })
+})
+
+describe("editionDisplayTitle", () => {
+  it.each([
+    { kind: "year-sheet" as const, title: "2027년 제철 해산물 달력" },
+    { kind: "month-poster" as const, title: "과일·채소 월별 제철 포스터" },
+    { kind: "baby-food-pairings" as const, title: "이유식 궁합표" },
+    { kind: "year-sheet" as const, title: "2027년 연간 달력 한 장" },
+    { kind: "monthly" as const, title: "2027년 크림색 월간 달력" },
+    { kind: "baby-food-fruits" as const, title: "아기 월령별 과일시기 도감" },
+  ])("제목($title)이 이미 종류 핵심 단어를 담으면 그대로 쓴다", (edition) => {
+    expect(editionDisplayTitle(edition)).toBe(edition.title)
+  })
+
+  it("짧은 제목은 editionName으로 폴백한다", () => {
+    expect(editionDisplayTitle({ kind: "monthly", title: "2027 크림" })).toBe("2027 크림 월간 달력")
+    expect(editionDisplayTitle({ kind: "month-poster", title: "열두 달" })).toBe("열두 달 월별 제철 포스터")
+  })
+})
+
+describe("latestCalendarSummary", () => {
+  it("게시 에디션이 없거나 연도 없는 자료만 있으면 undefined다", () => {
+    expect(latestCalendarSummary([])).toBeUndefined()
+    expect(latestCalendarSummary([entry("poster", "month-poster"), entry("pair", "baby-food-pairings")])).toBeUndefined()
+  })
+
+  it("월간만 있을 때와 연간만 있을 때를 각각 집계한다", () => {
+    expect(latestCalendarSummary([entry("m1", "monthly", { year: 2027 }), entry("m2", "monthly", { year: 2027 })])).toEqual({
+      year: 2027,
+      monthlyCount: 2,
+      yearSheetCount: 0,
+      totalCount: 2,
+    })
+    expect(latestCalendarSummary([entry("y1", "year-sheet", { year: 2027 })])).toEqual({
+      year: 2027,
+      monthlyCount: 0,
+      yearSheetCount: 1,
+      totalCount: 1,
+    })
+  })
+
+  it("두 해가 함께 있으면 최신 게시 연도만 집계하고, 새해 게시·철회에 따라 연도가 바뀐다", () => {
+    const oldYear = [entry("m26", "monthly", { year: 2026 }), entry("y26", "year-sheet", { year: 2026 })]
+    const withNewYear = [...oldYear, entry("m27", "monthly", { year: 2027 }), entry("p", "season-poster")]
+
+    expect(latestCalendarSummary(oldYear)).toEqual({ year: 2026, monthlyCount: 1, yearSheetCount: 1, totalCount: 2 })
+    expect(latestCalendarSummary(withNewYear)).toEqual({ year: 2027, monthlyCount: 1, yearSheetCount: 0, totalCount: 1 })
+    expect(latestCalendarSummary(withNewYear.filter((item) => item.year !== 2027))).toEqual({
+      year: 2026,
+      monthlyCount: 1,
+      yearSheetCount: 1,
+      totalCount: 2,
+    })
+  })
+})
+
+describe("primaryThumbnail", () => {
+  const cover = { path: "/downloads/cover.webp", width: 480, height: 679 }
+  const monthPage = { path: "/downloads/month.webp", width: 480, height: 679 }
+
+  it("월간 달력은 두 번째 썸네일이 있으면 index 1, 하나뿐이면 index 0을 반환한다", () => {
+    expect(primaryThumbnail({ kind: "monthly", thumbnails: [cover, monthPage] })).toEqual({ thumbnail: monthPage, index: 1 })
+    expect(primaryThumbnail({ kind: "monthly", thumbnails: [cover] })).toEqual({ thumbnail: cover, index: 0 })
+  })
+
+  it("연간·포스터 등은 두 번째 썸네일이 있어도 index 0을 반환한다", () => {
+    expect(primaryThumbnail({ kind: "year-sheet", thumbnails: [cover, monthPage] })).toEqual({ thumbnail: cover, index: 0 })
+    expect(primaryThumbnail({ kind: "month-poster", thumbnails: [cover, monthPage] })).toEqual({ thumbnail: cover, index: 0 })
+  })
+
+  it("썸네일이 없으면 undefined를 반환한다", () => {
+    expect(primaryThumbnail({ kind: "monthly", thumbnails: [] })).toBeUndefined()
+    expect(primaryThumbnail({ kind: "year-sheet", thumbnails: [] })).toBeUndefined()
+  })
+})
+
+describe("relatedEditions", () => {
+  it("연도가 있는 에디션은 같은 연도+같은 종류 → 같은 연도 다른 종류 → 다른 연도 같은 종류 → 나머지(shelvesOf 순서)로 정렬하고 자신은 제외한다", () => {
+    const current = entry("m27-a", "monthly", { year: 2027 })
+    const sameYearSameKind = entry("m27-b", "monthly", { year: 2027 })
+    const sameYearOtherKind = entry("y27", "year-sheet", { year: 2027 })
+    const otherYearSameKind = entry("m26", "monthly", { year: 2026 })
+    const otherYearOtherKind = entry("y26", "year-sheet", { year: 2026 })
+    const seasonPoster = entry("sp", "season-poster")
+    const monthPoster = entry("mp", "month-poster")
+
+    const editions = [monthPoster, otherYearOtherKind, seasonPoster, otherYearSameKind, current, sameYearOtherKind, sameYearSameKind]
+    expect(relatedEditions(current, editions).map((item) => item.id)).toEqual([
+      "m27-b",
+      "y27",
+      "m26",
+      "y26",
+      "sp",
+      "mp",
+    ])
+  })
+
+  it("연도가 없는 에디션은 같은 종류 → 나머지(shelvesOf 순서)로 정렬하고 자신은 제외한다", () => {
+    const current = entry("sp-a", "season-poster")
+    const sameKind = entry("sp-b", "season-poster")
+    const monthly = entry("m27", "monthly", { year: 2027 })
+    const monthPoster = entry("mp", "month-poster")
+    const pairings = entry("bp", "baby-food-pairings")
+
+    const editions = [pairings, monthPoster, current, monthly, sameKind]
+    expect(relatedEditions(current, editions).map((item) => item.id)).toEqual([
+      "sp-b",
+      "m27",
+      "mp",
+      "bp",
+    ])
   })
 })
 

@@ -1,6 +1,6 @@
 import { DOWNLOADS_COPY } from "@workspace/seasonal/data/copy"
 import type { ManifestEntry } from "@workspace/seasonal/print/edition"
-import { editionMeta, editionName } from "@workspace/seasonal/print/listing"
+import { editionDisplayTitle, editionMeta } from "@workspace/seasonal/print/listing"
 import { PRINT_KIND_LABELS } from "@workspace/seasonal/print/spec"
 
 import { EditionThumbnail, ThumbnailMat } from "@/shared/downloads/edition-thumbnail"
@@ -11,7 +11,7 @@ import { EditionActions } from "./edition-actions"
  * title을 넘기면 그 제목을 쓴다(전체 페이지의 h1). 시트는 시트 제목 줄이 제목을 보여 준다. 종류는 위의 표시가 보여 줘서 제목에 붙이지 않는다.
  */
 export function EditionDetail({ edition, title, placement }: { edition: ManifestEntry; title?: React.ReactNode; placement: "sheet" | "page" }) {
-  const name = editionName(edition)
+  const name = editionDisplayTitle(edition)
   return (
     <div className="flex flex-col gap-5">
       {edition.thumbnails.length > 0 && (

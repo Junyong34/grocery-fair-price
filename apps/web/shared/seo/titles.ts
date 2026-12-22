@@ -2,6 +2,7 @@
 // 제목은 사람들이 실제로 치는 검색어 모양으로 쓴다("대게 제철 시기", "3월 제철 음식"). 꼬리 " | 장볼날"은 루트 레이아웃 template이 붙인다.
 // 설명은 페이지마다 달라야 하므로 그 페이지에만 있는 품종·음식 이름을 넣는다. 근거: .scratch/seo/spec.md "검색어에 맞춘 제목"
 
+import { withJosa } from "@workspace/price/copy"
 import { monthDay, won } from "@workspace/price/format"
 import type { ProductDetail } from "@workspace/price/types"
 import { explainVerdict, type VerdictSubject } from "@workspace/price/verdict-copy"
@@ -9,13 +10,15 @@ import { SEASON_COPY } from "@workspace/seasonal/data/copy"
 import { dishNames } from "@workspace/seasonal/data/dishes"
 import { type Festival, festivalOf, festivalsWithFood } from "@workspace/seasonal/data/festivals"
 import { FOOD_CONTENT } from "@workspace/seasonal/data/food-content.generated"
-import { type Food, foodsInMonth, foodsInSeasonWith } from "@workspace/seasonal/data/foods"
+import { type Food, type FoodCategory, foodsInMonth, foodsInSeasonWith } from "@workspace/seasonal/data/foods"
 import { monthHighlights, seasonHighlights } from "@workspace/seasonal/data/featured-foods"
+import type { BabyFruitStageId } from "@workspace/seasonal/data/infant-fruits"
 import { type PairingRow, pairingDisplayName } from "@workspace/seasonal/data/infant-pairings"
 import { sashimiInMonth } from "@workspace/seasonal/data/sashimi"
 import { formatSeasonMonths } from "@workspace/seasonal/data/months"
 import type { Season } from "@workspace/seasonal/data/seasons"
-import type { PrintKind } from "@workspace/seasonal/print/spec"
+import type { ManifestEntry } from "@workspace/seasonal/print/edition"
+import { editionDisplayTitle, latestCalendarSummary } from "@workspace/seasonal/print/listing"
 
 export type PageSeo = { title: string; description: string }
 
@@ -66,26 +69,105 @@ export function babyFoodFruitsStageSeo(
   monthRange: string,
   subTitle: string,
   fruitNames: readonly string[],
+  stageId?: BabyFruitStageId,
 ): PageSeo {
+  if (stageId === "4-5-months") {
+    return {
+      title: `${monthRange} 아기 과일 안내 · 시작 전 확인할 점`,
+      description: `${monthRange} ${subTitle}는 과일보다 쌀·고기·채소와 이유식 시작 시기를 먼저 확인하는 때예요. 만 6개월 전후 시작 전 주의사항과 손질 기준을 안내해요.`,
+    }
+  }
   return {
     title: `${monthRange} 아기 과일 시기 · ${subTitle} 추천 과일과 안전 손질법`,
-    description: `${monthRange}(${subTitle}) 아기가 먹을 수 있는 ${firstThree(fruitNames)} 등 과일 ${fruitNames.length}가지. 최신 소아과학 지침에 맞춘 조리/손질법과 질식 예방 수칙을 확인하세요.`,
+    description:
+      fruitNames.length === 0
+        ? `${monthRange}(${subTitle}) 아기 과일 안내. 월령별 조리·손질법과 질식 예방 수칙을 확인하세요.`
+        : `${monthRange}(${subTitle}) 아기가 먹을 수 있는 ${firstThree(fruitNames)} 과일 ${fruitNames.length}가지. 월령별 조리·손질법과 질식 예방 수칙을 확인하세요.`,
   }
 }
 
-/** 무료 PDF를 찾는 검색의 입구. 연도는 개별 인쇄물에서 안내한다. */
-export function downloadsSeo(): PageSeo {
+/** 무료 PDF를 찾는 검색의 입구. 최신 게시 연도의 달력 구성을 함께 안내한다. */
+export function downloadsSeo(editions: readonly ManifestEntry[]): PageSeo {
+  const summary = latestCalendarSummary(editions)
+  if (!summary) {
+    return {
+      title: "제철·이유식 인쇄 자료 무료 다운로드 · A4 PDF",
+      description:
+        "제철 음식 포스터, 이유식 궁합표와 월령별 과일 도감 무료 다운로드. 미리보기를 확인하고 회원가입 없이 A4 PDF를 받아 보세요.",
+    }
+  }
+  if (summary.monthlyCount > 0 && summary.yearSheetCount > 0) {
+    return {
+      title: `${summary.year}년 제철달력 무료 다운로드 · 월간·연간 A4 PDF`,
+      description: `${summary.year}년 제철 음식 달력을 A4 PDF로 무료로 받으세요. 월간 ${summary.monthlyCount}종과 한 장짜리 연간 ${summary.yearSheetCount}종을 미리 보고 회원가입 없이 인쇄할 수 있어요.`,
+    }
+  }
+  if (summary.monthlyCount > 0) {
+    return {
+      title: `${summary.year}년 제철달력 무료 다운로드 · 월간 A4 PDF`,
+      description: `${summary.year}년 제철 음식 월간 달력 ${summary.monthlyCount}종을 A4 PDF로 무료로 받으세요. 미리보기를 확인하고 회원가입 없이 인쇄할 수 있어요.`,
+    }
+  }
   return {
-    title: "제철 달력·포스터·이유식 자료 무료 다운로드 · A4 PDF",
-    description: "월간·연간 제철 달력, 제철 음식 포스터, 이유식 궁합표와 월령별 과일 도감 무료 다운로드. 자료별 미리보기를 확인하고 회원가입 없이 A4 PDF를 받아 보세요.",
+    title: `${summary.year}년 제철달력 무료 다운로드 · 연간 한 장 A4 PDF`,
+    description: `${summary.year}년 제철 음식 연간 달력 ${summary.yearSheetCount}종을 A4 PDF로 무료로 받으세요. 한 장 미리보기를 확인하고 회원가입 없이 인쇄할 수 있어요.`,
   }
 }
 
-/** 달력·포스터 이름에 제철이 빠졌으면 검색 제목에 덧붙인다. */
-export function editionSeoTitle(name: string, kind: PrintKind): string {
-  const isBabyFood = kind === "baby-food-pairings" || kind === "baby-food-fruits"
-  const prefix = isBabyFood || name.includes("제철") ? "" : "제철 음식 "
-  return `${prefix}${name} PDF 무료 다운로드`
+/** 연도·종류·검수한 제목으로 검색 제목을 합성한다. */
+export function editionSeoTitle(edition: Pick<ManifestEntry, "kind" | "title" | "year">): string {
+  if (edition.kind === "monthly" && edition.year !== undefined) {
+    const skip = new Set([`${edition.year}년`, "제철", "음식", "월간", "달력"])
+    const qualifier = edition.title
+      .split(/\s+/)
+      .filter((token) => token.length > 0 && !skip.has(token))
+      .join(" ")
+    return qualifier
+      ? `${edition.year}년 월간 제철달력 무료 PDF · ${qualifier}`
+      : `${edition.year}년 월간 제철달력 무료 PDF`
+  }
+
+  if (edition.kind === "year-sheet" && edition.year !== undefined) {
+    const skip = new Set([`${edition.year}년`, "연간", "달력", "한", "장", "제철", "음식"])
+    const topic = edition.title
+      .split(/\s+/)
+      .filter((token) => token.length > 0 && !skip.has(token))
+      .join(" ")
+    if (!topic) {
+      return `${edition.year}년 제철 음식 달력 한 장 무료 다운로드`
+    }
+    return edition.title.includes("제철")
+      ? `${editionDisplayTitle(edition)} 무료 PDF`
+      : `${edition.year}년 제철 ${topic} 달력 무료 PDF`
+  }
+
+  const display = editionDisplayTitle(edition)
+  const isBabyFood = edition.kind === "baby-food-pairings" || edition.kind === "baby-food-fruits"
+  const prefix = isBabyFood || display.includes("제철") ? "" : "제철 음식 "
+  return `${prefix}${display} PDF 무료 다운로드`
+}
+
+/** 인쇄물 상세 페이지 메타데이터. */
+export function editionSeo(
+  edition: Pick<ManifestEntry, "kind" | "title" | "description" | "pages" | "year">,
+): PageSeo {
+  const display = editionDisplayTitle(edition)
+  return {
+    title: editionSeoTitle(edition),
+    description: `${display} 무료 다운로드. ${edition.description} A4 PDF ${edition.pages}쪽을 회원가입 없이 내려받아 인쇄하세요.`,
+  }
+}
+
+/** 월별 식재료 카테고리 페이지(/seasonal/ingredients/[category]/[month]). */
+export function ingredientMonthSeo(
+  group: { label: FoodCategory; title: string },
+  month: number,
+): PageSeo {
+  const noun = group.label === "수산" ? "수산물" : group.label
+  return {
+    title: `${month}월 ${group.title}`,
+    description: `${month}월에 제철인 ${withJosa(noun, "와/과")} 각 식재료의 제철 기간을 확인하세요.`,
+  }
 }
 
 /** 설명에 넣을 품종 이름 목록. "냉이·달래·주꾸미" */

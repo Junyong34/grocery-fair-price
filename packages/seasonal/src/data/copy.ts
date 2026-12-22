@@ -197,9 +197,33 @@ export function hashString(value: string): number {
 /** 인쇄 자료 PDF 내려받기 화면(/seasonal/downloads). */
 export const DOWNLOADS_COPY = {
   title: "제철·이유식 인쇄 자료",
+  yearTitle: (year: number) => `${year}년 제철달력 무료 다운로드`,
   intro: "제철 음식을 담은 달력과 포스터, 이유식 궁합표와 과일 도감을 모았어요. 용지 방향과 쪽 수를 확인하고 필요한 자료를 골라 보세요.",
+  yearIntro: (summary: { year: number; monthlyCount: number; yearSheetCount: number }) => {
+    if (summary.monthlyCount > 0 && summary.yearSheetCount > 0) {
+      return `한 달씩 붙여 두려면 월간 달력 ${summary.monthlyCount}종 중에서, 열두 달을 한눈에 보려면 한 장짜리 연간 달력 ${summary.yearSheetCount}종 중에서 고르세요. 모두 회원가입 없이 무료로 받을 수 있어요.`
+    }
+    if (summary.monthlyCount > 0) {
+      return `한 달씩 붙여 두고 볼 수 있는 ${summary.year}년 월간 달력 ${summary.monthlyCount}종을 모았어요. 모두 회원가입 없이 무료로 받을 수 있어요.`
+    }
+    if (summary.yearSheetCount > 0) {
+      return `열두 달을 한눈에 볼 수 있는 한 장짜리 ${summary.year}년 연간 달력 ${summary.yearSheetCount}종을 모았어요. 모두 회원가입 없이 무료로 받을 수 있어요.`
+    }
+    return "제철 음식을 담은 달력과 포스터, 이유식 궁합표와 과일 도감을 모았어요. 회원가입 없이 무료로 내려받을 수 있어요."
+  },
   free: "회원가입 없이 무료로 내려받을 수 있어요.",
   format: "A4 PDF 무료 다운로드",
+  nav: {
+    label: "자료 바로가기",
+    calendars: "달력 보기",
+    posters: "제철 음식 포스터",
+    babyFood: "이유식 자료",
+    guide: "인쇄 방법",
+  },
+  yearSectionTitle: (year: number) => `${year}년 제철 달력`,
+  otherYearSummary: (year: number, count: number) => `${year}년 달력 보기 (${count}종)`,
+  latestYearNotice: (year: number) => `${year}년 새 달력도 나와 있어요.`,
+  latestYearAction: (year: number) => `${year}년 달력 보기`,
   sections: {
     calendars: { title: "제철 달력", description: "연도를 고르고 월간 달력이나 한 장짜리 연간 달력을 비교해 보세요." },
     posters: { title: "제철 음식 포스터", description: "달마다, 계절마다 제철인 음식을 그림으로 볼 수 있어요." },
@@ -256,6 +280,8 @@ export const DOWNLOADS_COPY = {
   entry: {
     title: "제철 달력·포스터·이유식 자료",
     hint: "집에서 인쇄할 수 있는 무료 A4 PDF",
+    calendarTitle: (year: number) => `${year}년 제철달력 무료 PDF`,
+    calendarHint: "월간·연간 A4 PDF · 무료 인쇄 자료",
   },
 } as const
 

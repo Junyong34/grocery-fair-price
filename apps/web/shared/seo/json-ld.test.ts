@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { breadcrumb, organization, serializeJsonLd, website } from "./json-ld"
+import { breadcrumb, organization, serializeJsonLd, webPageWithPrimaryImage, website } from "./json-ld"
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -34,6 +34,19 @@ describe("빌더", () => {
         { "@type": "ListItem", position: 1, name: "장볼날", item: "https://example.com/" },
         { "@type": "ListItem", position: 2, name: "3월 제철 음식", item: "https://example.com/seasonal/months/3" },
       ],
+    })
+  })
+
+  it("webPageWithPrimaryImage는 절대 URL의 대표 이미지를 담는다", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com")
+    expect(webPageWithPrimaryImage("/seasonal/downloads", "/downloads/year-sheet-2/thumb-1.webp")).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      url: "https://example.com/seasonal/downloads",
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        contentUrl: "https://example.com/downloads/year-sheet-2/thumb-1.webp",
+      },
     })
   })
 })
