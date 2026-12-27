@@ -82,7 +82,7 @@
 3. 측정 ID를 운영 환경 변수 `GA_MEASUREMENT_ID`에 넣는다(로컬 확인은 루트 `.env`).
 4. 관리 → 데이터 설정 → 데이터 수집: Google 신호 데이터 **끔**.
 5. 관리 → 데이터 설정 → 데이터 보존: **14개월**(`/privacy`와 같은 값. 바꾸면 `privacy-content.ts`의 `ANALYTICS_RETENTION`도).
-6. 관리 → 맞춤 정의 → 맞춤 측정기준(범위: 이벤트): `REGISTERED_PARAMS`의 다섯 개(`edition_id`, `edition_kind`, `paper`, `placement`, `method`).
+6. 관리 → 맞춤 정의 → 맞춤 측정기준(범위: 이벤트): `REGISTERED_PARAMS`의 열 개(`edition_id`, `edition_kind`, `paper`, `placement`, `method`, `promo_id`, `item_count`, `variety_id`, `position`, `calc_result`).
 
 ## 확인
 

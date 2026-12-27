@@ -40,3 +40,7 @@ Blocked by: 03
 
 확인하지 못한 것
 - `GA_DEBUG=true` 개발 서버로 DebugView · 네트워크 요청에서 매개변수 값을 보지 못했다. 같은 폴더에 dev 서버가 이미 떠 있어(다른 세션 소유) 두 번째를 띄울 수 없었다. 값은 타입이 막는다. 실제 값은 05에서 실시간 보고서로 본다.
+
+2026-12-27 남은 확인(`GA_DEBUG=true` 개발 서버, 시험 데이터 8개, `window.dataLayer`를 읽음)
+- 375 · 1280 모두 `price_cheap_view { item_count: 8 }` 한 번, 펼친 뒤 7번째 타일 클릭에 `price_cheap_click { variety_id: "walnut", position: 7 }` 한 번. 담기는 세지 않는다.
+- GA로 나가는 네트워크 요청과 DebugView는 보지 못했다(GA 스크립트를 막고 확인). GA에 실제로 들어오는지는 05에서 본다.
