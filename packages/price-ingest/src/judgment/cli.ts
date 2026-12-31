@@ -23,7 +23,7 @@ const DRY_RUN = Symbol("dry-run")
 
 export const KEEP_BATCHES = 7
 export const MIN_KEEP_RATIO = 0.8
-// 참가격 판매가는 보존 기간(6 조사일) 안의 가장 최근 조사일만 붙인다
+// 참가격 판매가는 보존 기간(4 조사일) 안의 가장 최근 조사일만 붙인다
 const SHELF_DAYS = 42
 
 type Key = { variety_id: number; spec_id: number; day: string }

@@ -237,8 +237,8 @@ describe("시세 요약 보존 정리 (182일 지나면 national만, 3-9 보관 
   })
 })
 
-describe("보존 기간 정리 (KAMIS 90일, 참가격 6 조사일)", () => {
-  test("90일이 지난 KAMIS 관측값만 지운다. 참가격은 조사일이 6개 미만이라 남는다", async () => {
+describe("보존 기간 정리 (KAMIS 90일, 참가격 4 조사일)", () => {
+  test("90일이 지난 KAMIS 관측값만 지운다. 참가격은 조사일이 4개 미만이라 남는다", async () => {
     await inRollback(ingest, async (tx) => {
       const before = await tx`
         select si.source, count(*)::int as n from price.observation o
@@ -272,9 +272,9 @@ describe("보존 기간 정리 (KAMIS 90일, 참가격 6 조사일)", () => {
     })
   })
 
-  test("참가격은 최근 6 조사일보다 오래된 날만 지운다", async () => {
+  test("참가격은 최근 4 조사일보다 오래된 날만 지운다", async () => {
     await inRollback(admin, async (tx) => {
-      // 같은 행을 격주 금요일로 복제해 조사일 9개를 만든다 (소유자 접속, 롤백). 오래된 3개가 지워진다.
+      // 같은 행을 격주 금요일로 복제해 조사일 9개를 만든다 (소유자 접속, 롤백). 오래된 5개가 지워진다.
       await tx`
         insert into price.observation
         select o.source_item_id, (o.obs_date + (14 * g))::date, o.place_id, o.price_tier, o.obs_kind, o.product_id,
@@ -292,12 +292,12 @@ describe("보존 기간 정리 (KAMIS 90일, 참가격 6 조사일)", () => {
         from price.product_daily_summary s cross join generate_series(1, 8) g`
       const [oldest] = await tx`select count(*)::int as n from price.observation o join price.source_item si
                                 on si.id = o.source_item_id
-                                where si.source = 'chamga' and o.obs_date < date '2026-09-25' + 14 * 3`
+                                where si.source = 'chamga' and o.obs_date < date '2026-09-25' + 14 * 5`
       const result = await tx`select source, deleted::int from price.purge_expired_observations('2027-01-31')`
       expect(result.find((r) => r.source === "chamga")).toEqual({ source: "chamga", deleted: oldest!.n })
       const [left] = await tx`select count(distinct o.obs_date)::int as n from price.observation o
                               join price.source_item si on si.id = o.source_item_id where si.source = 'chamga'`
-      expect(left!.n).toBe(6)
+      expect(left!.n).toBe(4)
     })
   })
 })

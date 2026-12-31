@@ -184,7 +184,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <p>가격 한 건 = 한 줄. 단위 환산, 품종 매핑, 행사 표시를 마친 값</p>
       <dl>
         <dt>어디</dt><dd>Postgres 스키마 <code>price</code>의 <code>observation</code></dd>
-        <dt>보관</dt><dd>KAMIS 90일, 참가격 6 조사일, 축평원 영구</dd>
+        <dt>보관</dt><dd>KAMIS 90일, 참가격 4 조사일, 축평원 영구</dd>
         <dt>공개</dt><dd>웹앱도 읽지 않음. 쓰기는 <code>ingest_writer</code> 롤만</dd>
       </dl>
     </div>
@@ -305,7 +305,7 @@ flowchart LR
         <tr><td class="col">자연키</td><td>조사일, 구분, 부류, 품목, 품종, 등급, 시군구, 시장</td><td>축종, 품목코드, 구분명, 기준일</td><td>조사일, 점포, 상품</td></tr>
         <tr><td class="col">관측 단위</td><td>조사 시장 48곳 (실명 전통시장 16, 대형유통 32). 축산은 시도·전국만</td><td>전국 평균 (시도 17개는 원본에만)</td><td>점포 약 450곳</td></tr>
         <tr><td class="col">주기</td><td>평일. 축산은 매일</td><td>매일, 주말 포함</td><td>격주 금요일, 등록은 2일 전~7일 뒤</td></tr>
-        <tr><td class="col">DB 보관</td><td>관측값 90일, 집계 영구</td><td>영구</td><td>점포별 6 조사일, 상품 집계 영구</td></tr>
+        <tr><td class="col">DB 보관</td><td>관측값 90일, 집계 영구</td><td>영구</td><td>점포별 4 조사일, 상품 집계 영구</td></tr>
         <tr><td class="col">특이점</td><td>과거 행이 나중에 다시 등록됨 → <code>observation_revision</code></td><td>KAMIS 축산과 같은 값. 겹치는 조합은 축평원이 대표</td><td>점포 ID가 바뀌기도 함 → <code>store_link</code></td></tr>
       </tbody>
     </table>
@@ -820,7 +820,7 @@ erDiagram
       <thead><tr><th>데이터</th><th>DB에 두는 기간</th><th>용량 (추정)</th><th>그 뒤에는</th></tr></thead>
       <tbody>
         <tr><td><span class="src k">KAMIS</span> 시장별 관측값</td><td>최근 90일</td><td>약 75MB</td><td>시장 유형별·품종별 집계로 영구. 시장 하나의 추이는 90일까지. 5년 백필은 세션 임시 표를 거쳐 집계와 최근 90일만 남김</td></tr>
-        <tr><td><span class="src c">참가격</span> 점포별 관측값</td><td>최근 6 조사일 (약 12주)</td><td>약 90~150MB</td><td>상품별 집계로 영구</td></tr>
+        <tr><td><span class="src c">참가격</span> 점포별 관측값</td><td>최근 4 조사일 (약 8주)</td><td>약 60~100MB</td><td>상품별 집계로 영구</td></tr>
         <tr><td><span class="src e">축평원</span> 관측값·평년</td><td>영구</td><td>약 15~18MB (5년)</td><td>-</td></tr>
         <tr><td>집계 (<code>daily_quote</code> 등)</td><td>영구</td><td><code>daily_quote</code> 약 200MB (5년) + 연 40MB, 평년·상품 집계 연 약 50MB</td><td>-</td></tr>
         <tr><td>평소가 (<code>usual_price</code>)</td><td>영구</td><td>연 약 8만 행, 약 23MB</td><td>화면에 필요한 날짜만 두면 줄어듦</td></tr>
@@ -829,7 +829,7 @@ erDiagram
       </tbody>
     </table>
   </div>
-  <p class="caption">행당 크기는 2026-10-21 로컬 실측값입니다 (표마다 1만·10만 행, <code>pg_total_relation_size</code>, 인덱스 포함): 관측값 KAMIS 216B, 참가격 185B(품종 매핑 뒤 220B), <code>daily_quote</code> 266B, <code>product_daily_summary</code> 175B, <code>reference_price</code> 208B, <code>usual_price</code> 291B. 집계가 어림(120~150B)의 약 두 배라 참가격 보관을 8에서 6 조사일로 줄였습니다. 다시 재려면 <code>pnpm --filter @workspace/price-db measure</code>.</p>
+  <p class="caption">행당 크기는 2026-10-21 로컬 실측값입니다 (표마다 1만·10만 행, <code>pg_total_relation_size</code>, 인덱스 포함): 관측값 KAMIS 216B, 참가격 185B(품종 매핑 뒤 220B), <code>daily_quote</code> 266B, <code>product_daily_summary</code> 175B, <code>reference_price</code> 208B, <code>usual_price</code> 291B. 집계가 어림(120~150B)의 약 두 배라 참가격 보관을 8에서 6 조사일로, 2026-12-31 다시 4 조사일로 줄였습니다. 다시 재려면 <code>pnpm --filter @workspace/price-db measure</code>.</p>
 </section>
 
 <section>
@@ -840,13 +840,13 @@ erDiagram
     <div class="check"><input type="checkbox" id="c1"><label for="c1"><strong>세 층 구조</strong><span>원본은 Storage, 관측값과 집계는 Postgres, 화면은 집계만 읽음</span></label></div>
     <div class="check"><input type="checkbox" id="c2"><label for="c2"><strong>품종 중심 연결</strong><span>KAMIS·축평원은 원천 코드로, 참가격은 상품 ID를 거쳐 품종에 이어짐</span></label></div>
     <div class="check"><input type="checkbox" id="c3"><label for="c3"><strong>축산 대표 출처</strong><span>겹치는 조합은 축평원, KAMIS에만 있는 조합(1++, 계란 규격, 닭 호수)은 KAMIS</span></label></div>
-    <div class="check"><input type="checkbox" id="c4"><label for="c4"><strong>보관 기간</strong><span>KAMIS 90일, 참가격 6 조사일, 축평원·집계 영구, 참가격 원본 영구</span></label></div>
+    <div class="check"><input type="checkbox" id="c4"><label for="c4"><strong>보관 기간</strong><span>KAMIS 90일, 참가격 4 조사일, 축평원·집계 영구, 참가격 원본 영구</span></label></div>
     <div class="check"><input type="checkbox" id="c5"><label for="c5"><strong>기간이 있는 연결표</strong><span>상품 번호, 원천 코드 매핑, 점포 → 판매처는 기간별로 저장하고 겹침은 DB가 거부</span></label></div>
     <div class="check"><input type="checkbox" id="c6"><label for="c6"><strong>행사 3상태</strong><span>Y 행사, N 일반, 값 없음은 모름. 평소가에는 일반 가격만 사용</span></label></div>
     <div class="check"><input type="checkbox" id="c7"><label for="c7"><strong>판정 교체 방식</strong><span>새 판정을 다 만든 뒤 한 번에 교체. 실패하면 직전 판정 유지</span></label></div>
     <div class="check"><input type="checkbox" id="c11"><label for="c11"><strong>서버 전용 읽기</strong><span>표는 노출하지 않는 스키마 price. 웹앱 서버 컴포넌트가 web_reader 롤로 읽고, 수집은 ingest_writer 롤로 씀. 브라우저에는 Supabase 키 없음</span></label></div>
     <div class="check open"><input type="checkbox" id="c9"><label for="c9"><strong>아직 열림: 백업 추후</strong><span>주 1회 pg_dump는 정식 서비스 전으로 미룸. 그동안 운영자가 정한 매핑(원천 코드 매핑, 점포 → 판매처, 상품 → 품종 등)은 원본으로 되살릴 수 없음</span></label></div>
-    <div class="check open"><input type="checkbox" id="c10"><label for="c10"><strong>아직 열림: DB 용량</strong><span>실측 뒤 참가격을 6 조사일로 줄여도 1년차 465~525MB. 다음 순서: 평년·평소가를 화면이 쓰는 날짜만(약 −40MB), daily_quote의 sources 열 정리(약 −30MB), 그래도 부족하면 Pro 플랜</span></label></div>
+    <div class="check open"><input type="checkbox" id="c10"><label for="c10"><strong>아직 열림: DB 용량</strong><span>실측 뒤 참가격 6 조사일 기준 1년차 465~525MB였고, 2026-12-31 4 조사일로 더 줄임. 다음 순서: 평년·평소가를 화면이 쓰는 날짜만(약 −40MB), daily_quote의 sources 열 정리(약 −30MB), 그래도 부족하면 Pro 플랜</span></label></div>
   </div>
 </section>
 

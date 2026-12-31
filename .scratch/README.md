@@ -18,7 +18,7 @@ grep -rlE "^Status: (ready-for-agent|ready-for-human|needs-triage|needs-info|cla
 |---|---|---|
 | `unit-price-calculator/` | 단위가격 계산기 `/unit-price` (2026-12-05, 화면 구현 끝남) | 03 `ready-for-human`(`pnpm db:test`, 로컬 Docker DB 사용 불가), 06 `ready-for-human`(GA `calc_result` 등록 · 운영 확인), 07 `ready-for-human`(가격표시제 별표 2 원문 대조) |
 | `price-home-cheap-now/` | 시세 홈 "평소보다 싼 식재료" 섹션 (2026-12-04) | 05 `ready-for-human`(GA 등록 · 운영 확인) |
-| `catalog-scale/` | 시세 카탈로그를 수천 개 항목으로 넓히기 (ADR 0005) | 11 `ready-for-agent`(규격별 판정 후속), 02 `ready-for-human`, 12 · 13 `needs-triage`(12에 제철↔시세 링크 범위를 합침) |
+| `catalog-scale/` | 시세 카탈로그를 수천 개 항목으로 넓히기 (ADR 0005) | 11 `ready-for-agent`(규격별 판정 후속), 02 · 14 `ready-for-human`(14는 운영 적용과 압축), 12 · 13 `needs-triage`(12에 제철↔시세 링크 범위를 합침) |
 | `ingest-foundation/` | ① 수집 기반 | 04 · 05 `ready-for-agent`(축평원 실패 묶음 3개, 장애 처리 남은 칸) |
 | `ingest-schedule/` | 수집 일정과 감시 (wayfinder, `map.md`) | 08 · 09 `open` |
 | `seasonal-render-perf/` | 제철달력 렌더링 속도 | 14 `needs-triage`(가격 화면 첫 요청) |

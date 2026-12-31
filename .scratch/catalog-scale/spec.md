@@ -50,6 +50,7 @@ Status: needs-triage
 | [ingest-schedule/15](../ingest-schedule/issues/15-closeout.md) | 열흘 운영 결산, `claimed` 티켓 정리(ingest-foundation/03·04·07, ingest-schedule/12) | 에이전트, **완료 2026-11-09** |
 | [02](issues/02-supabase-pro-backup.md)                         | Pro 전환, 일일 백업 확인, 복구 연습 한 번                                           | 사람, **미룸** (DB가 찰 때)   |
 | [03](issues/03-db-size-watch.md)                               | DB 크기 감시와 400MB 알림 (`ingest-foundation/05`에서 떼어 옴)                      | 에이전트                      |
+| [14](issues/14-chamga-keep-4-days.md)                          | 참가격 관측값 6 → 4 조사일, `observation` 압축                                      | 에이전트, 운영 적용은 사람    |
 
 ### 1단계: 구조 (카탈로그를 DB로, 사람 대신 AI가 제안)
 
