@@ -9,12 +9,14 @@ import { Button } from "@workspace/ui/components/button"
 
 import { routes } from "@/shared/routes"
 
+import { monthImage, monthImageNames } from "@/shared/seo/search-images"
 import { DownloadsCard } from "@/shared/downloads/downloads-card"
 import { ThisYearMonthDaysCard } from "../components/month-days-card"
 import { ShareButton } from "@/shared/share-button"
 import { EatenInMonth } from "./eaten-summary"
 import { FoodCard } from "./food-card"
 import { FoodGrid, ViewSwitch } from "./food-grid"
+import { SearchImage } from "./search-image"
 
 const previous = (month: number) => (month === 1 ? 12 : month - 1)
 const next = (month: number) => (month === 12 ? 1 : month + 1)
@@ -59,6 +61,11 @@ export function MonthView({ month }: { month: Month }) {
           <EatenInMonth ids={foods.map((food) => food.id)} />
           가지
         </p>
+        {/* 모바일은 그림과 설명을 나란히, 데스크톱은 패널 폭에 맞춰 위아래로 둔다. */}
+        <div className="mt-2 flex items-center gap-3.5 lg:flex-col lg:items-stretch lg:gap-2">
+          <SearchImage image={monthImage(month)} className="w-[150px] shrink-0 lg:w-full" />
+          <p className="text-[13px] leading-relaxed break-keep text-stone">{MONTH_CATEGORY_COPY.imageCaption(month, monthImageNames(month))}</p>
+        </div>
         <hr className="my-2 hidden border-hairline lg:block" />
         <div className="hidden lg:block">{monthDays}</div>
         <div className="mt-2 hidden gap-2 lg:flex">

@@ -240,8 +240,8 @@ export function seasonalHomeSeo(): PageSeo {
 
 export function monthsIndexSeo(): PageSeo {
   return {
-    title: "월별 제철 음식",
-    description: "1월부터 12월까지 달마다 가장 맛있는 제철 식재료를 한눈에 보는 열두 달 제철 음식 타임라인.",
+    title: "월별 제철 달력 · 1월부터 12월까지 무료로 보기",
+    description: "1월부터 12월까지 제철 채소·과일·해산물을 그림으로 보는 무료 제철 달력. 회원가입 없이 달마다 뭐가 맛있는지 확인하고, A4 PDF 달력도 받아 보세요.",
   }
 }
 

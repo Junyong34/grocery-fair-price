@@ -1,14 +1,17 @@
 import Link from "next/link"
 
 import { PatternBackground } from "@workspace/ui/components/pattern-background"
-import { foodsInMonth } from "@workspace/seasonal/data/foods"
+import { MONTHS_INDEX_COPY } from "@workspace/seasonal/data/copy"
+import { FOODS, foodsInMonth } from "@workspace/seasonal/data/foods"
 import { MONTHS, type Month } from "@workspace/seasonal/data/months"
 
 import { DownloadsCard } from "@/shared/downloads/downloads-card"
 import { routes } from "@/shared/routes"
+import { YEAR_IMAGE } from "@/shared/seo/search-images"
 
 import { FoodImage } from "../components/food-image"
 import { MonthFoodFold } from "./month-food-fold"
+import { SearchImage } from "./search-image"
 import { ThisMonthTag } from "./this-month-tag"
 
 /**
@@ -29,8 +32,14 @@ export function MonthsIndex() {
         className="[mask-image:linear-gradient(to_bottom,transparent,black_96px)]"
       />
       <div className="mx-auto max-w-[1080px] px-[18px] pt-2 pb-8 lg:px-6 lg:pt-6">
-        <h1 className="sr-only">열두 달 제철</h1>
-        <DownloadsCard placement="months-index" className="mb-4 lg:mb-5 lg:max-w-[460px]" />
+        <header className="mb-4 flex flex-col gap-4 pt-3 lg:mb-6 lg:grid lg:grid-cols-[1fr_300px] lg:items-center lg:gap-x-10 lg:pt-0">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-heading text-[34px] leading-tight break-keep text-ink lg:text-[40px]">{MONTHS_INDEX_COPY.title}</h1>
+            <p className="text-[15px] leading-relaxed break-keep text-stone lg:max-w-[560px]">{MONTHS_INDEX_COPY.intro(FOODS.length)}</p>
+          </div>
+          <SearchImage image={YEAR_IMAGE} className="w-full max-w-[300px] max-lg:mx-auto lg:row-span-2" />
+          <DownloadsCard placement="months-index" className="lg:max-w-[460px]" />
+        </header>
         {/* items-start: 펼친 카드만 길어지고 같은 줄 카드는 늘어나지 않게 */}
         <ul className="grid grid-cols-2 items-start gap-2.5 lg:grid-cols-3 lg:gap-4">
           {MONTHS.map((month) => (

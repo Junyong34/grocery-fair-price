@@ -37,8 +37,17 @@ export const MONTH_CATEGORY_COPY = {
   heading: (month: number, category: FoodCategory) => `${month}월 제철 ${CATEGORY_WORDS[category].label}`,
   lead: (month: number, category: FoodCategory, names: readonly string[], n: number) =>
     `${month}월에 제철인 ${CATEGORY_WORDS[category].topic} ${names.join("·")}${n > names.length ? ` 등 ${n}가지예요.` : ` ${n}가지예요.`}`,
+  /** 대표 그림 옆 설명. names는 그림 속 품종 이름을 가운뎃점으로 이은 글. */
+  imageCaption: (month: number, names: string) => `${month}월 제철 음식으로 ${names} 등이 있어요.`,
   monthlyLink: (month: number, title: string) => `${month}월 ${title} 모아 보기`,
   sashimiLink: (month: number) => `${month}월 제철 회`,
+} as const
+
+/** 2b 월별 첫 화면의 제목과 첫 문단. count는 제철달력에 실린 품종 수. 제목은 검색어("월별 제철 달력") 모양으로 둔다. */
+export const MONTHS_INDEX_COPY = {
+  title: "월별 제철 달력",
+  intro: (count: number) =>
+    `1월부터 12월까지 제철 채소·과일·해산물 ${count}가지를 달마다 모은 무료 제철 달력이에요. 회원가입 없이 보고, 궁금한 달을 눌러 그달의 제철 음식을 모두 살펴보세요.`,
 } as const
 
 /** 달마다 한 줄 문구(2a 월 섹션, 2b 제목). 문구에 나오는 품종은 featured-foods.ts의 MONTH_NOTE_FOODS에 함께 적는다. */

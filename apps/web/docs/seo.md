@@ -68,6 +68,14 @@
 - 배포 후 Search Console에서 목록 주소와 상세 하나의 실제 HTML·canonical·색인 허용 여부를 검사하고 색인 생성을 요청한다. 네이버 서치어드바이저에서도 목록 URL의 수집을 요청한다.
 - 운영의 `SITE_INDEXABLE=true` 및 공개 도메인 설정은 위 운영 전환 절차대로 확인한다. 로컬 검증만으로 운영 색인 상태나 검색 순위를 확인할 수는 없다.
 
+## 검색 대표 그림
+
+구글은 `og:image`와 `primaryImageOfPage`를 썸네일 후보로 읽고, 로고나 글자가 든 그림은 피하라고 안내한다([이미지 SEO](https://developers.google.com/search/docs/appearance/google-images)). 선택은 구글이 자동으로 하므로 노출을 보장하지 않는다.
+
+- 글자 없는 모음 그림(1200×800 JPEG)을 연간 1장, 월별 12장 둔다. 품종은 `packages/seasonal/src/data/search-images.ts`에서 고르고 `pnpm images:search`로 만든다.
+- `/seasonal/months`는 연간, `/seasonal/months/[month]`는 그 달 그림을 본문 `<img>`, `og:image`, `primaryImageOfPage`, 이미지 사이트맵에 같은 주소로 쓴다. 주소와 대체 글은 `shared/seo/search-images.ts` 한 곳에서 나온다.
+- `/seasonal`은 연간 그림을 메타·구조화 데이터·사이트맵에만 쓴다. 본문에는 이미 이달의 그림 판이 있다.
+
 ## 나중에 할 것
 
 - 쿠키 동의 배너(국내 이용자 대상이라 넣지 않았다). GA4는 `shared/analytics/`에 있다. 운영 절차: `apps/web/docs/analytics.md`.
