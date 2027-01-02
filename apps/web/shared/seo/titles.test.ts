@@ -73,7 +73,7 @@ describe("페이지 제목·설명", () => {
     expect(seasonalHomeSeo().title).toBe("제철 음식 달력")
     expect(downloadsSeo(DOWNLOADS.editions).title).toBe("2027년 제철달력 무료 다운로드 · 월간·연간 A4 PDF")
     expect(babyFoodPairingsSeo(31).title).toBe("이유식 재료 궁합표 · 잘 맞는 조합과 상극 재료")
-    expect(monthsIndexSeo().title).toBe("월별 제철 음식")
+    expect(monthsIndexSeo().title).toBe("월별 제철 달력 · 1월부터 12월까지 무료로 보기")
     expect(monthSeo(3).title).toMatch(/^3월 제철 음식 \d+가지$/)
     expect(seasonsIndexSeo().title).toBe("계절별 제철 음식")
     expect(seasonSeo("spring").title).toBe("봄 제철 음식")

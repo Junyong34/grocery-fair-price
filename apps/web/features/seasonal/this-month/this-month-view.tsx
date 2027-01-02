@@ -79,7 +79,7 @@ export function ThisMonthView({ year, month: thisMonth }: { year: number; month:
                   </JumpButton>
                 </div>
                 <Link href={routes.seasonal.month(thisMonth)} className="mt-4 inline-block text-sm text-stone lg:mt-0">
-                  월별 제철 타임라인 →
+                  월별 제철 달력 보기 →
                 </Link>
               </div>
               <DownloadsCard placement="this-month" className="mt-6 lg:max-w-[420px]" />

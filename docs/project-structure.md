@@ -344,6 +344,7 @@ P1~P4는 `components/price-layout.css`의 `.price-page`로 폭을 공유한다. 
 | `print/spec-codec.ts`, `listing.ts`, `month-label.ts`, `period-chart.ts`, `wheel.ts` | 인쇄 사양 URL 코덱(번들에서 zod를 빼려고 분리), 내려받기 화면의 종류별 줄 · 연도 규칙, 인쇄물 달 표기, 제철 막대표 배치, 원형 판 배치 |
 | `data/infant-pairings.ts`, `data/infant-fruits.ts` | 이유식 궁합 데이터(역참조 · 색인 함수 포함), 월령별 과일 시기 · 주의 식재료 |
 | `data/food-registry.json`, `food-registry.ts` | 품종 원본(표시명 · 별칭 · 제철 달 · 제철 검증 상태 · 근거)과 그 형식 · 검사, 제철달력 목록을 뽑는 `seasonalRows` (ADR 0006) |
+| `data/search-images.ts` | 검색 대표 그림의 품종·크기·주소. `scripts/build-search-images.mjs`가 Node로 바로 읽는다 |
 | `data/food-content.ts`, `food-content.generated.ts` | 품종 상세 원고(`content/foods/*.md`)의 형식과 파서 `parseFoodContent`, 생성 파일 `FOOD_CONTENT`(품종 ID별 한 줄 소개 · 대표 산지 · 섹션 · 출처). 1i 본문과 검색 설명문(`foodSeo`)이 쓴다 |
 | `data/infant-art.json`, `infant-art.ts`, `art-meta.ts` | 이유식 화면이 쓰는 그림 ID 목록, 그림 메타(`prototypes/`의 `art.json`, 그림 검수 상태) 형식 |
 | `data/eaten-stats.ts`, `food-familiarity.ts`, `renamed-foods.ts` | 1h 범위별 품종 수 · 먹은 수, 품종 친숙도(1~5, 인쇄물 칸 고르기와 제철 회 추천), 바뀐 품종 id(옛 먹음 기록 옮기기) |
@@ -482,6 +483,7 @@ packages/seasonal/src/data/food-content.generated.ts
 | `pnpm ui:add <name-or-url>` | cojeev·shadcn 컴포넌트를 `packages/ui`에 설치 |
 | `pnpm foods:sync` / `pnpm foods:bounds` | 품종 목록 · 웹 그림 · 그림 목록 · 경계값 · 그림 주소 해시 · 출처 기록을 한 번에(`--check`는 검사만) / 그림 아래 끝만 재측정 |
 | `pnpm foods:versions` | `public/foods`의 SVG 내용 해시만 다시 만든다(`food-versions.generated.ts`, SVG는 고치지 않는다) |
+| `pnpm images:search` | 검색 결과 썸네일용 대표 그림(연간 1장, 월별 12장)을 `data/search-images.ts`의 품종으로 만든다 |
 | `pnpm foods:content` | 품종 상세 원고를 화면 데이터로(`--check`는 생성 파일이 원고와 같은지만) |
 | `pnpm --filter @workspace/seasonal build:foods` | 품종 목록만 생성(검사와 그림 없이. 보통은 `pnpm foods:sync`를 쓴다) |
 | `pnpm db:start` / `pnpm db:stop` | 로컬 Supabase (Docker). 쓰지 않는 서비스는 끄고 띄운다. DB 어드민은 Studio http://127.0.0.1:55323 (Table Editor에서 schema `price`) |

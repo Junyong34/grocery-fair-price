@@ -23,6 +23,7 @@ Regenerate with the command and commit the output. Hand edits are overwritten.
 | `food-bounds.generated.ts` alone | `pnpm foods:bounds` | the SVGs changed without a sync. Needs no `prototypes/`. |
 | `food-versions.generated.ts` alone (`FOOD_VERSIONS`, the `?v=` content hash on 그림 URLs) | `pnpm foods:versions` | the SVGs in `apps/web/public/foods` changed without a sync. Reads them only. A stale hash keeps serving the old 그림 for a year (immutable cache). |
 | `packages/seasonal/src/data/food-content.generated.ts` | `pnpm foods:content` | a 품종 상세 원고 in `content/foods/*.md` changes. Writing rules: `.scratch/seasonal-content-assignments/rewrite-criteria.md`; format check: `python3 -I .scratch/seasonal-content-assignments/check-chunk.py packages/seasonal/content/foods/*.md`. When you change a 품종's months, fix its 원고 table and 한 줄 소개 too. |
+| `apps/web/public/images/search/*.jpg` (검색 대표 그림) | `pnpm images:search` | `src/data/search-images.ts` changes, or an illustration it uses changes. |
 
 - `pnpm foods:sync` exports an illustration when its `art.json` says `reviewed` and some screen data points at it (a verified 품종, `infant-art.json`). What counts as a problem is decided in `src/data/food-sync-plan.ts`.
 - Without `prototypes/`, `pnpm foods:sync` regenerates only the 품종 list and leaves the committed illustrations as they are.

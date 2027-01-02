@@ -10,6 +10,8 @@ import { MONTHS, type Month } from "@workspace/seasonal/data/months"
 import { ThisMonthView } from "@/features/seasonal/this-month/this-month-view"
 import { createMetadata } from "@/shared/meta"
 import { routes } from "@/shared/routes"
+import { JsonLd, webPageWithPrimaryImage } from "@/shared/seo/json-ld"
+import { YEAR_IMAGE } from "@/shared/seo/search-images"
 import { seasonalHomeSeo } from "@/shared/seo/titles"
 
 // 2a 이달. 사용자가 여는 주소는 /seasonal이고, proxy.ts가 서울 기준 이번 (연, 월)로 이 경로를 rewrite한다
@@ -17,11 +19,7 @@ import { seasonalHomeSeo } from "@/shared/seo/titles"
 export const metadata = createMetadata({
   ...seasonalHomeSeo(),
   path: routes.seasonal.root,
-  ogImage: {
-    title: "이달의 제철",
-    subtitle: "지금 가장 맛있는 우리 땅 제철 식재료",
-    badge: "이번 달",
-  },
+  ogImage: YEAR_IMAGE,
 })
 
 // 미리 그리는 해의 열두 달을 모두 만든다. 범위 밖 값은 proxy가 보내지 않고, 직접 들어오면 not-found다.
@@ -36,5 +34,10 @@ export const instant = false
 export default async function Page({ params }: PageProps<"/seasonal/at/[yearMonth]">) {
   const parsed = parseYearMonth((await params).yearMonth)
   if (!parsed || !STATIC_YEARS.includes(parsed.year)) notFound()
-  return <ThisMonthView year={parsed.year} month={parsed.month as Month} />
+  return (
+    <>
+      <JsonLd data={webPageWithPrimaryImage(routes.seasonal.root, YEAR_IMAGE.url)} />
+      <ThisMonthView year={parsed.year} month={parsed.month as Month} />
+    </>
+  )
 }

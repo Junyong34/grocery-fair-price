@@ -39,14 +39,17 @@ export type OgImageText = {
   season?: Season
 }
 
+/** 미리 만든 그림 파일. 상대 주소면 metadataBase가 절대 주소로 바꾼다. */
+export type OgImageFile = { url: string; width: number; height: number; alt: string }
+
 export type CreateMetadataOptions = {
   /** 페이지 제목. 탭 제목에는 루트 레이아웃이 " | 장볼날"을 붙인다. 없으면 사이트 기본 제목. */
   title?: string
   description?: string
   /** routes로 만든 경로. canonical·og:url이 된다. */
   path?: string
-  /** OG 이미지 글자. 없으면 title·description을 쓴다. 문자열이면 이미지 주소 그대로. */
-  ogImage?: OgImageText | string
+  /** OG 이미지 글자. 없으면 title·description을 쓴다. 주소(url)가 있으면 그 그림 파일을 그대로 쓴다. */
+  ogImage?: OgImageText | OgImageFile
   /** 이 페이지를 색인하지 않는다. shared/seo/pages.ts의 NOINDEX_ROUTES에도 등록한다. */
   noIndex?: boolean
 }
@@ -70,10 +73,9 @@ export function ogImagePath(text: OgImageText = {}): string {
 export function createMetadata(options: CreateMetadataOptions = {}): Metadata {
   const fullTitle = options.title ? `${options.title} | ${SITE_CONFIG.name}` : SITE_CONFIG.titleDefault
   const description = options.description ?? SITE_CONFIG.description
-  const image =
-    typeof options.ogImage === "string"
-      ? options.ogImage
-      : ogImagePath(options.ogImage ?? { title: options.title, subtitle: options.description })
+  const ogImage = options.ogImage ?? { title: options.title, subtitle: options.description }
+  const image: OgImageFile =
+    "url" in ogImage ? ogImage : { url: ogImagePath(ogImage), width: 1200, height: 630, alt: fullTitle }
 
   return {
     // 꼬리(" | 장볼날")는 루트 레이아웃의 title.template이 붙인다. 제목이 없으면 템플릿을 건너뛰는 기본 제목.
@@ -87,13 +89,13 @@ export function createMetadata(options: CreateMetadataOptions = {}): Metadata {
       siteName: SITE_CONFIG.name,
       locale: SITE_CONFIG.locale,
       type: "website",
-      images: [{ url: image, width: 1200, height: 630, alt: fullTitle }],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [image],
+      images: [{ url: image.url, alt: image.alt }],
     },
     // 색인 스위치가 꺼져 있으면(배포 전·프리뷰) 페이지 설정과 상관없이 모두 막는다.
     robots:

@@ -7,6 +7,7 @@ import { INDEXABLE_PAIRINGS } from "@workspace/seasonal/data/infant-pairings"
 import { FOODS, isDrawn } from "@workspace/seasonal/data/foods"
 import { MONTHLY_INGREDIENT_CATEGORIES } from "@workspace/seasonal/data/ingredient-calendar"
 import { MONTHS } from "@workspace/seasonal/data/months"
+import { monthImagePath, YEAR_IMAGE_PATH } from "@workspace/seasonal/data/search-images"
 import { SEASONS } from "@workspace/seasonal/data/seasons"
 
 import type { ManifestEntry } from "@workspace/seasonal/print/edition"
@@ -40,12 +41,12 @@ export type SitemapEntry = {
 export const SEO_PAGES: Readonly<Record<string, () => readonly SitemapEntry[]>> = {
   // P1 시세 메인
   "/": () => [{ path: routes.home }],
-  "/seasonal": () => [{ path: routes.seasonal.root }],
+  "/seasonal": () => [{ path: routes.seasonal.root, images: [YEAR_IMAGE_PATH] }],
   // 2a를 (연, 월)마다 미리 그린 내부 경로. proxy.ts가 /seasonal을 여기로 rewrite하므로 공개 주소는 위의 /seasonal 하나다.
   // 메타데이터는 /seasonal의 것(색인, canonical /seasonal)이고 sitemap 줄은 없다.
   "/seasonal/at/[yearMonth]": () => [],
-  "/seasonal/months": () => [{ path: routes.seasonal.months }],
-  "/seasonal/months/[month]": () => MONTHS.map((month) => ({ path: routes.seasonal.month(month) })),
+  "/seasonal/months": () => [{ path: routes.seasonal.months, images: [YEAR_IMAGE_PATH] }],
+  "/seasonal/months/[month]": () => MONTHS.map((month) => ({ path: routes.seasonal.month(month), images: [monthImagePath(month)] })),
   "/seasonal/seasons": () => [{ path: routes.seasonal.seasons }],
   "/seasonal/downloads": () => [downloadsSitemapEntry(DOWNLOADS.editions)],
   "/baby-food/pairings": () => [{ path: routes.babyFood.pairings }],
